@@ -7,19 +7,37 @@ import {
 }
 
 // Values
+pub fn brief_boundary() -> String
+
+pub fn brief_filename(String) -> Bool
+
+pub fn brief_issues(ResearchBriefV1) -> Array[String]
+
+pub fn brief_safe_id(String) -> Bool
+
 pub fn complete_research_run(ResearchRun, ResearchAnalysisResult, Int64) -> ResearchRun raise
 
-pub fn delivery_manifest_complete(ResearchJob, DeliveryManifest) -> Bool
+pub fn filter_bibtex(Array[BibtexReferenceV1], String) -> Array[BibtexReferenceV1]
 
-pub fn delivery_manifest_contract_version() -> String
+pub fn filter_csl(Array[CslReferenceV1], String) -> Array[CslReferenceV1]
 
-pub fn delivery_manifest_issues(ResearchJob, DeliveryManifest) -> Array[String]
+pub fn filter_csv(CsvTableV1, String, Int) -> Array[CsvRowV1] raise
+
+pub fn filter_ris_author(Array[RisReferenceV1], String) -> Array[RisReferenceV1]
 
 pub fn local_input_coverage_contract_version() -> String
 
-pub fn research_contract_version() -> String
+pub fn parse_bibtex(String) -> Array[BibtexReferenceV1] raise
 
-pub fn research_job_contract_version() -> String
+pub fn parse_csl(String) -> Array[CslReferenceV1] raise
+
+pub fn parse_csv(String) -> CsvTableV1 raise
+
+pub fn parse_ris(String) -> Array[RisReferenceV1] raise
+
+pub fn project_csv(CsvTableV1, Array[Int], Array[Int]) -> CsvTableV1 raise
+
+pub fn research_contract_version() -> String
 
 pub fn start_research_run(String, ResearchWatch, Array[PaperRecord], Int64) -> ResearchRun raise
 
@@ -29,48 +47,85 @@ pub fn validate_analysis_result(ResearchRun, ResearchAnalysisResult) -> Array[St
 
 pub fn validate_local_input_coverage(LocalInputCoverageLedger) -> Array[String]
 
-pub fn validate_research_job(ResearchJob) -> Array[String]
-
 pub fn validate_watch(ResearchWatch) -> Array[String]
 
 // Errors
 
 // Types and methods
-pub(all) struct DeliveredOutput {
-  output_id : String
-  artifact_ref : String
-  media_type : String
-  artifact_digest : String
-  byte_length : Int64
-  evidence_refs : Array[String]
-  checks : Array[DeliveryCheck]
+pub(all) struct BibtexReferenceV1 {
+  record_number : Int
+  citation_key : String
+  reference_type : String
+  title : String
+  authors : Array[String]
+  year : String
+  venue : String
+  keywords : String
+  doi : String
+  url : String
+  abstract_text : String
+  availability : String
 } derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
-pub(all) struct DeliveryCheck {
-  criterion : String
-  status : String
-  evidence_ref : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-
-pub(all) struct DeliveryEvidence {
+pub(all) struct BibtexSelectionV1 {
   contract_id : String
-  job_id : String
-  outputs : Array[DeliveryEvidenceOutput]
+  source_name : String
+  source_digest : String
+  references : Array[BibtexReferenceV1]
 } derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
-pub(all) struct DeliveryEvidenceOutput {
-  output_id : String
-  evidence_refs : Array[String]
-  checks : Array[DeliveryCheck]
+pub(all) struct BriefSourceInputV1 {
+  name : String
+  origin : String
+  captured_at : String
+  kind : String
+  content_hex : String
 } derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
-pub(all) struct DeliveryManifest {
+pub(all) struct CslReferenceV1 {
+  record_number : Int
+  item_id : String
+  item_id_kind : String
+  citation_key : String
+  reference_type : String
+  title : String
+  authors : Array[String]
+  editors : Array[String]
+  year : String
+  issued : String
+  venue : String
+  keywords : String
+  doi : String
+  url : String
+  abstract_text : String
+  availability : String
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct CslSelectionV1 {
   contract_id : String
-  job_id : String
-  outputs : Array[DeliveredOutput]
-  open_gaps : Array[String]
-  review_status : String
-  delivered_at : Int64
+  source_name : String
+  source_digest : String
+  references : Array[CslReferenceV1]
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct CsvRowV1 {
+  record_number : Int
+  values : Array[String]
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct CsvSelectionV1 {
+  contract_id : String
+  source_name : String
+  source_digest : String
+  source_row_count : Int
+  column_numbers : Array[Int]
+  columns : Array[String]
+  rows : Array[CsvRowV1]
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct CsvTableV1 {
+  columns : Array[String]
+  rows : Array[CsvRowV1]
 } derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
 pub(all) struct HumanResearchReview {
@@ -174,14 +229,6 @@ pub(all) struct RecordRef {
   record_digest : String
 } derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
-pub(all) struct RequestedOutput {
-  output_id : String
-  title : String
-  kind : String
-  format : String
-  acceptance_criteria : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-
 pub(all) struct ResearchAnalysisResult {
   contract_version : String
   result_id : String
@@ -190,6 +237,20 @@ pub(all) struct ResearchAnalysisResult {
   questions : Array[ResearchQuestion]
   ideas : Array[ResearchIdea]
   synthesis_notes : Array[String]
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct ResearchBriefV1 {
+  contract_id : String
+  brief_id : String
+  parent_revision : String?
+  question : String
+  objective : String
+  audience : String
+  decision : String
+  source_restrictions : String
+  requested_filenames : Array[String]
+  acceptance_criteria : String
+  sources : Array[BriefSourceInputV1]
 } derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
 pub(all) struct ResearchIdea {
@@ -205,16 +266,6 @@ pub(all) struct ResearchIdea {
   falsifier : String
   next_experiment : String
   domain_payload : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
-
-pub(all) struct ResearchJob {
-  contract_id : String
-  job_id : String
-  objective : String
-  audience : String
-  source_scope : Array[String]
-  requested_outputs : Array[RequestedOutput]
-  created_at : Int64
 } derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
 pub(all) struct ResearchQuestion {
@@ -263,6 +314,24 @@ pub(all) struct ReviewedSynthesisSelection {
   source_digest : String
   accepted_idea_ids : Array[String]
   rejected_idea_ids : Array[String]
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct RisReferenceV1 {
+  record_number : Int
+  reference_type : String
+  title : String
+  authors : Array[String]
+  year : String
+  doi : String
+  url : String
+  abstract_text : String
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct RisSelectionV1 {
+  contract_id : String
+  source_name : String
+  source_digest : String
+  references : Array[RisReferenceV1]
 } derive(Eq, ToJson, @debug.Debug, @json.FromJson)
 
 // Type aliases

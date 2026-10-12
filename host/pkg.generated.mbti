@@ -7,9 +7,12 @@ import {
   "vectie/moonfind/app",
   "vectie/moonfind/integration",
   "vectie/moonfind/moontown",
+  "vectie/moonfind/research",
 }
 
 // Values
+pub async fn brief_status(Config, String, String) -> BriefStatusV1
+
 pub async fn checkpoint_execution(Config, MoonClawSessionCheckpointRequestV1) -> CapabilityOperationReplyV1
 
 pub async fn cowork_relay(Config, String, Json?) -> Json
@@ -18,9 +21,21 @@ pub async fn delivery_status(Config, delivery_id? : String) -> DeliveryStatusV1
 
 pub async fn ensure_prepared_execution(Config) -> @integration.ResearchExecutionRecordV1?
 
+pub async fn export_brief(Config, String, String, String) -> Bytes
+
 pub async fn ingest_moonchat_result(Config, MoonChatResultIngestRequestV1) -> MoonChatResultIngestReplyV1
 
 pub async fn ingest_moontown_result(Config, @moontown.TownResultIngestRequest) -> MoonTownResultIngestReplyV1
+
+pub fn intake_bibtex(BibtexIntakeRequestV1) -> BibtexIntakeV1 raise
+
+pub fn intake_csl(CslIntakeRequestV1) -> CslIntakeV1 raise
+
+pub fn intake_csv(CsvIntakeRequestV1) -> CsvIntakeV1 raise
+
+pub fn intake_ris(RisIntakeRequestV1) -> RisIntakeV1 raise
+
+pub async fn list_briefs(Config) -> Array[BriefListItemV1]
 
 pub async fn native_model_route(Config) -> NativeModelRouteV1
 
@@ -36,6 +51,16 @@ pub async fn reconcile_execution(Config, Json) -> CapabilityOperationReplyV1
 
 pub async fn review_workflow_status(Config) -> ReviewWorkflowStatusV1
 
+pub async fn save_brief(Config, @research.ResearchBriefV1) -> BriefStatusV1
+
+pub fn select_bibtex(BibtexSelectRequestV1) -> Array[@research.BriefSourceInputV1] raise
+
+pub fn select_csl(CslSelectRequestV1) -> Array[@research.BriefSourceInputV1] raise
+
+pub fn select_csv(CsvSelectRequestV1) -> Array[@research.BriefSourceInputV1] raise
+
+pub fn select_ris(RisSelectRequestV1) -> Array[@research.BriefSourceInputV1] raise
+
 pub async fn submit_execution(Config, Json) -> CapabilityOperationReplyV1
 
 pub async fn typed_moontown_handoff(Config) -> Json
@@ -45,6 +70,59 @@ pub async fn workspace_snapshot(Config) -> UiWorkspaceSnapshotV1
 // Errors
 
 // Types and methods
+pub(all) struct BibtexIntakeRequestV1 {
+  source : @research.BriefSourceInputV1
+  query : String
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct BibtexIntakeV1 {
+  source : @research.BriefSourceInputV1
+  references : Array[@research.BibtexReferenceV1]
+  total_count : Int
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct BibtexSelectRequestV1 {
+  source : @research.BriefSourceInputV1
+  record_numbers : Array[Int]
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct BriefListItemV1 {
+  brief_id : String
+  revision_id : String
+  question : String
+  state : String
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct BriefSnapshotV1 {
+  contract_id : String
+  revision_id : String
+  state : String
+  brief : @research.ResearchBriefV1
+  sources : Array[BriefSourceV1]
+  boundary : String
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct BriefSourceV1 {
+  slot : Int
+  name : String
+  origin : String
+  captured_at : String
+  kind : String
+  availability : String
+  archive_path : String
+  byte_count : Int
+  digest : String
+} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct BriefStatusV1 {
+  contract_id : String
+  brief_id : String
+  revision_id : String
+  state : String
+  snapshot : BriefSnapshotV1?
+  issues : Array[String]
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
 pub(all) struct CapabilityOperationReplyV1 {
   contract_id : String
   operation : String
@@ -75,6 +153,41 @@ type CoworkCheckpointPayload derive(@debug.Debug, @json.FromJson)
 type CoworkCheckpointRun derive(ToJson, @debug.Debug, @json.FromJson)
 
 type CoworkModelRouteV1 derive(@json.FromJson)
+
+pub(all) struct CslIntakeRequestV1 {
+  source : @research.BriefSourceInputV1
+  query : String
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct CslIntakeV1 {
+  source : @research.BriefSourceInputV1
+  references : Array[@research.CslReferenceV1]
+  total_count : Int
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct CslSelectRequestV1 {
+  source : @research.BriefSourceInputV1
+  record_numbers : Array[Int]
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct CsvIntakeRequestV1 {
+  source : @research.BriefSourceInputV1
+  query : String
+  column_number : Int
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct CsvIntakeV1 {
+  source : @research.BriefSourceInputV1
+  columns : Array[String]
+  rows : Array[@research.CsvRowV1]
+  total_count : Int
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct CsvSelectRequestV1 {
+  source : @research.BriefSourceInputV1
+  record_numbers : Array[Int]
+  column_numbers : Array[Int]
+} derive(ToJson, @debug.Debug, @json.FromJson)
 
 pub(all) struct DeliveryFileV1 {
   name : String
@@ -263,6 +376,22 @@ pub(all) struct ReviewWorkflowStatusV1 {
   bookkeeper_submission_ref : String?
   detail : String
   decision_receipt : ReviewDecisionReceiptViewV1?
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct RisIntakeRequestV1 {
+  source : @research.BriefSourceInputV1
+  author_filter : String
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct RisIntakeV1 {
+  source : @research.BriefSourceInputV1
+  references : Array[@research.RisReferenceV1]
+  total_count : Int
+} derive(ToJson, @debug.Debug, @json.FromJson)
+
+pub(all) struct RisSelectRequestV1 {
+  source : @research.BriefSourceInputV1
+  record_numbers : Array[Int]
 } derive(ToJson, @debug.Debug, @json.FromJson)
 
 pub(all) struct UiWorkspaceSnapshotV1 {

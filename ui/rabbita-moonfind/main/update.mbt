@@ -26,6 +26,13 @@ fn update(
   model : Model,
 ) -> (@rabbita.Cmd, Model) {
   let (command, next) = update_message(emit, msg, model)
+  let next = if review_result_context(next) == review_result_context(model) &&
+    review_draft(next).to_json() != review_draft(model).to_json() {
+    save_review_draft(next)
+  } else {
+    next
+  }
+  let next = sync_choices(next)
   // Every workspace reload hides the previous package immediately, including
   // refreshes initiated by other panels. Old asynchronous replies stay inert.
   if next.workspace_generation != model.workspace_generation {
@@ -45,6 +52,12 @@ fn update_message(
   model : Model,
 ) -> (@rabbita.Cmd, Model) {
   match msg {
+    OfflineChoices(action) =>
+      (@rabbita.none, update_offline_choices(model, action))
+    ReviewDraftAction(context, action, value) =>
+      (@rabbita.none, update_review_draft(model, context, action, value))
+    BriefAction(action) => update_brief(emit, action, model)
+    EditChoices(action) => (@rabbita.none, update_choices(model, action))
     RefreshDelivery
     | PrepareDelivery
     | SelectDelivery(_)

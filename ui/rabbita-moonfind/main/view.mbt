@@ -477,6 +477,7 @@ fn review_panel(emit : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html {
     style=surface() + ["padding:18px", "display:grid", "gap:11px"],
     [
       completed_result_panel(emit, model),
+      review_draft_panel(emit, model),
       delivery_panel(emit, model),
       retained_review_panel(emit, model),
       match model.review_context_notice {
@@ -1239,6 +1240,19 @@ fn moonflow_receiver_panel(
 
 ///|
 fn view(emit : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html {
+  if browser_brief_mode() {
+    return main_(
+      id="moonfind-brief-workspace",
+      style=[
+        "min-height:100vh", "background:#07101f", "color:#edf5ff", "font-family:Inter,system-ui,sans-serif",
+        "padding:clamp(14px,3vw,34px)",
+      ],
+      div(style=["max-width:1180px", "margin:0 auto"], [
+        brief_panel(emit, model.brief),
+        offline_choices_panel(emit, model),
+      ]),
+    )
+  }
   main_(
     id="moonfind-primary-workspace",
     style=[
@@ -1284,7 +1298,10 @@ fn view(emit : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html {
             ]),
           ],
         ),
+        brief_panel(emit, model.brief),
+        offline_choices_panel(emit, model),
         render_research_compass(emit, model),
+        choices_panel(emit, model),
         render_series_catalog(emit, model),
         match (model.notice, model.error) {
           (_, Some(error)) =>

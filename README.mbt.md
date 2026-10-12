@@ -8,7 +8,48 @@ MoonFind is a MoonSuite domain pack for evidence-backed AutoResearch. It tracks 
 
 The first specialization is humanoid robotics model research over arXiv. Domain semantics stay in `humanoid/`; the reusable research graph stays in `research/`. The implementation is MoonBit-native and the application UI is Rabbita. There is no Python runtime or secondary agent runtime.
 
+For general offline preparation, the [research brief studio](docs/OFFLINE_BRIEFS.md)
+captures a question, scope, requested outputs and exact local source bytes. It
+supports one or more sources, immutable saved revisions and complete dossier
+exports without a research run or provider. A prepared brief is not executed
+research or approval of its requested outputs and acceptance criteria.
+
+From a saved offline brief, [compare choices using its exact local source dossier](docs/OFFLINE_CHOICES.md).
+Record alternatives, criteria, uncertainty and a next experiment without creating
+a research run. Save/reopen, explicitly continue across saved source revisions,
+and export the complete user-authored worksheet and history as Markdown or JSON.
+
+In the research studio, [exact-result review drafts](docs/REVIEW_DRAFTS.md)
+autosave selected synthesis IDs, rationale and Three-Gap fields in this browser.
+Reload resumes only the same trusted Book, run and source digest. Backup,
+restore, clear and storage-error controls are available beside the form;
+restoring a draft never submits a review or restores approval authority.
+
 ## Product loop
+
+Use [JSON evidence cohorts](docs/JSON_EVIDENCE_COHORTS.md) to select source
+records satisfying one or two exact nested-field conditions. Preview All/Any
+results and unresolved paths separately, then retain original records through
+the existing provenance extract, NDJSON or add-to-brief controls.
+
+Use the [nested JSON field lens](docs/JSON_NESTED_FIELD_LENS.md) in the local
+evidence explorer to inspect paths such as `/interview/outcome`, distinguish
+missing values from blocked parent shapes, and select exact original records
+for the existing provenance extract or NDJSON output.
+
+Use [JSON snapshot comparison](docs/JSON_SNAPSHOT_COMPARISON.md) to compare two
+loaded captures by a unique record key and chosen nested fields, inspect exact
+before/after values and locators, and download a bounded reading report.
+
+Use [projected JSON/JSONL CSV output](docs/JSON_PROJECTED_CSV.md) to take selected
+records at explicit nested field pointers into a spreadsheet, with source
+locators and distinct missing, blocked, null and empty-value kinds.
+
+The local JSON/JSONL evidence explorer also offers
+[selected-record NDJSON downloads](docs/SELECTED_NDJSON_OUTPUT.md) for
+line-oriented tools. Preview the exact chosen objects, including hidden
+selections, with original numeric/string tokens and no added provenance envelope.
+Keep the original dossier when you need capture identity and source lineage.
 
 ```text
 Research watch
@@ -193,6 +234,14 @@ desired composition JSON is not itself proof of those external facts.
 
 ## Rabbita UI
 
+The offline brief studio at `/apps/moonfind/briefs` accepts local BibTeX
+bibliographies as citation-keyed cards. Search by title, key, author, year, venue
+or keyword; select references; save/reopen the brief; and export the original
+bibliography plus selected metadata and a readable reference section. Continue
+into an offline comparison to record uncertainties and the next research step.
+See [BibTeX bibliography workflow](docs/BIBTEX_BIBLIOGRAPHIES.md) and the synthetic
+[`local-bibliography.bib`](fixtures/local-bibliography.bib) sample.
+
 ```bash
 cd ui/rabbita-moonfind
 npm install
@@ -201,3 +250,33 @@ npm run dev
 ```
 
 The workspace answers one primary question: _which cross-paper humanoid model idea is worth falsifying next, and why?_ Papers, bridges, counter-hypotheses, falsifiers, open evidence gaps, and the Bookkeeper state remain visible together.
+
+The same offline studio also accepts **CSL JSON** reference-manager exports.
+Search item IDs, citation keys, authors/editors, dates or DOI; choose references;
+and continue through the saved brief, dossier and editable comparison. Original
+bytes, exact IDs and metadata/abstract availability stay visible. See the
+[CSL JSON guide](docs/CSL_JSON_BIBLIOGRAPHIES.md) and
+[synthetic library](fixtures/local-bibliography.csl.json).
+
+For tabular sources, **Import CSV table** explores local interview, observation
+or evidence rows. Search all cells or one column, select rows and output columns,
+then save/reopen the chosen evidence table and export a readable dossier with
+the complete original CSV. See the [CSV evidence guide](docs/CSV_EVIDENCE_TABLES.md)
+and [synthetic interview table](fixtures/local-evidence.csv).
+
+For JSON observations, **Explore loaded JSON evidence** opens an object array at
+the root or a JSON Pointer. Search/select records, preserve exact number tokens
+and source locators, then download an extract or add it to the saved brief. See
+the [JSON evidence guide](docs/JSON_EVIDENCE_EXPLORER.md) and
+[synthetic observations](fixtures/json-evidence.json).
+
+### Annotated reading reports
+
+Search browser-local reading notes and retained reference metadata, choose
+attached or detached snapshots, preview and download a human-readable Markdown
+report with the matching notes, supplied abstracts and provenance. See
+[the annotated reading report walkthrough](docs/ANNOTATED_READING_REPORT.md).
+
+## Local interview quotations
+
+Import WebVTT or SubRip (SRT) transcripts and reuse time-coded quotations in the brief studio. See [SubRip interview evidence](docs/SUBRIP_TRANSCRIPTS.md) for SRT intake, literal cue identifiers and provenance. See [WebVTT transcript workflow](docs/WEBVTT_TRANSCRIPTS.md) for the text adapter, locators, limits and save/reopen workflow.

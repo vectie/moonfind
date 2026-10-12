@@ -371,6 +371,13 @@ enum ReviewPhase {
 
 ///|
 struct Model {
+  offline_choices : OfflineChoiceState
+  offline_generation : Int
+  offline_choice_sessions : Map[String, OfflineChoiceState]
+  review_storage : ReviewStorage
+  brief : BriefView
+  choices : ChoiceState
+  choice_sessions : Map[String, ChoiceState]
   gateway_base : String
   gateway_published : Bool
   book_dir : String
@@ -452,6 +459,10 @@ struct Model {
 
 ///|
 enum Msg {
+  OfflineChoices(OfflineChoiceMsg)
+  ReviewDraftAction(String, String, String)
+  BriefAction(BriefMsg)
+  EditChoices(ChoiceMsg)
   RefreshDelivery
   PrepareDelivery
   SelectDelivery(String)
@@ -679,6 +690,9 @@ fn initial_model() -> Model {
   let book_dir = ""
   let (selected_series_id, template_error) = initial_series_selection()
   {
+    brief: initial_brief_view(),
+    choices: empty_choices(),
+    choice_sessions: {},
     gateway_base: browser_gateway_base(),
     gateway_published: false,
     book_dir,
@@ -714,6 +728,10 @@ fn initial_model() -> Model {
     review_pending_context: None,
     review_request_generation: 0,
     review_drafts: Map([]),
+    review_storage: empty_review_storage(),
+    offline_choices: empty_offline_choices(),
+    offline_generation: 0,
+    offline_choice_sessions: Map([]),
     review_context_notice: None,
     delivery: empty_delivery(0),
     result_page: 0,

@@ -41,9 +41,6 @@ fn service_options() -> ServiceOptions raise {
   let run_id = environment_or_option(args, "--run-id", "MOONFIND_RUN_ID").unwrap_or(
     "",
   )
-  guard !run_id.is_blank() else {
-    fail("MoonFind UI host requires --run-id or MOONFIND_RUN_ID")
-  }
   let port_text = environment_or_option(args, "--port", "MOONFIND_UI_PORT").unwrap_or(
     "4313",
   )
@@ -239,7 +236,10 @@ async fn serve_static(
   conn : @http.ServerConnection,
 ) -> Bool {
   let relative = if request_path
-    is ("/" | "/index.html" | "/apps/moonfind/research") {
+    is ("/"
+    | "/index.html"
+    | "/apps/moonfind/research"
+    | "/apps/moonfind/briefs") {
     "index.html"
   } else if request_path.has_prefix("/") {
     request_path[1:].to_owned()
@@ -267,6 +267,133 @@ async fn handle_request(
 ) -> Unit {
   let path = route_path(request.path)
   match (request.meth, path) {
+    (Post, "/api/v1/briefs/csv/intake") => {
+      if reject_unsafe_write(request, options.port, conn) {
+        return
+      }
+      let intake : @host.CsvIntakeRequestV1 = @json.from_json(
+        @json.parse(body.read_all().text()),
+      )
+      send_json(conn, 200, "OK", @host.intake_csv(intake).to_json())
+    }
+    (Post, "/api/v1/briefs/csv/select") => {
+      if reject_unsafe_write(request, options.port, conn) {
+        return
+      }
+      let selection : @host.CsvSelectRequestV1 = @json.from_json(
+        @json.parse(body.read_all().text()),
+      )
+      send_json(conn, 200, "OK", @host.select_csv(selection).to_json())
+    }
+    (Post, "/api/v1/briefs/csl/intake") => {
+      if reject_unsafe_write(request, options.port, conn) {
+        return
+      }
+      let intake : @host.CslIntakeRequestV1 = @json.from_json(
+        @json.parse(body.read_all().text()),
+      )
+      send_json(conn, 200, "OK", @host.intake_csl(intake).to_json())
+    }
+    (Post, "/api/v1/briefs/csl/select") => {
+      if reject_unsafe_write(request, options.port, conn) {
+        return
+      }
+      let selection : @host.CslSelectRequestV1 = @json.from_json(
+        @json.parse(body.read_all().text()),
+      )
+      send_json(conn, 200, "OK", @host.select_csl(selection).to_json())
+    }
+    (Post, "/api/v1/briefs/bibtex/intake") => {
+      if reject_unsafe_write(request, options.port, conn) {
+        return
+      }
+      let intake : @host.BibtexIntakeRequestV1 = @json.from_json(
+        @json.parse(body.read_all().text()),
+      )
+      send_json(conn, 200, "OK", @host.intake_bibtex(intake).to_json())
+    }
+    (Post, "/api/v1/briefs/bibtex/select") => {
+      if reject_unsafe_write(request, options.port, conn) {
+        return
+      }
+      let selection : @host.BibtexSelectRequestV1 = @json.from_json(
+        @json.parse(body.read_all().text()),
+      )
+      send_json(conn, 200, "OK", @host.select_bibtex(selection).to_json())
+    }
+    (Post, "/api/v1/briefs/ris/intake") => {
+      if reject_unsafe_write(request, options.port, conn) {
+        return
+      }
+      let intake : @host.RisIntakeRequestV1 = @json.from_json(
+        @json.parse(body.read_all().text()),
+      )
+      send_json(conn, 200, "OK", @host.intake_ris(intake).to_json())
+    }
+    (Post, "/api/v1/briefs/ris/select") => {
+      if reject_unsafe_write(request, options.port, conn) {
+        return
+      }
+      let selection : @host.RisSelectRequestV1 = @json.from_json(
+        @json.parse(body.read_all().text()),
+      )
+      send_json(conn, 200, "OK", @host.select_ris(selection).to_json())
+    }
+    (Get, "/api/v1/briefs") => {
+      if reject_unsafe_origin(request, options.port, conn) {
+        return
+      }
+      send_json(conn, 200, "OK", @host.list_briefs(options.config).to_json())
+    }
+    (Post, "/api/v1/briefs") => {
+      if reject_unsafe_write(request, options.port, conn) {
+        return
+      }
+      let brief : @research.ResearchBriefV1 = @json.from_json(
+        @json.parse(body.read_all().text()),
+      )
+      send_json(
+        conn,
+        200,
+        "OK",
+        @host.save_brief(options.config, brief).to_json(),
+      )
+    }
+    (Get, brief_path) if brief_path.has_prefix("/api/v1/briefs/") => {
+      if reject_unsafe_origin(request, options.port, conn) {
+        return
+      }
+      let parts = brief_path["/api/v1/briefs/".length():]
+        .split("/")
+        .map(StringView::to_owned)
+        .collect()
+      match parts {
+        [id, revision] =>
+          send_json(
+            conn,
+            200,
+            "OK",
+            @host.brief_status(options.config, id, revision).to_json(),
+          )
+        [id, revision, name] => {
+          let bytes = @host.export_brief(options.config, id, revision, name)
+          conn.send_response(200, "OK", extra_headers={
+            "Content-Type": if name == "dossier.zip" {
+              "application/zip"
+            } else {
+              "text/plain; charset=utf-8"
+            },
+            "Content-Length": bytes.length().to_string(),
+            "Content-Disposition": "attachment; filename=\"" + name + "\"",
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+          })
+          conn.write(bytes)
+          conn.end_response()
+        }
+        _ => send_error(conn, 400, "Bad Request", "Invalid brief route")
+      }
+    }
     (Get, "/api/v1/series") =>
       send_json(conn, 200, "OK", @series.catalog().to_json())
     (Get, series_path) if series_path.has_prefix("/api/v1/series/") => {
@@ -476,22 +603,29 @@ async fn handle_request(
 ///|
 async fn main {
   let options = service_options()
-  match @host.ensure_prepared_execution(options.config) {
-    Some(record) =>
-      println(
-        "MoonFind durable execution: \{record.state} revision \{record.revision}",
-      )
-    None =>
-      println(
-        "MoonFind UI host started without a prepared execution; the UI will fail closed.",
-      )
+  if options.config.run_id.is_blank() {
+    println(
+      "MoonFind offline brief studio: no execution run selected; brief capture is available without providers.",
+    )
+  } else {
+    match @host.ensure_prepared_execution(options.config) {
+      Some(record) =>
+        println(
+          "MoonFind durable execution: \{record.state} revision \{record.revision}",
+        )
+      None =>
+        println(
+          "MoonFind UI host started without a prepared execution; the UI will fail closed.",
+        )
+    }
   }
   let server = @http.Server(
     @socket.Addr::parse("127.0.0.1:\{options.port}"),
     reuse_addr=true,
   )
   println(
-    "MoonFind UI host: http://127.0.0.1:\{options.port}/apps/moonfind/research",
+    "MoonFind UI host: http://127.0.0.1:\{options.port}/apps/moonfind/" +
+    (if options.config.run_id.is_blank() { "briefs" } else { "research" }),
   )
   server.run_forever(
     (request, body, conn) => {
