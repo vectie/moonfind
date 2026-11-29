@@ -114,7 +114,7 @@ fn evidence_detail_panel(workspace : DurableResearchWorkspace) -> @rabbita.Html 
               div(class="evidence-record-body", [
                 evidence_citations([item.paper_id], papers),
                 evidence_fact("Problem", item.problem),
-                evidence_fact("Method", item.method),
+                evidence_fact("Method", item.approach),
                 evidence_fact("Evidence", item.evidence),
                 evidence_fact("Limitations", item.limitations.join("; ")),
                 div(

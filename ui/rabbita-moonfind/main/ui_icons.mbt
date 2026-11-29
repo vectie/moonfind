@@ -18,7 +18,7 @@ fn research_icon_path(kind : String) -> String {
 }
 
 ///|
-fn research_icon(kind : String, size? : Int = 20) -> @rabbita.Html {
+fn research_icon(kind : String, size~ : Int32 = 20) -> @rabbita.Html {
   @html.span(
     class="icon-shell",
     attrs=@html.Attrs::build().aria_hidden("true"),

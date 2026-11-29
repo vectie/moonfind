@@ -1,23 +1,25 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct EvidencePassage {
   id : String
-  source_slot : Int
+  source_slot : Int32
   source : BriefInputSource
-  first_line : Int
-  last_line : Int
+  first_line : Int32
+  last_line : Int32
   quote : String
   role : String
   note : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct PassageMemo {
   contract_id : String
   brief_id : String
-  revision : Int
+  revision : Int32
   question : String
   passages : Array[EvidencePassage]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 struct PassageMemoState {
@@ -30,7 +32,7 @@ struct PassageMemoState {
   unreadable : String
   notice : String
   sources : Array[BriefInputSource]
-  source_slot : Int
+  source_slot : Int32
   first_line : String
   last_line : String
   role : String
@@ -40,8 +42,8 @@ struct PassageMemoState {
 ///|
 enum PassageMemoMsg {
   Question(String)
-  PassageSource(Int)
-  FromSearch(Int, Int)
+  PassageSource(Int32)
+  FromSearch(Int32, Int32)
   FirstLine(String)
   LastLine(String)
   Role(String)
@@ -86,8 +88,8 @@ fn empty_passage_memo(draft : BriefDraft) -> PassageMemoState {
 // terminator. A trailing newline exposes a final empty line, as dossier search does.
 extern "js" fn passage_slice_json(
   hex : String,
-  first : Int,
-  last : Int,
+  first : Int32,
+  last : Int32,
 ) -> String =
   #|(hex,first,last) => {
   #| try {
@@ -104,8 +106,8 @@ extern "js" fn passage_slice_json(
 ///|
 fn passage_quote(
   source : BriefInputSource,
-  first : Int,
-  last : Int,
+  first : Int32,
+  last : Int32,
 ) -> String raise {
   match @json.parse(passage_slice_json(source.content_hex, first, last)) {
     { "quote": String(quote), .. } => quote

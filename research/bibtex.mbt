@@ -1,7 +1,8 @@
 ///|
 /// A local bibliography card, not evidence that the cited full text was read.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BibtexReferenceV1 {
-  record_number : Int
+  record_number : Int32
   citation_key : String
   reference_type : String
   title : String
@@ -13,20 +14,21 @@ pub(all) struct BibtexReferenceV1 {
   url : String
   abstract_text : String
   availability : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BibtexSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[BibtexReferenceV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct BibtexReader {
   chars : Array[Char]
-  mut pos : Int
+  mut pos : Int32
   macros : Map[String, String]
 }
 
@@ -213,7 +215,7 @@ pub fn parse_bibtex(text : String) -> Array[BibtexReferenceV1] raise {
     },
   }
   let references : Array[BibtexReferenceV1] = []
-  let keys : Map[String, Bool] = {}
+  let keys : Map[String, Bool] = Map([])
   while true {
     reader.skip()
     if reader.pos == reader.chars.length() {
@@ -267,7 +269,7 @@ pub fn parse_bibtex(text : String) -> Array[BibtexReferenceV1] raise {
       fail("BibTeX: duplicate citation key '\{key}'")
     }
     keys[key] = true
-    let fields : Map[String, String] = {}
+    let fields : Map[String, String] = Map([])
     reader.skip()
     if reader.peek() != close {
       reader.expect(',')

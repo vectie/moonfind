@@ -1,11 +1,12 @@
 ///|
 // Selection is bound to the actual capture, record and source-list generation,
 // never a DOI, citation key or slot alone. Source mutation invalidates old picks.
+#derive(Debug, Eq)
 struct ReferenceChoice {
   reference : ReadingReference
   capture : BriefInputSource
-  source_generation : Int
-} derive(Debug, Eq)
+  source_generation : Int32
+}
 
 ///|
 enum ReferenceShortlistMsg {
@@ -97,8 +98,8 @@ fn reference_shortlist_json(view : BriefView) -> String raise {
       "brief_id": view.draft.brief_id,
       "export_scope": "explicit-shortlist",
       "exported_count": references.length(),
-      "references": references.to_json(),
-      "selection_captures": captures.to_json(),
+      "references": Json(references),
+      "selection_captures": Json(captures),
       "semantics": "Exactly the individually chosen records, in selection order, independent of current search or DOI filters. Same-DOI records and repeated source captures stay separate. Removing a choice and adding it again moves it to the end.",
       "boundary": "Session-only selection, not saved with the brief or browser draft; reload, successful reopen and New blank brief clear it. Source removal or replacement makes existing choices unavailable until removed and reselected. Appending sources preserves choices. Metadata, abstracts, digests and origins are supplied claims, not verified full text or publication identity. No original capture bodies; retain the dossier and review before sharing.",
     } : Json).stringify(indent=2)

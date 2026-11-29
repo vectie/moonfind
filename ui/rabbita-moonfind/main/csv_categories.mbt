@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq, ToJson)
 struct CsvCategory {
   value : String
-  record_numbers : Array[Int]
-} derive(Debug, Eq, ToJson)
+  record_numbers : Array[Int32]
+}
 
 ///|
 fn csv_categories(view : CsvView) -> Array[CsvCategory] {
@@ -17,7 +18,7 @@ fn csv_categories(view : CsvView) -> Array[CsvCategory] {
     intake.rows
   }
   let groups : Array[CsvCategory] = []
-  let indexes : Map[String, Int] = {}
+  let indexes : Map[String, Int32] = Map([])
   for row in rows {
     let value = row.values[view.category_column - 1]
     match indexes.get(value) {
@@ -50,7 +51,7 @@ fn csv_categories_export(view : CsvView) -> String raise {
   (
     {
       "contract_id": "moonfind.csv-category-counts.v1",
-      "source": intake.source.to_json(),
+      "source": Json(intake.source),
       "source_identity": "Exact imported bytes are included as content_hex; metadata is user supplied. Keep this file private: it includes the full original CSV, even in matching-row scope.",
       "source_data_rows": intake.total_count,
       "column_number": view.category_column,
@@ -68,16 +69,16 @@ fn csv_categories_export(view : CsvView) -> String raise {
       "counted_rows": groups.fold(init=0, (count, group) => {
         count + group.record_numbers.length()
       }),
-      "groups": groups
-      .map(group => {
-        (
-          {
-            "value": group.value,
-            "count": group.record_numbers.length(),
-            "record_numbers": group.record_numbers.to_json(),
-          } : Json)
-      })
-      .to_json(),
+      "groups": Json(
+        groups.map(group => {
+          (
+            {
+              "value": group.value,
+              "count": group.record_numbers.length(),
+              "record_numbers": Json(group.record_numbers),
+            } : Json)
+        }),
+      ),
       "semantics": "Exact strings; empty cell is an empty-string group. Whitespace, case and Unicode normalization differences remain distinct. Descending count; ties by first source record. Record 1 is the header; multiline cells occupy one record. Search uses the existing trimmed, case-insensitive literal substring filter.",
       "boundary": "Session-only intake summary, not a retained revision, verified evidence, redaction, or representative sample. No authenticity, statistical significance or research completion claim.",
     } : Json).stringify(indent=2)
@@ -157,7 +158,7 @@ fn csv_categories_panel(
             (if group.value.is_empty() {
               "(empty cell)"
             } else {
-              group.value.to_json().stringify()
+              Json(group.value).stringify()
             }) +
             " · \{group.record_numbers.length()} rows · Select group",
             emit(BriefAction(Csv(SelectCategory(group.value)))),

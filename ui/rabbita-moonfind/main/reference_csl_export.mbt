@@ -143,7 +143,7 @@ fn reference_csl_records(
     for (name, names) in [("author", r.authors), ("editor", r.editors)] {
       let names = names.filter(n => !n.is_blank())
       if !names.is_empty() {
-        fields[name] = names.map(n => ({ "literal": n } : Json)).to_json()
+        fields[name] = Json(names.map(n => ({ "literal": n } : Json)))
       }
     }
     if !r.issued.is_blank() {
@@ -163,7 +163,7 @@ fn reference_csl_records(
     }
     items.push(Json::object(fields))
   }
-  let output = items.to_json().stringify(indent=2) + "\n"
+  let output = Json(items).stringify(indent=2) + "\n"
   guard brief_text_hex(output).length() <= 2 * 1024 * 1024 else {
     fail("CSL JSON export exceeds 1 MiB; reduce the exported references.")
   }

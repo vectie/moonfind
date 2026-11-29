@@ -29,7 +29,7 @@ fn local_salon_ledger() -> @research.LocalInputCoverageLedger {
 
 ///|
 test "local corpus salon is coverage gated and keeps source roles distinct" {
-  let handoff = local_corpus_handoff(
+  let handoff = @moontown.local_corpus_handoff(
     local_salon_ledger(),
     "deepseek-research-book",
     "DeepSeek strategy and technical claims",
@@ -62,7 +62,7 @@ test "local corpus salon rejects an unusable ledger" {
   }
   let rejected = try {
     ignore(
-      local_corpus_handoff(
+      @moontown.local_corpus_handoff(
         blocked, "deepseek-research-book", "DeepSeek strategy and technical claims",
       ),
     )

@@ -11,231 +11,326 @@ import {
 // Errors
 
 // Types and methods
-type BibtexIntake derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BibtexIntake
 
 type BibtexMsg
 
-type BibtexReference derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BibtexReference
 
-type BibtexSelection derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BibtexSelection
 
 type BibtexView
 
-type BriefDraft derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BriefDraft
 
-type BriefInputSource derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type BriefInputSource
 
-type BriefListItem derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BriefListItem
 
 type BriefMsg
 
-type BriefSnapshot derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type BriefSnapshot
 
-type BriefSource derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type BriefSource
 
-type BriefStatus derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type BriefStatus
 
 type BriefView
 
-type CapabilityOperationReply derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CapabilityOperationReply
 
-type CapabilityReceiptProjection derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CapabilityReceiptProjection
 
-type ChoiceArchive derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type ChoiceArchive
 
-type ChoiceDelta derive(ToJson, @debug.Debug)
+#derive(@debug.Debug, @json.ToJson)
+type ChoiceDelta
 
-type ChoiceEvidence derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type ChoiceEvidence
 
-type ChoiceExperiment derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type ChoiceExperiment
 
-type ChoiceMsg derive(@debug.Debug)
+#derive(@debug.Debug)
+type ChoiceMsg
 
-type ChoiceOption derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type ChoiceOption
 
-type ChoiceState derive(@debug.Debug)
+#derive(@debug.Debug)
+type ChoiceState
 
-type ChoiceWorksheet derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type ChoiceWorksheet
 
-type CompletedResult derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CompletedResult
 
-type CoworkMessage derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CoworkMessage
 
-type CoworkProposalRef derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CoworkProposalRef
 
-type CoworkRunRef derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type CoworkRunRef
 
-type CoworkSessionDetail derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CoworkSessionDetail
 
-type CoworkSessionPayload derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CoworkSessionPayload
 
-type CoworkSessionSummary derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CoworkSessionSummary
 
-type CslIntake derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CslIntake
 
 type CslMsg
 
-type CslReference derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CslReference
 
-type CslSelection derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CslSelection
 
 type CslView
 
-type CsvCategory derive(Eq, ToJson, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
+type CsvCategory
 
-type CsvComparisonGroup derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type CsvComparisonGroup
 
-type CsvExtract derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type CsvExtract
 
-type CsvIntake derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type CsvIntake
 
 type CsvJoinMsg
 
 type CsvJoinOutput
 
-type CsvJoinPreview derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type CsvJoinPreview
 
 type CsvJoinView
 
 type CsvMsg
 
-type CsvNumericCell derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type CsvNumericCell
 
-type CsvNumericSummary derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type CsvNumericSummary
 
-type CsvRow derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type CsvRow
 
-type CsvSelection derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CsvSelection
 
 type CsvView
 
-type DeliveryFile derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type DeliveryFile
 
-type DeliveryManifest derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type DeliveryManifest
 
-type DeliveryRequest derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type DeliveryRequest
 
-type DeliveryStatus derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type DeliveryStatus
 
 type DeliveryView
 
-type DossierHit derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type DossierHit
 
-type DossierResults derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type DossierResults
 
-type DurableResearchWorkspace derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type DurableResearchWorkspace
 
-type EndnoteField derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type EndnoteField
 
-type EndnoteIntake derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type EndnoteIntake
 
 type EndnoteMsg
 
-type EndnoteReference derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type EndnoteReference
 
-type EndnoteSelection derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type EndnoteSelection
 
 type EndnoteView
 
-type EvidenceClaim derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type EvidenceClaim
 
-type EvidenceIdea derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type EvidenceIdea
 
-type EvidencePaper derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type EvidencePaper
 
-type EvidencePassage derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type EvidencePassage
 
-type EvidenceQuestion derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type EvidenceQuestion
 
-type EvidenceSummary derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type EvidenceSummary
 
-type ExperimentDecision derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type ExperimentDecision
 
-type ExperimentMsg derive(@debug.Debug)
+#derive(@debug.Debug)
+type ExperimentMsg
 
-type ExperimentObservation derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type ExperimentObservation
 
-type JsonEvidenceCell derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type JsonEvidenceCell
 
-type JsonEvidenceCohort derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidenceCohort
 
-type JsonEvidenceCohortCondition derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidenceCohortCondition
 
-type JsonEvidenceCohortDraft derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type JsonEvidenceCohortDraft
 
-type JsonEvidenceCohortRow derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidenceCohortRow
 
-type JsonEvidenceComparison derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidenceComparison
 
-type JsonEvidenceCoverageBucket derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidenceCoverageBucket
 
-type JsonEvidenceCsv derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidenceCsv
 
-type JsonEvidenceFieldCoverage derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidenceFieldCoverage
 
-type JsonEvidenceLens derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidenceLens
 
-type JsonEvidenceLensRow derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidenceLensRow
 
 type JsonEvidenceMsg
 
-type JsonEvidencePairGroup derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidencePairGroup
 
-type JsonEvidencePairRow derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidencePairRow
 
-type JsonEvidencePairValue derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidencePairValue
 
-type JsonEvidencePairs derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type JsonEvidencePairs
 
-type JsonEvidenceRow derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type JsonEvidenceRow
 
-type JsonEvidenceTable derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type JsonEvidenceTable
 
-type JsonEvidenceView derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type JsonEvidenceView
 
 type Model
 
-type ModelSubmission derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ModelSubmission
 
-type MoonFlowHandoffAuthority derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowHandoffAuthority
 
-type MoonFlowHandoffBinding derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowHandoffBinding
 
-type MoonFlowHandoffContracts derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowHandoffContracts
 
-type MoonFlowHandoffEntrypoint derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowHandoffEntrypoint
 
-type MoonFlowHandoffEvidence derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowHandoffEvidence
 
-type MoonFlowHandoffInputs derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowHandoffInputs
 
-type MoonFlowHandoffPayload derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowHandoffPayload
 
-type MoonFlowHandoffReview derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowHandoffReview
 
-type MoonFlowHandoffRun derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowHandoffRun
 
-type MoonFlowReceiverHandoff derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type MoonFlowReceiverHandoff
 
-type MoonFlowReceiverStatus derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type MoonFlowReceiverStatus
 
-type MoonFlowReviewReceiptReply derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type MoonFlowReviewReceiptReply
 
-type MoonTownHandoffStatus derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type MoonTownHandoffStatus
 
 type Msg
 
-type NativeModelRoute derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type NativeModelRoute
 
-type NbibField derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type NbibField
 
-type NbibIntake derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type NbibIntake
 
 type NbibMsg
 
-type NbibReference derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type NbibReference
 
-type NbibSelection derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type NbibSelection
 
 type NbibView
 
@@ -243,27 +338,36 @@ type OfflineChoiceMsg
 
 type OfflineChoiceState
 
-type OfflineCitation derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type OfflineCitation
 
-type OfflineOption derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type OfflineOption
 
-type OfflineVersion derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type OfflineVersion
 
-type OfflineWorksheet derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type OfflineWorksheet
 
-type PassageMemo derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type PassageMemo
 
 type PassageMemoMsg
 
 type PassageMemoState
 
-type QaQuestionRequest derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type QaQuestionRequest
 
-type QaRestoreRequest derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type QaRestoreRequest
 
-type ReadingNote derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ReadingNote
 
-type ReadingNotebook derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ReadingNotebook
 
 type ReadingNotesImport
 
@@ -271,97 +375,132 @@ type ReadingNotesMsg
 
 type ReadingNotesState
 
-type ReadingReference derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ReadingReference
 
 type ReferenceCatalog
 
-type ReferenceChoice derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ReferenceChoice
 
 type ReferenceListMsg
 
 type ReferenceShortlistMsg
 
-type ReferenceTimeline derive(Eq, ToJson, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
+type ReferenceTimeline
 
 type ReferenceTimelineMsg
 
-type RequestedJobOutput derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type RequestedJobOutput
 
-type ResearchExecutionProjection derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ResearchExecutionProjection
 
-type ResearchJobBrief derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ResearchJobBrief
 
-type ResearchJobFile derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ResearchJobFile
 
-type ResearchJobPreview derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ResearchJobPreview
 
-type ResearchJobView derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ResearchJobView
 
-type ResearchJourney derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ResearchJourney
 
-type ResearchPhase derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ResearchPhase
 
-type ReviewDecisionReceipt derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ReviewDecisionReceipt
 
-type ReviewDraft derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type ReviewDraft
 
-type ReviewPhase derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type ReviewPhase
 
-type ReviewPrepareReply derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ReviewPrepareReply
 
 type ReviewStorage
 
-type ReviewWorkflowStatus derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type ReviewWorkflowStatus
 
-type RisIntake derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type RisIntake
 
 type RisMsg
 
-type RisReference derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type RisReference
 
-type RisSelection derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type RisSelection
 
 type RisView
 
-type SavedReviewDraft derive(ToJson, @json.FromJson)
+#derive(@json.FromJson, @json.ToJson)
+type SavedReviewDraft
 
-type ScreeningDecision derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ScreeningDecision
 
-type ScreeningLog derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type ScreeningLog
 
 type ScreeningMsg
 
 type ScreeningState
 
-type SeriesExclusionProjection derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type SeriesExclusionProjection
 
-type SeriesGraphProjection derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type SeriesGraphProjection
 
-type SeriesPhaseProjection derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type SeriesPhaseProjection
 
-type SeriesStageProjection derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type SeriesStageProjection
 
-type SeriesUseCaseProjection derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson)
+type SeriesUseCaseProjection
 
-type SynthesisIdea derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type SynthesisIdea
 
-type SynthesisOutput derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type SynthesisOutput
 
-type TranscriptCapture derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type TranscriptCapture
 
-type TranscriptCorrection derive(Eq, ToJson, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
+type TranscriptCorrection
 
-type TranscriptCue derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+type TranscriptCue
 
 type TranscriptMsg
 
-type TranscriptRevision derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type TranscriptRevision
 
 type TranscriptRevisionMsg
 
-type TranscriptView derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type TranscriptView
 
-type WorkspaceSnapshot derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type WorkspaceSnapshot
 
 // Type aliases
 

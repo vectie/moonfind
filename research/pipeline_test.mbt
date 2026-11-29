@@ -1,5 +1,5 @@
 ///|
-fn sample_watch() -> ResearchWatch {
+fn sample_watch() -> @research.ResearchWatch {
   {
     watch_id: "watch-vla",
     title: "Embodied agent evidence",
@@ -14,7 +14,7 @@ fn sample_watch() -> ResearchWatch {
 }
 
 ///|
-fn sample_paper(id : String, title : String) -> PaperRecord {
+fn sample_paper(id : String, title : String) -> @research.PaperRecord {
   {
     paper_id: id,
     versioned_id: id + "v1",
@@ -37,12 +37,22 @@ fn sample_paper(id : String, title : String) -> PaperRecord {
 test "research starts only from a valid multi-paper evidence set" {
   let first = sample_paper("paper-a", "Paper A")
   let second = sample_paper("paper-b", "Paper B")
-  let run = start_research_run("run-1", sample_watch(), [first, second], 10L)
+  let run = @research.start_research_run(
+    "run-1",
+    sample_watch(),
+    [first, second],
+    10L,
+  )
   assert_eq(run.status, "awaiting-agent-analysis")
   assert_eq(run.papers.length(), 2)
   let duplicate_rejected = try {
     ignore(
-      start_research_run("run-duplicate", sample_watch(), [first, first], 10L),
+      @research.start_research_run(
+        "run-duplicate",
+        sample_watch(),
+        [first, first],
+        10L,
+      ),
     )
     false
   } catch {

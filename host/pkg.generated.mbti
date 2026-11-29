@@ -21,7 +21,7 @@ pub async fn brief_status(Config, String, String) -> BriefStatusV1
 
 pub async fn checkpoint_execution(Config, MoonClawSessionCheckpointRequestV1) -> CapabilityOperationReplyV1
 
-pub async fn cowork_relay(Config, String, Json?) -> Json
+pub async fn cowork_relay(Config, String, @json.Json?) -> @json.Json
 
 pub async fn create_research_job(Config, CreateResearchJobRequestV1) -> ResearchJobViewV1
 
@@ -61,7 +61,7 @@ pub async fn prepare_moonflow_review_receipt(Config, ReviewMoonFlowReceiptReques
 
 pub async fn read_delivery_file(Config, String, String) -> Bytes
 
-pub async fn reconcile_execution(Config, Json) -> CapabilityOperationReplyV1
+pub async fn reconcile_execution(Config, @json.Json) -> CapabilityOperationReplyV1
 
 pub async fn record_research_job_session(Config, String, JobSessionRequestV1) -> ResearchJobViewV1
 
@@ -97,9 +97,9 @@ pub fn select_ris(RisSelectRequestV1) -> Array[@research.BriefSourceInputV1] rai
 
 pub async fn start_research_job(Config, String, StartResearchJobRequestV1) -> ResearchJobViewV1
 
-pub async fn submit_execution(Config, Json) -> CapabilityOperationReplyV1
+pub async fn submit_execution(Config, @json.Json) -> CapabilityOperationReplyV1
 
-pub async fn typed_moontown_handoff(Config) -> Json
+pub async fn typed_moontown_handoff(Config) -> @json.Json
 
 pub async fn verify_research_job_delivery(Config, String) -> ResearchJobViewV1
 
@@ -108,43 +108,51 @@ pub async fn workspace_snapshot(Config) -> UiWorkspaceSnapshotV1
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct AddJobArxivSourceRequestV1 {
   query : String
-  max_results : Int
-} derive(@debug.Debug, @json.FromJson)
+  max_results : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct AddJobTextSourceRequestV1 {
   name : String
   content : String
-} derive(@debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct AddJobUrlSourceRequestV1 {
   url : String
-} derive(@debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BibtexIntakeRequestV1 {
   source : @research.BriefSourceInputV1
   query : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BibtexIntakeV1 {
   source : @research.BriefSourceInputV1
   references : Array[@research.BibtexReferenceV1]
-  total_count : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  total_count : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BibtexSelectRequestV1 {
   source : @research.BriefSourceInputV1
-  record_numbers : Array[Int]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  record_numbers : Array[Int32]
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BriefListItemV1 {
   brief_id : String
   revision_id : String
   question : String
   state : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BriefSnapshotV1 {
   contract_id : String
   revision_id : String
@@ -152,20 +160,22 @@ pub(all) struct BriefSnapshotV1 {
   brief : @research.ResearchBriefV1
   sources : Array[BriefSourceV1]
   boundary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BriefSourceV1 {
-  slot : Int
+  slot : Int32
   name : String
   origin : String
   captured_at : String
   kind : String
   availability : String
   archive_path : String
-  byte_count : Int
+  byte_count : Int32
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BriefStatusV1 {
   contract_id : String
   brief_id : String
@@ -173,17 +183,19 @@ pub(all) struct BriefStatusV1 {
   state : String
   snapshot : BriefSnapshotV1?
   issues : Array[String]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CapabilityOperationReplyV1 {
   contract_id : String
   operation : String
   blocked : Bool
   message : String
   execution : @integration.ResearchExecutionRecordV1
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
-type CompletedResultEnvelope derive(@json.FromJson)
+#derive(@json.FromJson)
+type CompletedResultEnvelope
 
 pub(all) struct Config {
   workspace : String
@@ -198,63 +210,76 @@ pub(all) struct Config {
   moontown_base_url : String?
 }
 
-type CoworkCheckpointDetail derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CoworkCheckpointDetail
 
-type CoworkCheckpointPayload derive(@debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson)
+type CoworkCheckpointPayload
 
-type CoworkCheckpointRun derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type CoworkCheckpointRun
 
-type CoworkModelRouteV1 derive(@json.FromJson)
+#derive(@json.FromJson)
+type CoworkModelRouteV1
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct CreateResearchJobRequestV1 {
   objective : String
   audience : String
   source_scope : Array[String]
   requested_outputs : Array[@research.RequestedOutput]
-} derive(@debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CslIntakeRequestV1 {
   source : @research.BriefSourceInputV1
   query : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CslIntakeV1 {
   source : @research.BriefSourceInputV1
   references : Array[@research.CslReferenceV1]
-  total_count : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  total_count : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CslSelectRequestV1 {
   source : @research.BriefSourceInputV1
-  record_numbers : Array[Int]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  record_numbers : Array[Int32]
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CsvIntakeRequestV1 {
   source : @research.BriefSourceInputV1
   query : String
-  column_number : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  column_number : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CsvIntakeV1 {
   source : @research.BriefSourceInputV1
   columns : Array[String]
   rows : Array[@research.CsvRowV1]
-  total_count : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  total_count : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CsvSelectRequestV1 {
   source : @research.BriefSourceInputV1
-  record_numbers : Array[Int]
-  column_numbers : Array[Int]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  record_numbers : Array[Int32]
+  column_numbers : Array[Int32]
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryFileV1 {
   name : String
   media_type : String
-  byte_count : Int
+  byte_count : Int32
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryManifestV1 {
   contract_id : String
   run_id : String
@@ -263,14 +288,16 @@ pub(all) struct DeliveryManifestV1 {
   source_digest : String
   files : Array[DeliveryFileV1]
   boundary : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryPrepareV1 {
   contract_id : String
   run_id : String
   source_digest : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryStatusV1 {
   contract_id : String
   run_id : String
@@ -279,32 +306,37 @@ pub(all) struct DeliveryStatusV1 {
   manifest : DeliveryManifestV1?
   issues : Array[String]
   versions : Array[String]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EndnoteIntakeRequestV1 {
   source : @research.BriefSourceInputV1
   author_filter : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EndnoteIntakeV1 {
   source : @research.BriefSourceInputV1
   references : Array[@research.EndnoteReferenceV1]
-  total_count : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  total_count : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EndnoteSelectRequestV1 {
   source : @research.BriefSourceInputV1
-  record_numbers : Array[Int]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  record_numbers : Array[Int32]
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobFileV1 {
   name : String
   media_type : String
   byte_length : Int64
   digest : String
   open_url : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct JobPreviewV1 {
   contract_id : String
   name : String
@@ -312,12 +344,14 @@ pub(all) struct JobPreviewV1 {
   text : String?
   truncated : Bool
   byte_length : Int64
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct JobSessionRequestV1 {
   session_key : String
-} derive(@debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonChatResultIngestReplyV1 {
   contract_id : String
   state : String
@@ -328,8 +362,9 @@ pub(all) struct MoonChatResultIngestReplyV1 {
   submission_ref : String?
   next_operation_ref : String?
   message : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonChatResultIngestRequestV1 {
   contract_id : String
   product_id : String
@@ -337,13 +372,15 @@ pub(all) struct MoonChatResultIngestRequestV1 {
   output_digest : String
   output_artifact_ref : String
   record_text : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonClawSessionCheckpointRequestV1 {
   contract_id : String
   session_key : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonTownHandoffStatusV1 {
   contract_id : String
   run_id : String
@@ -355,8 +392,9 @@ pub(all) struct MoonTownHandoffStatusV1 {
   receipt_contract : String?
   receipt_status : String?
   detail : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonTownResultIngestReplyV1 {
   contract_id : String
   state : String
@@ -364,13 +402,14 @@ pub(all) struct MoonTownResultIngestReplyV1 {
   handoff_id : String
   receipt_status : String
   review_status : String
-  idea_count : Int
+  idea_count : Int32
   receipt_ref : String
   output_ref : String
   envelope_ref : String
   message : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonTownResultViewV1 {
   contract_id : String
   run_id : String
@@ -379,8 +418,9 @@ pub(all) struct MoonTownResultViewV1 {
   source_ref : String?
   source_digest : String?
   output : @moontown.TownSynthesisOutput?
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NativeModelRouteV1 {
   contract_id : String
   run_id : String
@@ -390,24 +430,28 @@ pub(all) struct NativeModelRouteV1 {
   default_model : String
   models : Array[String]
   blocker : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NbibIntakeRequestV1 {
   source : @research.BriefSourceInputV1
   author_filter : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NbibIntakeV1 {
   source : @research.BriefSourceInputV1
   references : Array[@research.NbibReferenceV1]
-  total_count : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  total_count : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NbibSelectRequestV1 {
   source : @research.BriefSourceInputV1
-  record_numbers : Array[Int]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  record_numbers : Array[Int32]
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResearchJobViewV1 {
   contract_id : String
   job : @research.ResearchJob
@@ -426,12 +470,14 @@ pub(all) struct ResearchJobViewV1 {
   delivery_manifest : @research.DeliveryManifest?
   delivery_ready : Bool
   delivery_issues : Array[String]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct ResumeResearchJobRequestV1 {
   content : String
-} derive(@debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewDecisionReceiptViewV1 {
   review_id : String
   reviewer_id : String
@@ -452,28 +498,32 @@ pub(all) struct ReviewDecisionReceiptViewV1 {
   record_digest : String?
   bookkeeper_state : String
   detail : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewGapInputV1 {
   present : Bool
-  severity : Int
+  severity : Int32
   summary : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewMoonFlowReceiptReplyV1 {
   contract_id : String
   run_id : String
   handoff_token : String
   receipt_path : String
-  receiver_receipt : Json
+  receiver_receipt : @json.Json
   message : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewMoonFlowReceiptRequestV1 {
   contract_id : String
-  intake : Json
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  intake : @json.Json
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewPrepareReplyV1 {
   contract_id : String
   state : String
@@ -484,8 +534,9 @@ pub(all) struct ReviewPrepareReplyV1 {
   bundle_ref : String
   operation_ref : String
   message : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewPrepareRequestV1 {
   contract_id : String
   source_digest : String?
@@ -497,8 +548,9 @@ pub(all) struct ReviewPrepareRequestV1 {
   information_gap : ReviewGapInputV1
   recognition_gap : ReviewGapInputV1
   decisiveness_gap : ReviewGapInputV1
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewWorkflowStatusV1 {
   contract_id : String
   run_id : String
@@ -512,33 +564,39 @@ pub(all) struct ReviewWorkflowStatusV1 {
   bookkeeper_submission_ref : String?
   detail : String
   decision_receipt : ReviewDecisionReceiptViewV1?
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct ReviseResearchJobRequestV1 {
   file_name : String
   instruction : String
-} derive(@debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RisIntakeRequestV1 {
   source : @research.BriefSourceInputV1
   author_filter : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RisIntakeV1 {
   source : @research.BriefSourceInputV1
   references : Array[@research.RisReferenceV1]
-  total_count : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  total_count : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RisSelectRequestV1 {
   source : @research.BriefSourceInputV1
-  record_numbers : Array[Int]
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  record_numbers : Array[Int32]
+}
 
+#derive(@debug.Debug, @json.FromJson)
 pub(all) struct StartResearchJobRequestV1 {
   model_name : String
-} derive(@debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct UiWorkspaceSnapshotV1 {
   contract_id : String
   product_id : String
@@ -558,7 +616,7 @@ pub(all) struct UiWorkspaceSnapshotV1 {
   moontown_handoff : MoonTownHandoffStatusV1
   moontown_result : MoonTownResultViewV1?
   review_workflow : ReviewWorkflowStatusV1
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

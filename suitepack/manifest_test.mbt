@@ -1,7 +1,7 @@
 ///|
 test "manifest keeps general research independent of optional specializations" {
-  let value = manifest()
-  assert_true(validation_report().ok)
+  let value = @suitepack.manifest()
+  assert_true(@suitepack.validation_report().ok)
   assert_eq(value.required_runtime_extensions, ["moonclaw"])
   assert_true(
     value.provider_ports.any(port => port.id == "moontown-pack-projection"),
@@ -42,7 +42,7 @@ test "manifest keeps general research independent of optional specializations" {
 
 ///|
 test "manifest declares review-gated read-only Q&A grounding" {
-  let value = manifest()
+  let value = @suitepack.manifest()
   assert_true(
     value.schemas.any(fn(contract) {
       contract.id == "read-only-qa-grounding" &&
@@ -62,7 +62,7 @@ test "manifest declares review-gated read-only Q&A grounding" {
 
 ///|
 test "manifest exposes a MoonDesk-hostable application route" {
-  let value = manifest()
+  let value = @suitepack.manifest()
   assert_true(
     value.schemas.any(fn(contract) {
       contract.id == "ui-workspace" &&

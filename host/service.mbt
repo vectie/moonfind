@@ -103,7 +103,7 @@ async fn fetch_capability_receipt(
   invocation : @integration.MoonClawCapabilityInvocationV1,
 ) -> Result[@integration.MoonClawCapabilityReceiptV1, String] noraise {
   try {
-    let (response, data) = @http.post(url, invocation.to_json(), headers={
+    let (response, data) = @http.post(url, Json(invocation), headers={
       "Content-Type": "application/json; charset=utf-8",
     })
     guard response.code >= 200 && response.code < 300 else {
@@ -128,7 +128,7 @@ async fn persist_capability_receipt(
     config.workspace,
     config.run_id,
     receipt_name,
-    receipt.to_json(),
+    Json(receipt),
   )
   let next = @integration.apply_execution_receipt(
     previous,
@@ -153,7 +153,7 @@ pub async fn submit_execution(
       "submit rejected: durable execution state is `\{prepared.state}`; use its recorded next action",
     )
   }
-  guard invocation == prepared.invocation.to_json() else {
+  guard invocation == Json(prepared.invocation) else {
     fail("submitted invocation differs from the durable prepared invocation")
   }
   let submitting = @integration.mark_execution_submitting(
@@ -196,7 +196,7 @@ pub async fn reconcile_execution(
   guard previous.state is ("submitting" | "pending" | "unknown" | "failed") else {
     fail("reconcile rejected: durable execution state is `\{previous.state}`")
   }
-  guard invocation == previous.invocation.to_json() else {
+  guard invocation == Json(previous.invocation) else {
     fail("reconcile invocation differs from the durable immutable invocation")
   }
   guard config.moonclaw_reconcile_url is Some(url) && !url.is_blank() else {
@@ -311,7 +311,7 @@ async fn append_run_observation(
       config.workspace,
       config.run_id,
       artifact,
-      run.to_json(),
+      Json(run),
     )
     Some(artifact)
   } else {

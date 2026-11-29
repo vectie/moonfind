@@ -1,5 +1,5 @@
 ///|
-fn responsibility_command() -> MoonClawResearchCommand {
+fn responsibility_command() -> @agent.MoonClawResearchCommand {
   {
     protocol: "moonclaw.mooncode.v1",
     session_id: "moonfind-test",
@@ -20,10 +20,12 @@ fn responsibility_command() -> MoonClawResearchCommand {
 ///|
 test "research command delegates a bounded model loop without ownership transfer" {
   assert_true(
-    research_command_responsibility_issues(responsibility_command()).is_empty(),
+    @agent.research_command_responsibility_issues(responsibility_command()).is_empty(),
   )
   let wrong_model = { ..responsibility_command(), model: " moongate/exact ", }
-  assert_false(research_command_responsibility_issues(wrong_model).is_empty())
+  assert_false(
+    @agent.research_command_responsibility_issues(wrong_model).is_empty(),
+  )
   let self_approving = {
     ..responsibility_command(),
     packet: {
@@ -34,7 +36,7 @@ test "research command delegates a bounded model loop without ownership transfer
     },
   }
   assert_false(
-    research_command_responsibility_issues(self_approving).is_empty(),
+    @agent.research_command_responsibility_issues(self_approving).is_empty(),
   )
 }
 
@@ -69,14 +71,16 @@ fn ready_local_ledger() -> @research.LocalInputCoverageLedger {
 
 ///|
 test "local corpus command binds ready coverage without transferring review" {
-  let command = prepare_local_corpus_analysis_command(
+  let command = @agent.prepare_local_corpus_analysis_command(
     ready_local_ledger(),
     "/tmp/book",
     "participant-1",
     "What claims survive cross-validation?",
     "iteration-1",
   )
-  assert_true(local_corpus_command_responsibility_issues(command).is_empty())
+  assert_true(
+    @agent.local_corpus_command_responsibility_issues(command).is_empty(),
+  )
   assert_eq(command.capability_scope_id, "moonfind.local-corpus.research")
   assert_true(command.packet.stringify().contains("\"known_missing_inputs\""))
   let blocked = {
@@ -93,7 +97,7 @@ test "local corpus command binds ready coverage without transferring review" {
   }
   let rejected = try {
     ignore(
-      prepare_local_corpus_analysis_command(
+      @agent.prepare_local_corpus_analysis_command(
         blocked, "/tmp/book", "participant-1", "What claims survive cross-validation?",
         "iteration-1",
       ),
@@ -107,7 +111,7 @@ test "local corpus command binds ready coverage without transferring review" {
 
 ///|
 test "book Q&A is stable, cited and read-only by contract" {
-  let command = prepare_book_qa_command(
+  let command = @agent.prepare_book_qa_command(
     "deepseek-research",
     "/tmp/deepseek-research",
     "operator-1",
@@ -116,7 +120,7 @@ test "book Q&A is stable, cited and read-only by contract" {
     "Which technical claims are independently corroborated?",
   )
   assert_eq(command.session_id, "moonfind-deepseek-research-qa")
-  assert_true(book_qa_command_responsibility_issues(command).is_empty())
+  assert_true(@agent.book_qa_command_responsibility_issues(command).is_empty())
   let mutating = {
     ..command,
     packet: {
@@ -128,5 +132,7 @@ test "book Q&A is stable, cited and read-only by contract" {
       "persistence_policy": "direct-write",
     },
   }
-  assert_false(book_qa_command_responsibility_issues(mutating).is_empty())
+  assert_false(
+    @agent.book_qa_command_responsibility_issues(mutating).is_empty(),
+  )
 }

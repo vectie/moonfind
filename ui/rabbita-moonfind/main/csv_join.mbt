@@ -1,17 +1,18 @@
 ///|
+#derive(Debug, Eq, FromJson)
 struct CsvJoinPreview {
   columns : Array[String]
   rows : Array[CsvRow]
   text : String
-  matched : Int
-  unmatched_left : Int
-  unmatched_right : Int
-  empty_left : Int
-  empty_right : Int
-  duplicate_left : Int
-  duplicate_right : Int
+  matched : Int32
+  unmatched_left : Int32
+  unmatched_right : Int32
+  empty_left : Int32
+  empty_right : Int32
+  duplicate_left : Int32
+  duplicate_right : Int32
   issue : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
 struct CsvJoinOutput {
@@ -26,9 +27,9 @@ struct CsvJoinOutput {
 struct CsvJoinView {
   left : CsvIntake?
   right : CsvIntake?
-  left_key : Int
-  right_key : Int
-  right_fields : Array[Int]
+  left_key : Int32
+  right_key : Int32
+  right_fields : Array[Int32]
   mode : String
   pending_output : CsvJoinOutput?
   adopted : CsvJoinOutput?
@@ -38,13 +39,13 @@ struct CsvJoinView {
 enum CsvJoinMsg {
   PinLeft
   PinRight
-  LeftKey(Int)
-  RightKey(Int)
+  LeftKey(Int32)
+  RightKey(Int32)
   Mode(String)
-  ToggleRightField(Int, Int)
+  ToggleRightField(Int32, Int32)
   Clear
   UseJoined
-  Joined(Int, Result[Json, Error])
+  Joined(Int32, Result[Json, Error])
 }
 
 ///|
@@ -67,8 +68,8 @@ fn empty_csv_join() -> CsvJoinView {
 extern "js" fn csv_join_preview_text(
   left_json : String,
   right_json : String,
-  left_key : Int,
-  right_key : Int,
+  left_key : Int32,
+  right_key : Int32,
   mode : String,
   right_fields_json : String,
 ) -> String =
@@ -114,7 +115,7 @@ fn csv_join_preview(state : CsvJoinView) -> CsvJoinPreview raise {
         state.left_key,
         state.right_key,
         state.mode,
-        state.right_fields.to_json().stringify(),
+        Json(state.right_fields).stringify(),
       ),
     ) {
     { "preview": preview, .. } => @json.from_json(preview)
@@ -134,16 +135,17 @@ fn csv_join_output(state : CsvJoinView) -> CsvJoinOutput raise {
     state.mode +
     "; empty keys never match; duplicate nonempty right keys rejected.\n" +
     "Left key column: \{state.left_key} " +
-    left.columns[state.left_key - 1].to_json().stringify() +
+    Json(left.columns[state.left_key - 1]).stringify() +
     "\n" +
     "Right key column: \{state.right_key} " +
-    right.columns[state.right_key - 1].to_json().stringify() +
+    Json(right.columns[state.right_key - 1]).stringify() +
     "\n" +
     "Appended right column positions: " +
-    Array::makei(right.columns.length(), i => i + 1)
-    .filter(number => state.right_fields.contains(number))
-    .to_json()
-    .stringify() +
+    Json(
+      Array::makei(right.columns.length(), i => i + 1).filter(number => {
+        state.right_fields.contains(number)
+      }),
+    ).stringify() +
     "\n" +
     "Source record 1 is each original header; multiline cells remain one record.\n" +
     "Joined rows retain left_source_record and right_source_record; an empty right locator means unmatched, not a blank matched value.\n" +
@@ -177,10 +179,10 @@ fn csv_join_retained(view : BriefView) -> Array[BriefInputSource] raise {
   let metadata = fn(source : BriefInputSource) {
     (
       {
-        "name": source.name.to_json(),
-        "origin": source.origin.to_json(),
-        "captured_at": source.captured_at.to_json(),
-        "byte_count": (source.content_hex.length() / 2).to_json(),
+        "name": Json(source.name),
+        "origin": Json(source.origin),
+        "captured_at": Json(source.captured_at),
+        "byte_count": Json(source.content_hex.length() / 2),
       } : Json).stringify()
   }
   let text = output.provenance +

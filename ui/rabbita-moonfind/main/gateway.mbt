@@ -110,7 +110,7 @@ fn decode_series_detail(
 ///|
 fn load_workspace_snapshot(
   emit : @rabbita.Emit[Msg],
-  generation : Int,
+  generation : Int32,
 ) -> @rabbita.Cmd {
   @http.get(product_api_url("/api/v1/workspace")).expect_json(
     emit.map(result => {
@@ -452,7 +452,7 @@ fn prepare_portable_review(
   emit : @rabbita.Emit[Msg],
   url : String,
   model : Model,
-  request_generation : Int,
+  request_generation : Int32,
 ) -> @rabbita.Cmd {
   let scope_ids = review_scope_ids(model.review_scope)
   let accepted_idea_ids = if model.review_outcome == "approve_subset" {
@@ -540,7 +540,7 @@ fn prepare_moonflow_receiver_receipt(
 ) -> @rabbita.Cmd {
   let payload : Json = {
     "contract_id": "moonfind.moonflow-review-receipt-request.v1",
-    "intake": handoff.to_json(),
+    "intake": Json(handoff),
   }
   @http.post(product_api_url("/api/v1/review/moonflow-receipt"))
   .with_json(payload)

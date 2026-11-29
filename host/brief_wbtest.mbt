@@ -1,8 +1,8 @@
 ///|
 fn brief_test_source(
   text : String,
-  name? : String = "source.txt",
-  origin? : String = "local fixture",
+  name~ : String = "source.txt",
+  origin~ : String = "local fixture",
 ) -> @research.BriefSourceInputV1 {
   let hex = StringBuilder()
   for byte in @utf8.encode(text) {
@@ -100,7 +100,7 @@ async test "brief one source save reopen retry complete ZIP preserves exact Unic
   )
   assert_eq(archive.length(), 4)
   assert_eq(
-    Bytes::from_fixedarray(archive[2].1),
+    Bytes::from_array(archive[2].1),
     brief_source_bytes(request.sources[0]),
   )
   assert_false(

@@ -1,5 +1,5 @@
 ///|
-fn query_hex_digit(value : Int) -> Char {
+fn query_hex_digit(value : Int32) -> Char {
   if value < 10 {
     ('0'.to_int() + value).unsafe_to_char()
   } else {
@@ -9,7 +9,7 @@ fn query_hex_digit(value : Int) -> Char {
 
 ///|
 pub fn encode_query_component(value : String) -> String {
-  let builder = StringBuilder::new()
+  let builder = StringBuilder::StringBuilder()
   for byte in @utf8.encode(value) {
     let code = byte.to_int()
     let safe = (code >= 'a' && code <= 'z') ||
@@ -31,8 +31,8 @@ pub fn encode_query_component(value : String) -> String {
 }
 
 ///|
-pub fn search_url(query : String, max_results : Int) -> String raise {
-  guard !query.is_blank() && max_results is (1..=100) else {
+pub fn search_url(query : String, max_results : Int32) -> String raise {
+  guard !query.is_blank() && max_results is (1..<=100) else {
     fail("arXiv query must be non-empty and max_results must be 1..100")
   }
   "https://export.arxiv.org/api/query?search_query=" +

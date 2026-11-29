@@ -17,12 +17,12 @@ test "public search projection stays organic and explainable" {
     license_class: "publisher-declared",
     rights_summary: "Public listing may be indexed.",
   }
-  let projected = project_public_listing_search({
+  let projected = @app.project_public_listing_search({
     contract_id: "moonfind.public-listing-search-response.v1",
     query: "robotics",
     provider_id: "moonfind.lexical-public-listing.v1",
     organic_only: true,
-    results: [{ listing, score: 44, reasons: ["Capability matches"] }],
+    results: [{ listing, score: 44, reasons: ["Capability matches"], }],
     total_candidates: 1,
   })
   assert_true(projected.organic_only)

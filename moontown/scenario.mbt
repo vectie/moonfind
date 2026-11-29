@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TownParticipant {
   book_id : String
   title : String
@@ -8,9 +9,10 @@ pub(all) struct TownParticipant {
   current_question : String
   contribution : String
   next_artifact : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TownIdea {
   id : String
   title : String
@@ -19,9 +21,10 @@ pub(all) struct TownIdea {
   research_questions : Array[String]
   why_it_matters : String
   next_experiment : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TownResearchScenario {
   id : String
   title : String
@@ -51,7 +54,7 @@ pub(all) struct TownResearchScenario {
   skill_rules : Array[String]
   participants : Array[TownParticipant]
   ideas : Array[TownIdea]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn paper_book_id(paper_id : String) -> String {
@@ -83,7 +86,7 @@ fn participant_for(
     title: paper.title,
     focus_area: paper.categories.join(", "),
     perspective: match summary {
-      Some(value) => value.method
+      Some(value) => value.approach
       None => paper.abstract_text
     },
     cadence: "per-moonfind-run",

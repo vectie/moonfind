@@ -1,50 +1,59 @@
 ///|
+#derive(Debug, FromJson)
 pub(all) struct CreateResearchJobRequestV1 {
   objective : String
   audience : String
   source_scope : Array[String]
   requested_outputs : Array[@research.RequestedOutput]
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct JobSessionRequestV1 {
   session_key : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct StartResearchJobRequestV1 {
   model_name : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct ResumeResearchJobRequestV1 {
   content : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct AddJobTextSourceRequestV1 {
   name : String
   content : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct AddJobArxivSourceRequestV1 {
   query : String
-  max_results : Int
-} derive(Debug, FromJson)
+  max_results : Int32
+}
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct AddJobUrlSourceRequestV1 {
   url : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 pub(all) struct ReviseResearchJobRequestV1 {
   file_name : String
   instruction : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct JobPreviewV1 {
   contract_id : String
   name : String
@@ -52,18 +61,20 @@ pub(all) struct JobPreviewV1 {
   text : String?
   truncated : Bool
   byte_length : Int64
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct JobFileV1 {
   name : String
   media_type : String
   byte_length : Int64
   digest : String
   open_url : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ResearchJobViewV1 {
   contract_id : String
   job : @research.ResearchJob
@@ -82,7 +93,7 @@ pub(all) struct ResearchJobViewV1 {
   delivery_manifest : @research.DeliveryManifest?
   delivery_ready : Bool
   delivery_issues : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn jobs_root(config : Config) -> String {
@@ -187,7 +198,7 @@ fn job_prompt(
   (
     $|You are working on a Moonfind research job. Work in the current job directory. The job brief is in job.json; the exact requested outputs are below.
     $|
-    $|\{job.to_json().stringify(indent=2)}
+    $|\{Json(job).stringify(indent=2)}
     $|
     $|Available source files: \{sources.map(source => "input/" + source.name).join(", ")}. Read the relevant files before drawing conclusions, cite only sources actually used by exact path or URL in the deliverable, and state when a source only provides metadata or an abstract. If revision.json exists, use its parent record and input/previous-* file to address the requested change.
     $|
@@ -195,7 +206,7 @@ fn job_prompt(
     $|
     $|To request delivery verification, write delivery-evidence.json at the run workspace root. Its exact JSON shape is shown below. Do not substitute a verification object, delivered_outputs list, workflow IDs, or another schema. Every check repeats one exact acceptance criterion from job.json. Evidence refs are relative paths to real files here, such as input/notes.md, evidence/sources.md, or outputs/report.md. Add source refs when sources were used. Mark a criterion passed only if you actually checked it; if you cannot, explain the gap in your final response rather than invent evidence. MoonFind verifies paths and output bytes, while a researcher still reviews scientific claims.
     $|
-    $|\{evidence_example.to_json().stringify(indent=2)}
+    $|\{Json(evidence_example).stringify(indent=2)}
     $|
     $|When finished, summarize which files are ready, which requests are still missing, and how to check the result.
   )
@@ -210,8 +221,8 @@ fn safe_job_relative_ref(value : String) -> Bool {
 }
 
 ///|
-fn gateway_headers(config : Config) -> Map[String, String] {
-  let headers : Map[String, String] = {
+fn gateway_headers(config : Config) -> Map[@http.CaseInsensitiveString, String] {
+  let headers : Map[@http.CaseInsensitiveString, String] = {
     "Content-Type": "application/json; charset=utf-8",
   }
   match config.moonclaw_gateway_token {
@@ -374,7 +385,7 @@ async fn gateway_session_observation(
 async fn import_run_evidence(
   source : String,
   destination : String,
-  depth : Int,
+  depth : Int32,
 ) -> Unit {
   if depth > 5 {
     return
@@ -392,7 +403,12 @@ async fn import_run_evidence(
       _ => {
         if !@fs.exists(destination_path) {
           let data = @fs.read_file(source_path).binary() catch { _ => continue }
-          @fs.write_file(destination_path, data, create=0o644, truncate=true)
+          @fs.write_file(
+            destination_path,
+            data,
+            permission=0o644,
+            create_mode=CreateOrTruncate,
+          )
         }
         continue
       }
@@ -424,7 +440,12 @@ async fn import_finished_run(
     let data = @fs.read_file(run_workspace + "/outputs/" + name).binary() catch {
       _ => continue
     }
-    @fs.write_file(root + "/outputs/" + name, data, create=0o644, truncate=true)
+    @fs.write_file(
+      root + "/outputs/" + name,
+      data,
+      permission=0o644,
+      create_mode=CreateOrTruncate,
+    )
   }
   if @fs.exists(run_workspace + "/delivery-evidence.json") &&
     !@fs.exists(root + "/delivery-evidence.json") {
@@ -432,8 +453,8 @@ async fn import_finished_run(
     @fs.write_file(
       root + "/delivery-evidence.json",
       data,
-      create=0o644,
-      truncate=true,
+      permission=0o644,
+      create_mode=CreateOrTruncate,
     )
   }
   if @fs.exists(run_workspace + "/evidence") {
@@ -542,7 +563,7 @@ async fn append_archive_evidence(
   entries : Array[(String, FixedArray[Byte])],
   root : String,
   relative : String,
-  depth : Int,
+  depth : Int32,
 ) -> Unit {
   if depth > 8 {
     return
@@ -610,7 +631,7 @@ pub async fn research_job_export(config : Config, job_id : String) -> Bytes {
   if @fs.exists(root + "/evidence") {
     append_archive_evidence(entries, root, "evidence", 0)
   }
-  Bytes::from_fixedarray(@moonzip.zip_sync(entries))
+  Bytes::from_array(@moonzip.zip_sync(entries))
 }
 
 ///|
@@ -947,7 +968,7 @@ pub async fn verify_research_job_delivery(
   guard issues.is_empty() else {
     fail("delivery checks are incomplete: " + issues.join("; "))
   }
-  @store.write_json(root + "/delivery-manifest.json", manifest.to_json())
+  @store.write_json(root + "/delivery-manifest.json", Json(manifest))
   research_job_view(config, job_id)
 }
 
@@ -999,7 +1020,7 @@ pub async fn create_research_job(
   let root = job_root(config, job_id)
   @fs.mkdir(root + "/outputs", permission=0o755, recursive=true)
   @fs.mkdir(root + "/input", permission=0o755, recursive=true)
-  @store.write_json(root + "/job.json", job.to_json())
+  @store.write_json(root + "/job.json", Json(job))
   research_job_view(config, job_id)
 }
 

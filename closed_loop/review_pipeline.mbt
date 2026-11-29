@@ -1,6 +1,7 @@
 ///|
 /// Human input captured by the MoonFind review screen. The decision is not
 /// applied directly: it first becomes a portable MoonChat review bundle.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CrossProductReviewDecision {
   review_id : String
   reviewer_id : String
@@ -12,15 +13,15 @@ pub(all) struct CrossProductReviewDecision {
   reviewed_at_utc : String
   reviewed_at_epoch : Int64
   information_gap_present : Bool
-  information_gap_severity : Int
+  information_gap_severity : Int32
   information_gap_summary : String
   recognition_gap_present : Bool
-  recognition_gap_severity : Int
+  recognition_gap_severity : Int32
   recognition_gap_summary : String
   decisiveness_gap_present : Bool
-  decisiveness_gap_severity : Int
+  decisiveness_gap_severity : Int32
   decisiveness_gap_summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn review_safe_id(value : String) -> Bool {
@@ -51,7 +52,7 @@ fn canonical_utc_timestamp(value : String) -> Bool {
 ///|
 fn validate_gap(
   present : Bool,
-  severity : Int,
+  severity : Int32,
   summary : String,
   label : String,
 ) -> Unit raise {
@@ -300,7 +301,7 @@ pub fn apply_moonchat_review(
 ///|
 fn submission_gap(
   present : Bool,
-  severity : Int,
+  severity : Int32,
   summary : String,
   town_evidence_id : String,
   review_evidence_id : String,

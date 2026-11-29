@@ -1,23 +1,25 @@
 ///|
+#derive(Debug, Eq, ToJson)
 struct TranscriptCorrection {
-  number : Int
+  number : Int32
   text : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct TranscriptRevision {
-  editing : Int
+  editing : Int32
   text : String
   corrections : Array[TranscriptCorrection]
-} derive(Debug, Eq)
+}
 
 ///|
 enum TranscriptRevisionMsg {
-  Begin(Int)
+  Begin(Int32)
   Write(String)
   Apply
   Cancel
-  Restore(Int)
+  Restore(Int32)
   Discard
   Download
   Retain
@@ -29,7 +31,7 @@ fn empty_transcript_revision() -> TranscriptRevision {
 }
 
 ///|
-fn transcript_corrected_text(state : TranscriptView, number : Int) -> String {
+fn transcript_corrected_text(state : TranscriptView, number : Int32) -> String {
   for correction in state.revision.corrections {
     if correction.number == number {
       return correction.text
@@ -113,7 +115,7 @@ fn transcript_revision_source(view : BriefView) -> BriefInputSource raise {
       transcript_splice_corrections(
         source.content_hex,
         ToJson::to_json(capture).stringify(),
-        state.revision.corrections.to_json().stringify(),
+        Json(state.revision.corrections).stringify(),
       ),
     ) {
     { "hex": String(hex), .. } => hex

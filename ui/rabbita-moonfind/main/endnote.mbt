@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct EndnoteField {
   tag : String
   value : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct EndnoteReference {
-  record_number : Int
+  record_number : Int32
   reference_type : String
   title : String
   authors : Array[String]
@@ -18,39 +20,41 @@ struct EndnoteReference {
   url : String
   abstract_text : String
   fields : Array[EndnoteField]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct EndnoteIntake {
   source : BriefInputSource
   references : Array[EndnoteReference]
-  total_count : Int
-} derive(Debug, FromJson)
+  total_count : Int32
+}
 
 ///|
+#derive(Debug, FromJson)
 struct EndnoteSelection {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[EndnoteReference]
-} derive(Debug, FromJson)
+}
 
 ///|
 struct EndnoteView {
   intake : EndnoteIntake?
   author_filter : String
-  selected : Array[Int]
+  selected : Array[Int32]
 }
 
 ///|
 enum EndnoteMsg {
   Choose
-  FileLoaded(Int, String)
-  Imported(Int, Result[Json, Error])
+  FileLoaded(Int32, String)
+  Imported(Int32, Result[Json, Error])
   Filter(String)
-  Toggle(Int)
+  Toggle(Int32)
   AddSelected
-  Selected(Int, Result[Json, Error])
+  Selected(Int32, Result[Json, Error])
 }
 
 ///|
@@ -122,7 +126,7 @@ fn update_endnote_view(
         let generation = view.generation + 1
         (
           @http.post(product_api_url("/api/v1/briefs/endnote/intake"))
-          .with_json({ "source": sources[0].to_json(), "author_filter": "" })
+          .with_json({ "source": Json(sources[0]), "author_filter": "" })
           .expect_json(
             emit.map(reply => BriefAction(Endnote(Imported(generation, reply)))),
           ),
@@ -188,8 +192,8 @@ fn update_endnote_view(
       (
         @http.post(product_api_url("/api/v1/briefs/endnote/select"))
         .with_json({
-          "source": intake.source.to_json(),
-          "record_numbers": view.endnote.selected.to_json(),
+          "source": Json(intake.source),
+          "record_numbers": Json(view.endnote.selected),
         })
         .expect_json(
           emit.map(reply => BriefAction(Endnote(Selected(generation, reply)))),

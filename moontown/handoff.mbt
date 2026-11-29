@@ -19,15 +19,17 @@ pub fn town_result_idempotency_key(run_id : String) -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TownResearchHandoff {
   contract_version : String
   handoff_id : String
   producer : String
   producer_run_id : String
   scenario : TownResearchScenario
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TownExecutionReceipt {
   contract_version : String
   handoff_id : String
@@ -36,18 +38,19 @@ pub(all) struct TownExecutionReceipt {
   consumer : String
   scenario_id : String
   round_id : String
-  round_number : Int
+  round_number : Int32
   status : String
   reducer_kind : String
-  participant_count : Int
-  reviewable_output_count : Int
+  participant_count : Int32
+  reviewable_output_count : Int32
   review_status : String
   building_book_id : String
   artifact_refs : Array[String]
   summary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TownSynthesisIdea {
   id : String
   title : String
@@ -56,17 +59,19 @@ pub(all) struct TownSynthesisIdea {
   research_questions : Array[String]
   why_it_matters : String
   next_experiment : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TownSynthesisOutput {
   contract_id : String
   scenario_id : String
   participant_book_ids : Array[String]
   ideas : Array[TownSynthesisIdea]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TownResultIngestRequest {
   contract_id : String
   idempotency_key : String
@@ -75,7 +80,7 @@ pub(all) struct TownResultIngestRequest {
   receipt : TownExecutionReceipt
   output : TownSynthesisOutput
   source : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn cross_paper_handoff(

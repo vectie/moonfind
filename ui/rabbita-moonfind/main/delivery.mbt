@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 struct DeliveryFile {
   name : String
   media_type : String
-  byte_count : Int
+  byte_count : Int32
   digest : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct DeliveryManifest {
   contract_id : String
   run_id : String
@@ -15,9 +17,10 @@ struct DeliveryManifest {
   source_digest : String
   files : Array[DeliveryFile]
   boundary : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct DeliveryStatus {
   contract_id : String
   run_id : String
@@ -26,24 +29,25 @@ struct DeliveryStatus {
   manifest : DeliveryManifest?
   issues : Array[String]
   versions : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct DeliveryRequest {
-  generation : Int
-  workspace_generation : Int
+  generation : Int32
+  workspace_generation : Int32
   context : String
   run_id : String
   source_digest : String
   selected_id : String?
   preparing : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 struct DeliveryView {
-  generation : Int
+  generation : Int32
   workspace_ready : Bool
-  workspace_generation : Int
+  workspace_generation : Int32
   context : String
   pending : DeliveryRequest?
   status : DeliveryStatus?
@@ -53,7 +57,7 @@ struct DeliveryView {
 }
 
 ///|
-fn empty_delivery(generation : Int) -> DeliveryView {
+fn empty_delivery(generation : Int32) -> DeliveryView {
   {
     generation,
     workspace_ready: false,
@@ -75,7 +79,7 @@ fn safe_delivery_id(id : String) -> Bool {
   .iter()
   .all(character => {
     match character {
-      'a'..='f' | '0'..='9' => true
+      'a'..<='f' | '0'..<='9' => true
       _ => false
     }
   })

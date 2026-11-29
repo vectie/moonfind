@@ -859,7 +859,7 @@ test "one expired operation blocks the whole graph without a partial import" {
     ..catalog,
     operations: catalog.operations.map(operation => {
       if operation.operation_ref == "mooncast/asset-factory.generate@0.2.0" {
-        { ..operation, health_valid_until: "2026-07-31T11:59:59Z" }
+        { ..operation, health_valid_until: "2026-07-31T11:59:59Z", }
       } else {
         operation
       }
@@ -945,7 +945,7 @@ test "request materialization is complete and fails closed on one missing payloa
       constant_top_level_fields,
       validation_scope: "fixture-test",
     })
-    payloads.push({ artifact_ref, payload_digest: digest, payload })
+    payloads.push({ artifact_ref, payload_digest: digest, payload, })
   }
   let materialization : @integration.RoboticsRequestMaterializationV1 = {
     contract_id: "moonfind.robotics-request-materialization.v1",

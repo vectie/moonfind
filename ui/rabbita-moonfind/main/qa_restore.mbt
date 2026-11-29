@@ -1,13 +1,14 @@
 ///|
 // Every retained-session read is bound to the snapshot that authorized it.
 // Neither a matching run nor a matching session key alone is sufficient.
+#derive(Debug, Eq)
 struct QaRestoreRequest {
-  workspace_generation : Int
+  workspace_generation : Int32
   run_id : String
   gateway : String
   cwd : String
   session_key : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn snapshot_qa_state(snapshot : WorkspaceSnapshot) -> String {

@@ -1,16 +1,18 @@
 ///|
 /// A user-facing phase in a repeatable MoonSuite series workflow.
+#derive(Debug, Eq, ToJson)
 pub(all) struct SeriesPhaseV1 {
   phase_id : String
   title : String
   outcome : String
   product_ids : Array[String]
   stage_ids : Array[String]
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 /// A curated cross-product scenario. The embedded desired graph remains intent:
 /// MoonFlow may execute it only after exact capability projection succeeds.
+#derive(Debug, Eq, ToJson)
 pub(all) struct SeriesUseCaseV1 {
   contract_id : String
   use_case_id : String
@@ -21,7 +23,7 @@ pub(all) struct SeriesUseCaseV1 {
   completion_statement : String
   phases : Array[SeriesPhaseV1]
   graph : @integration.DesiredCapabilityGraphV2
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn stage(

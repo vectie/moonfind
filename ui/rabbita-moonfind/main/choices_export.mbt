@@ -186,7 +186,7 @@ fn choice_markdown(sheet : ChoiceWorksheet, current : Bool) -> String {
       "\n\nProblem: " +
       summary.problem +
       "\nMethod: " +
-      summary.method +
+      summary.approach +
       "\nEvidence: " +
       summary.evidence +
       "\nLimitations: " +

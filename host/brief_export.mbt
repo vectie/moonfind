@@ -83,7 +83,7 @@ pub async fn export_brief(
   guard name == "dossier.zip" else { fail("Unsupported brief export filename") }
   let files : Array[(String, Bytes)] = [
     ("brief.md", readable),
-    ("brief.json", @utf8.encode(snapshot.to_json().stringify(indent=2) + "\n")),
+    ("brief.json", @utf8.encode(Json(snapshot).stringify(indent=2) + "\n")),
   ]
   // Take all source bytes from the already validated immutable request in this
   // response. An external filesystem mutation cannot mix two capture bases.
@@ -98,18 +98,18 @@ pub async fn export_brief(
     "revision_id": revision,
     "state": "prepared",
     "boundary": snapshot.boundary,
-    "sources": snapshot.sources.to_json(),
-    "files": files
-    .map(item => {
-      let (path, bytes) = item
-      let file : Json = {
-        "path": path,
-        "byte_count": bytes.length(),
-        "digest": @store.digest_text(@utf8.decode(bytes) catch { _ => "" }),
-      }
-      file
-    })
-    .to_json(),
+    "sources": Json(snapshot.sources),
+    "files": Json(
+      files.map(item => {
+        let (path, bytes) = item
+        let file : Json = {
+          "path": path,
+          "byte_count": bytes.length(),
+          "digest": @store.digest_text(@utf8.decode(bytes) catch { _ => "" }),
+        }
+        file
+      }),
+    ),
   }
   files.push(
     ("manifest.json", @utf8.encode(manifest.stringify(indent=2) + "\n")),

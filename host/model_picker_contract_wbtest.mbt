@@ -11,9 +11,11 @@ async test "model chooser emits actual host projections for UI contract tests" {
   let no_default = native_model_route_with(config, fetch=(_, _) => {
     let value = cowork_route_fixture()
     if value is Object(fields) {
-      fields["default_ready"] = false.to_json()
-      fields["default_model"] = "".to_json()
-      fields["blocker"] = "MoonGate default model is not configured for this Cowork workspace.".to_json()
+      fields["default_ready"] = Json(false)
+      fields["default_model"] = Json("")
+      fields["blocker"] = Json(
+        "MoonGate default model is not configured for this Cowork workspace.",
+      )
     }
     value
   })

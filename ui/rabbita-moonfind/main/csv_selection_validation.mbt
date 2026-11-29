@@ -61,12 +61,12 @@ fn csv_validate_selection(
     })
   let expected : Json = {
     "contract_id": "moonfind.csv-selection.v1",
-    "source_name": intake.source.name.to_json(),
-    "source_digest": csv_source_digest(intake.source.content_hex).to_json(),
-    "source_row_count": intake.total_count.to_json(),
-    "column_numbers": positions.map(i => i + 1).to_json(),
-    "columns": positions.map(i => intake.columns[i]).to_json(),
-    "rows": rows.to_json(),
+    "source_name": Json(intake.source.name),
+    "source_digest": Json(csv_source_digest(intake.source.content_hex)),
+    "source_row_count": Json(intake.total_count),
+    "column_numbers": Json(positions.map(i => i + 1)),
+    "columns": Json(positions.map(i => intake.columns[i])),
+    "rows": Json(rows),
   }
   guard payload == expected &&
     !positions.is_empty() &&

@@ -4,6 +4,7 @@ pub fn local_input_coverage_contract_version() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) enum LocalInputStatus {
   Ingested
   Extracted
@@ -11,47 +12,50 @@ pub(all) enum LocalInputStatus {
   Duplicate
   Unsupported
   Failed
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LocalInputRecord {
   input_id : String
   relative_path : String
   source_digest : String
   byte_length : Int64
   media_type : String
-  sequence_number : Int
+  sequence_number : Int32
   status : LocalInputStatus
   extraction_artifact : String?
   evidence_anchors : Array[String]
   provenance_ref : String
   duplicate_of : String?
   failure_reason : String?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LocalInputCoverageLedger {
   contract_version : String
   ledger_id : String
   source_label : String
-  expected_input_count : Int
+  expected_input_count : Int32
   inputs : Array[LocalInputRecord]
   known_missing_inputs : Array[String]
   created_at : Int64
   updated_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct LocalInputCoverageSummary {
-  expected_input_count : Int
-  accounted_input_count : Int
-  used_input_count : Int
-  duplicate_input_count : Int
-  blocked_input_count : Int
+  expected_input_count : Int32
+  accounted_input_count : Int32
+  used_input_count : Int32
+  duplicate_input_count : Int32
+  blocked_input_count : Int32
   accounting_complete : Bool
   research_ready : Bool
   issues : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn input_reference_exists(
@@ -189,7 +193,7 @@ pub fn validate_local_input_coverage(
   }
   let ids : Array[String] = []
   let paths : Array[String] = []
-  let sequences : Array[Int] = []
+  let sequences : Array[Int32] = []
   for input in ledger.inputs {
     if ids.contains(input.input_id) {
       issues.push("duplicate local input id: \{input.input_id}")

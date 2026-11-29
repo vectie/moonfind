@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct TownPackCandidate {
   contract_id : String
   candidate_ref : String
@@ -12,9 +13,10 @@ pub(all) struct TownPackCandidate {
   claim_ceiling : String
   evidence_refs : Array[String]
   domain_payload : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PackTownSubject {
   subject_ref : String
   schema_id : String
@@ -29,9 +31,10 @@ pub(all) struct PackTownSubject {
   evidence_refs : Array[String]
   operation_ids : Array[String]
   domain_payload : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PackTownProjection {
   contract_id : String
   pack_id : String
@@ -39,7 +42,7 @@ pub(all) struct PackTownProjection {
   version : String
   generated_at : String
   subjects : Array[PackTownSubject]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn intake_research_candidate(

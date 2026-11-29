@@ -138,7 +138,7 @@ fn csv_numeric_panel(
               .map(cell => {
                 p(
                   "Record \{cell.record_number}: " +
-                  cell.original.to_json().stringify() +
+                  Json(cell.original).stringify() +
                   " · " +
                   cell.issue,
                 )

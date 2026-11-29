@@ -2,7 +2,7 @@
 fn csv_join_key_select(
   emit : @rabbita.Emit[Msg],
   intake : CsvIntake?,
-  key : Int,
+  key : Int32,
   left : Bool,
   pending : Bool,
 ) -> @rabbita.Html {

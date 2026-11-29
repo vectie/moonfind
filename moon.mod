@@ -13,8 +13,8 @@ description = "MoonSuite AutoResearch domain pack"
 preferred_target = "native"
 
 import {
-  "moonbitlang/async@0.19.4",
-  "moonbitlang/x@0.4.50",
-  "vectie/moonlib@0.1.19",
-  "ivgtr/moonzip@0.2.4",
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/x@0.5.9",
+  "vectie/moonlib@0.1.24",
+  "hustcer/fzip@0.8.8",
 }

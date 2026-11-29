@@ -1,7 +1,7 @@
 ///|
 fn model_route_config(
-  workspace? : String = "/fixture",
-  run_id? : String = "run-1",
+  workspace~ : String = "/fixture",
+  run_id~ : String = "run-1",
 ) -> Config {
   {
     workspace,
@@ -43,8 +43,8 @@ async test "trusted host calls actual Cowork projection with exact configured wo
   ])
   assert_eq(projected.default_model, "moongate/chosen")
   assert_true(projected.default_ready)
-  assert_false(projected.to_json().stringify().contains("fixture-server-token"))
-  assert_false(projected.to_json().stringify().contains("configured-cowork"))
+  assert_false(Json(projected).stringify().contains("fixture-server-token"))
+  assert_false(Json(projected).stringify().contains("configured-cowork"))
   assert_eq(
     cowork_headers(config).get("Authorization"),
     Some("Bearer fixture-server-token"),
@@ -77,7 +77,7 @@ async test "host relay persists and reloads exact per-run session binding and pr
   let directory = @fs.tmpdir(prefix="moonfind-native-route")
   let config = model_route_config(workspace=directory)
   let calls : Array[String] = []
-  async fn transport(path : String, body : Json?) -> Json {
+  let transport : async (String, Json?) -> Json = (path, body) => {
     calls.push(path)
     if path == "/v1/cowork/sessions" {
       assert_eq(body, Some({ "cwd": "/trusted/book", "title": "Fixture" }))

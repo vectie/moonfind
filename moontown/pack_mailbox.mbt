@@ -75,7 +75,7 @@ async fn publish_projection(
   } else {
     projection
   }
-  bridge_write_json(path, combined.to_json())
+  bridge_write_json(path, Json(combined))
   combined
 }
 
@@ -97,7 +97,7 @@ pub async fn prepare_research_candidate(
     candidate, query, categories, keywords, cadence, domain_profile,
   )
   let record_ref = ".moonsuite/products/moonfind/records/research-candidate-intake/\{key}.json"
-  bridge_write_json(workspace + "/" + record_ref, watch.to_json())
+  bridge_write_json(workspace + "/" + record_ref, Json(watch))
   let projection = publish_projection(
     workspace,
     project_research_watch(

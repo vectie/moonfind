@@ -1,7 +1,7 @@
 ///|
-fn reviewed_policy() -> ProviderPolicy {
+fn reviewed_policy() -> @hardening.ProviderPolicy {
   {
-    contract_id: provider_policy_contract(),
+    contract_id: @hardening.provider_policy_contract(),
     provider_id: "licensed-fulltext",
     provider_kind: "full-text",
     license_class: "commercial-reviewed",
@@ -21,7 +21,7 @@ fn reviewed_policy() -> ProviderPolicy {
 }
 
 ///|
-fn provider_request() -> ProviderUseRequest {
+fn provider_request() -> @hardening.ProviderUseRequest {
   {
     provider_id: "licensed-fulltext",
     use_case: "research-synthesis",
@@ -36,13 +36,16 @@ fn provider_request() -> ProviderUseRequest {
 ///|
 test "provider responsibility fails closed on identity expiry and model use" {
   assert_eq(
-    decide_provider_use(reviewed_policy(), provider_request()).decision,
+    @hardening.decide_provider_use(reviewed_policy(), provider_request()).decision,
     "allow",
   )
-  let expired = { ..provider_request(), requested_at: 1000L }
-  assert_eq(decide_provider_use(reviewed_policy(), expired).decision, "deny")
-  let prohibited = { ..reviewed_policy(), model_input_allowed: false }
-  let denied = decide_provider_use(prohibited, provider_request())
+  let expired = { ..provider_request(), requested_at: 1000L, }
+  assert_eq(
+    @hardening.decide_provider_use(reviewed_policy(), expired).decision,
+    "deny",
+  )
+  let prohibited = { ..reviewed_policy(), model_input_allowed: false, }
+  let denied = @hardening.decide_provider_use(prohibited, provider_request())
   assert_eq(denied.decision, "deny")
   assert_true(
     denied.reasons.contains("provider content is not permitted as model input"),

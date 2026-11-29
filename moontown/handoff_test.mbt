@@ -177,7 +177,7 @@ test "Moonfind validates the typed research-salon handoff before host exposure" 
   )
   assert_true(
     !@moontown.validate_town_result_ingest(
-      { ..request, idempotency_key: "different-attempt" },
+      { ..request, idempotency_key: "different-attempt", },
       handoff,
       "run-1",
     ).is_empty(),

@@ -1,6 +1,6 @@
 ///|
 fn analysis_operation(
-  valid_until? : String = "2026-08-01T00:00:00Z",
+  valid_until~ : String = "2026-08-01T00:00:00Z",
 ) -> @integration.CapabilityCatalogOperationV1 {
   {
     operation_ref: @integration.moonfind_analysis_operation_ref(),
@@ -35,7 +35,7 @@ fn capability_catalog(
     compiled_at: "2026-07-31T00:00:00Z",
     conformant: true,
     products: [
-      { product_id: "moonfind", pack_id: "moonfind", pack_version: "0.1.0" },
+      { product_id: "moonfind", pack_id: "moonfind", pack_version: "0.1.0", },
     ],
     operations,
     issues: [],

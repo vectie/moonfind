@@ -5,7 +5,7 @@ extern "js" fn rss_test_picker(
   choose : ((String, String, String) -> String, (String) -> Unit) -> Unit,
   capture : (String, String, String) -> String,
   xml : String,
-) -> Unit =
+) -> @js.Promise[Unit] =
   #|(choose,capture,xml)=>{
   #| const previous=globalThis.document;let calls=0,fetches=0;
   #| const assert=value=>{if(!value)throw Error('RSS picker boundary assertion failed');};
@@ -19,12 +19,14 @@ extern "js" fn rss_test_picker(
   #|   let count=0;choose(guardedCapture,result=>{try{count++;calls++;assert(count===1);const parsed=JSON.parse(result);if(mode==='ok'){assert(parsed.sources.length===2);assert(Buffer.from(parsed.sources[0].content_hex,'hex').toString('utf8')===xml);assert(JSON.parse(Buffer.from(parsed.sources[1].content_hex,'hex').toString('utf8')).items.length===3);}else if(mode==='cancel'||mode==='empty')assert(parsed.sources.length===0);else assert(typeof parsed.error==='string');resolve();}catch(error){console.error(error);process.exitCode=1;resolve();}});
   #|  }
   #| }finally{globalThis.document=previous;}
-  #| Promise.all(pending).then(()=>{assert(calls===6&&fetches===0);}).catch(error=>{console.error(error);process.exitCode=1;});
+  #| return Promise.all(pending).then(()=>{assert(calls===6&&fetches===0);});
   #|}
 
 ///|
-test "RSS actual picker handles complete read cancellation duplicates wrong type size and disk failure without fetching" {
-  rss_test_picker(rss_source_choose, rss_source_capture, rss_test_xml())
+async test "RSS actual picker handles complete read cancellation duplicates wrong type size and disk failure without fetching" {
+  find_test_async(() => {
+    rss_test_picker(rss_source_choose, rss_source_capture, rss_test_xml()).wait()
+  })
 }
 
 ///|
@@ -43,57 +45,59 @@ extern "js" fn rss_test_blob_verify(expected : String, name : String) -> String 
   #|}
 
 ///|
-test "RSS real Blob selected JSON and CSV downloads fail repairably and reopen with exact bytes" {
-  install_choice_storage("ok")
-  defer restore_choice_storage()
-  let imported = rss_test_model()
-  let searched = update(
-      _ => @rabbita.none,
-      BriefAction(JsonEvidence(Search("clinic"))),
-      imported,
-    ).1
-  let model = update(
-      _ => @rabbita.none,
-      BriefAction(JsonEvidence(SelectMatching)),
-      searched,
-    ).1
-  rss_test_artifact_write("rss-original.xml", rss_test_xml())
-  rss_test_artifact_write(
-    "rss-items.json",
-    brief_source_preview(model.brief.draft.sources[1].content_hex),
-  )
-  rss_test_artifact_write("rss-explorer.html", qa_test_render(model))
-  for action in [JsonEvidenceMsg::Download, JsonEvidenceMsg::DownloadCsv] {
-    for mode in ["create", "click", "ok"] {
-      csv_numeric_blob_fixture(mode)
-      let result = update(
-          _ => @rabbita.none,
-          BriefAction(JsonEvidence(action)),
-          model,
-        ).1
-      assert_eq(result.brief.draft, model.brief.draft)
-      assert_eq(result.brief.json_evidence, model.brief.json_evidence)
-      if mode == "ok" {
-        assert_eq(result.brief.error, None)
-        assert_eq(
-          rss_test_blob_verify(
-            if action is Download {
-              json_evidence_export(model.brief)
-            } else {
-              json_evidence_csv(model.brief).text
-            },
-            if action is Download {
-              "moonfind-json-evidence-extract.json"
-            } else {
-              "moonfind-selected-fields.csv"
-            },
-          ),
-          "",
-        )
-      } else {
-        assert_true(result.brief.error.unwrap().contains("download failed"))
+async test "RSS real Blob selected JSON and CSV downloads fail repairably and reopen with exact bytes" {
+  find_test_async(() => {
+    install_choice_storage("ok")
+    defer restore_choice_storage()
+    let imported = rss_test_model()
+    let searched = update(
+        _ => @rabbita.none,
+        BriefAction(JsonEvidence(Search("clinic"))),
+        imported,
+      ).1
+    let model = update(
+        _ => @rabbita.none,
+        BriefAction(JsonEvidence(SelectMatching)),
+        searched,
+      ).1
+    rss_test_artifact_write("rss-original.xml", rss_test_xml())
+    rss_test_artifact_write(
+      "rss-items.json",
+      brief_source_preview(model.brief.draft.sources[1].content_hex),
+    )
+    rss_test_artifact_write("rss-explorer.html", qa_test_render(model))
+    for action in [JsonEvidenceMsg::Download, JsonEvidenceMsg::DownloadCsv] {
+      for mode in ["create", "click", "ok"] {
+        csv_numeric_blob_fixture(mode)
+        let result = update(
+            _ => @rabbita.none,
+            BriefAction(JsonEvidence(action)),
+            model,
+          ).1
+        assert_eq(result.brief.draft, model.brief.draft)
+        assert_eq(result.brief.json_evidence, model.brief.json_evidence)
+        if mode == "ok" {
+          assert_eq(result.brief.error, None)
+          assert_eq(
+            rss_test_blob_verify(
+              if action is Download {
+                json_evidence_export(model.brief)
+              } else {
+                json_evidence_csv(model.brief).text
+              },
+              if action is Download {
+                "moonfind-json-evidence-extract.json"
+              } else {
+                "moonfind-selected-fields.csv"
+              },
+            ),
+            "",
+          )
+        } else {
+          assert_true(result.brief.error.unwrap().contains("download failed"))
+        }
+        csv_numeric_blob_restore()
       }
-      csv_numeric_blob_restore()
     }
-  }
+  })
 }

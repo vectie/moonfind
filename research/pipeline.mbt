@@ -87,7 +87,7 @@ fn paper_exists(papers : ArrayView[PaperRecord], paper_id : String) -> Bool {
 fn cited_sources_valid(
   papers : ArrayView[PaperRecord],
   paper_ids : ArrayView[String],
-  minimum : Int,
+  minimum : Int32,
 ) -> Bool {
   paper_ids.length() >= minimum &&
   unique_nonblank(paper_ids) &&
@@ -118,7 +118,7 @@ pub fn validate_analysis_result(
     }
     if summary.one_sentence.is_blank() ||
       summary.problem.is_blank() ||
-      summary.method.is_blank() ||
+      summary.approach.is_blank() ||
       summary.evidence.is_blank() ||
       summary.limitations.is_empty() ||
       summary.open_questions.is_empty() {

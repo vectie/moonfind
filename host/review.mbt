@@ -210,7 +210,7 @@ pub async fn prepare_cross_product_review(
     run, output, decision, source_ref, source_digest,
   )
   let bundle_path = run_artifact(config, "moonchat-review-bundle.json")
-  let decision_text = decision.to_json().stringify(indent=2) + "\n"
+  let decision_text = Json(decision).stringify(indent=2) + "\n"
   let bundle_text = bundle.stringify(indent=2) + "\n"
   // Preflight immutable historical content before creating the new-format
   // binding. A retry against a v1 bundle must not leave a v2 marker beside it.
@@ -227,11 +227,11 @@ pub async fn prepare_cross_product_review(
   // a visible new-format bundle can never lack its format/scope binding.
   ensure_immutable_review_artifact(
     run_artifact(config, review_prepared_name()),
-    prepared_review_binding(
-      config, source_ref, source_digest, decision_text, bundle_text,
-    )
-    .to_json()
-    .stringify(indent=2) +
+    Json(
+      prepared_review_binding(
+        config, source_ref, source_digest, decision_text, bundle_text,
+      ),
+    ).stringify(indent=2) +
     "\n",
     "typed review preparation binding",
   )
@@ -343,7 +343,7 @@ pub async fn ingest_moonchat_result(
   guard @closed_loop.moonchat_review_bundle(
       input_run, output, decision, town_ref, town_digest,
     ) ==
-    bundle.to_json() else {
+    Json(bundle) else {
     fail(
       "Retained MoonChat bundle does not match the exact source and human decision",
     )
@@ -375,14 +375,14 @@ pub async fn ingest_moonchat_result(
         config.workspace,
         config.run_id,
         "run.json",
-        reviewed.to_json(),
+        Json(reviewed),
       )
     }
     @store.write_run_artifact(
       config.workspace,
       config.run_id,
       "workspace.json",
-      @app.project_research_workspace(reviewed).to_json(),
+      Json(@app.project_research_workspace(reviewed)),
     )
   }
   ensure_immutable_review_artifact(

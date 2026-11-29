@@ -10,7 +10,7 @@ pub fn execution_journal_path(
 fn execution_json_without_null_fields(value : Json) -> Json {
   match value {
     Object(fields) => {
-      let cleaned : Map[String, Json] = {}
+      let cleaned : Map[String, Json] = Map([])
       for key, item in fields {
         if item is Null {
           continue

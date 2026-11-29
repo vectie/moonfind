@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidenceComparison {
   text : String
-  added : Int
-  removed : Int
-  changed : Int
-  unchanged_fields : Int
-} derive(Debug, Eq, FromJson)
+  added : Int32
+  removed : Int32
+  changed : Int32
+  unchanged_fields : Int32
+}
 
 ///|
 // Join two independently parsed captures by an explicit unique typed key.
@@ -140,8 +141,8 @@ fn json_evidence_comparison(view : BriefView) -> JsonEvidenceComparison raise {
   match
     @json.parse(
       json_evidence_compare_text(
-        before_fields.to_json().stringify(),
-        after_fields.to_json().stringify(),
+        Json(before_fields).stringify(),
+        Json(after_fields).stringify(),
         metadata.stringify(),
       ),
     ) {

@@ -1,6 +1,7 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct BibtexReference {
-  record_number : Int
+  record_number : Int32
   citation_key : String
   reference_type : String
   title : String
@@ -12,39 +13,41 @@ struct BibtexReference {
   url : String
   abstract_text : String
   availability : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BibtexIntake {
   source : BriefInputSource
   references : Array[BibtexReference]
-  total_count : Int
-} derive(Debug, FromJson)
+  total_count : Int32
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BibtexSelection {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[BibtexReference]
-} derive(Debug, FromJson)
+}
 
 ///|
 struct BibtexView {
   intake : BibtexIntake?
   query : String
-  selected : Array[Int]
+  selected : Array[Int32]
 }
 
 ///|
 enum BibtexMsg {
   Choose
-  FileLoaded(Int, String)
-  Imported(Int, Result[Json, Error])
+  FileLoaded(Int32, String)
+  Imported(Int32, Result[Json, Error])
   Filter(String)
-  Toggle(Int)
+  Toggle(Int32)
   AddSelected
-  Selected(Int, Result[Json, Error])
+  Selected(Int32, Result[Json, Error])
 }
 
 ///|
@@ -125,7 +128,7 @@ fn update_bibtex_view(
         let generation = view.generation + 1
         (
           @http.post(product_api_url("/api/v1/briefs/bibtex/intake"))
-          .with_json({ "source": sources[0].to_json(), "query": "" })
+          .with_json({ "source": Json(sources[0]), "query": "" })
           .expect_json(
             emit.map(reply => BriefAction(Bibtex(Imported(generation, reply)))),
           ),
@@ -191,8 +194,8 @@ fn update_bibtex_view(
       (
         @http.post(product_api_url("/api/v1/briefs/bibtex/select"))
         .with_json({
-          "source": intake.source.to_json(),
-          "record_numbers": view.bibtex.selected.to_json(),
+          "source": Json(intake.source),
+          "record_numbers": Json(view.bibtex.selected),
         })
         .expect_json(
           emit.map(reply => BriefAction(Bibtex(Selected(generation, reply)))),

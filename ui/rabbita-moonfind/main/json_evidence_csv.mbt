@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidenceCsv {
   text : String
-  record_count : Int
-  field_count : Int
-  escaped_cells : Int
-} derive(Debug, Eq, FromJson)
+  record_count : Int32
+  field_count : Int32
+  escaped_cells : Int32
+}
 
 ///|
 // JSON syntax permits literal whitespace and newlines in member names without
@@ -96,8 +97,8 @@ fn json_evidence_csv(view : BriefView) -> JsonEvidenceCsv raise {
   match
     @json.parse(
       json_evidence_csv_text(
-        responses.to_json().stringify(),
-        state.selected.to_json().stringify(),
+        Json(responses).stringify(),
+        Json(state.selected).stringify(),
       ),
     ) {
     { "csv": csv, .. } => @json.from_json(csv)

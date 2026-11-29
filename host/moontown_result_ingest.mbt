@@ -62,8 +62,8 @@ pub async fn ingest_moontown_result(
     "handoff_id": request.handoff_id,
     "receipt_ref": receipt_ref,
     "output_ref": output_ref,
-    "receipt_digest": @store.digest_json(request.receipt.to_json()),
-    "output_digest": @store.digest_json(request.output.to_json()),
+    "receipt_digest": @store.digest_json(Json(request.receipt)),
+    "output_digest": @store.digest_json(Json(request.output)),
     "review_status": request.receipt.review_status,
     "source": request.source,
   }
@@ -73,14 +73,14 @@ pub async fn ingest_moontown_result(
   let receipt_path = run_artifact(config, receipt_ref)
   if @fs.exists(receipt_path) {
     if @fs.read_file(receipt_path).text() !=
-      request.receipt.to_json().stringify(indent=2) + "\n" {
+      Json(request.receipt).stringify(indent=2) + "\n" {
       fail("MoonFind immutable MoonTown artifact conflicts: \{receipt_ref}")
     }
   }
   let output_path = run_artifact(config, output_ref)
   if @fs.exists(output_path) {
     if @fs.read_file(output_path).text() !=
-      request.output.to_json().stringify(indent=2) + "\n" {
+      Json(request.output).stringify(indent=2) + "\n" {
       fail("MoonFind immutable MoonTown artifact conflicts: \{output_ref}")
     }
   }
@@ -91,12 +91,8 @@ pub async fn ingest_moontown_result(
       fail("MoonFind immutable MoonTown artifact conflicts: \{envelope_ref}")
     }
   }
-  ignore(
-    ensure_immutable_run_json(config, receipt_ref, request.receipt.to_json()),
-  )
-  ignore(
-    ensure_immutable_run_json(config, output_ref, request.output.to_json()),
-  )
+  ignore(ensure_immutable_run_json(config, receipt_ref, Json(request.receipt)))
+  ignore(ensure_immutable_run_json(config, output_ref, Json(request.output)))
   ignore(ensure_immutable_run_json(config, envelope_ref, envelope))
   {
     contract_id: "moonfind.moontown-result-ingest.reply.v1",

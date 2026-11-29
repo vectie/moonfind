@@ -1,21 +1,24 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct EndnoteIntakeRequestV1 {
   source : @research.BriefSourceInputV1
   author_filter : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct EndnoteIntakeV1 {
   source : @research.BriefSourceInputV1
   references : Array[@research.EndnoteReferenceV1]
-  total_count : Int
-} derive(Debug, ToJson, FromJson)
+  total_count : Int32
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct EndnoteSelectRequestV1 {
   source : @research.BriefSourceInputV1
-  record_numbers : Array[Int]
-} derive(Debug, ToJson, FromJson)
+  record_numbers : Array[Int32]
+}
 
 ///|
 fn endnote_source_text(source : @research.BriefSourceInputV1) -> String raise {
@@ -75,7 +78,7 @@ pub fn select_endnote(
     source_digest: @store.digest_text(text),
     references: selected,
   }
-  let bytes = @utf8.encode(selection.to_json().stringify(indent=2) + "\n")
+  let bytes = @utf8.encode(Json(selection).stringify(indent=2) + "\n")
   guard bytes.length() <= 32768 else {
     fail("Selected card metadata exceeds 32 KiB; select fewer references")
   }

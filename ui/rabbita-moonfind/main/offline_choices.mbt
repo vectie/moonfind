@@ -1,13 +1,15 @@
 ///|
 // Offline captures are not research runs, papers, or model-authored claims.
+#derive(ToJson, FromJson)
 struct OfflineCitation {
   brief_id : String
   revision_id : String
   source : BriefSource
   capture : BriefInputSource
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct OfflineOption {
   id : String
   name : String
@@ -18,12 +20,13 @@ struct OfflineOption {
   cost_of_error : String
   experiment : String
   historical_source : OfflineCitation?
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct OfflineVersion {
-  revision : Int
-  next_option : Int
+  revision : Int32
+  next_option : Int32
   basis : BriefSnapshot
   question : String
   audience : String
@@ -33,20 +36,18 @@ struct OfflineVersion {
   chosen_option_id : String
   reasoning : String
   next_action : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 struct OfflineWorksheet {
   contract_id : String
   current : OfflineVersion
   history : Array[OfflineVersion]
-} derive(ToJson, FromJson)
+}
 
 ///|
 extend OfflineWorksheet with ToJson::{to_json}
-
-///|
-extend OfflineVersion with ToJson::{to_json}
 
 ///|
 extend BriefSnapshot with ToJson::{to_json}

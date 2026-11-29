@@ -4,6 +4,7 @@ pub fn provider_policy_contract() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProviderPolicy {
   contract_id : String
   provider_id : String
@@ -14,27 +15,29 @@ pub(all) struct ProviderPolicy {
   permitted_uses : Array[String]
   model_input_allowed : Bool
   commercial_use_allowed : Bool
-  retention_days : Int
+  retention_days : Int32
   redistribution : String
   deletion_supported : Bool
   audit_supported : Bool
   reviewed_by : String
   reviewed_at : Int64
   expires_at : Int64?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProviderUseRequest {
   provider_id : String
   use_case : String
   sends_to_model : Bool
   commercial : Bool
-  requested_retention_days : Int
+  requested_retention_days : Int32
   redistribution : String
   requested_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ProviderUseDecision {
   contract_id : String
   provider_id : String
@@ -44,7 +47,7 @@ pub(all) struct ProviderUseDecision {
   terms_ref : String
   reviewed_by : String
   decided_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn decide_provider_use(

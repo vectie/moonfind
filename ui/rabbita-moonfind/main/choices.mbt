@@ -1,15 +1,17 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 struct ChoiceEvidence {
   run_id : String
   question : String
   papers : Array[EvidencePaper]
   summaries : Array[EvidenceSummary]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 extend ChoiceEvidence with ToJson::{to_json}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct ChoiceOption {
   id : String
   name : String
@@ -23,13 +25,14 @@ struct ChoiceOption {
   retained_source : EvidencePaper?
   retained_claim : EvidenceClaim?
   evidence_review_note : String?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct ChoiceWorksheet {
   contract_id : String
-  revision : Int
-  next_option : Int
+  revision : Int32
+  next_option : Int32
   evidence : ChoiceEvidence
   question : String
   audience : String
@@ -41,37 +44,39 @@ struct ChoiceWorksheet {
   next_action : String
   history : Array[ChoiceArchive]?
   experiments : Array[ChoiceExperiment]?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 extend ChoiceWorksheet with ToJson::{to_json}
 
 ///|
+#derive(Debug)
 struct ChoiceState {
   key : String
   sheet : ChoiceWorksheet?
   notice : String
   save_blocked : Bool
   recovery_input : String
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 enum ChoiceMsg {
   SetField(String, String)
-  SetCriterion(Int, String)
+  SetCriterion(Int32, String)
   AddCriterion
   SetOption(String, String, String)
-  SetAssessment(String, Int, String)
+  SetAssessment(String, Int32, String)
   AddOption
   RemoveOption(String)
   Save
   Export(String)
   SetRecovery(String)
   Restore
-  ContinueEvidence(Int, String)
-  ExportRevision(Int, String)
-  Experiment(String, Int, String, String, ExperimentMsg)
-} derive(Debug)
+  ContinueEvidence(Int32, String)
+  ExportRevision(Int32, String)
+  Experiment(String, Int32, String, String, ExperimentMsg)
+}
 
 ///|
 fn empty_choices() -> ChoiceState {
@@ -89,7 +94,7 @@ fn choice_evidence(workspace : DurableResearchWorkspace) -> ChoiceEvidence {
 }
 
 ///|
-fn new_choice_option(id : String, count : Int) -> ChoiceOption {
+fn new_choice_option(id : String, count : Int32) -> ChoiceOption {
   {
     id,
     name: "",

@@ -1,5 +1,6 @@
 ///|
 /// Exact JSON binding embedded by MoonClaw in a pack-tool request.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ToolBinding {
   pack_id : String
   product_id : String
@@ -10,10 +11,11 @@ pub(all) struct ToolBinding {
   idempotent : Bool
   evidence_outputs : Array[String]
   review_required : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Exact request accepted by MoonClaw's generic pack-owned HTTP transport.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct PackToolExecutionRequest {
   binding : ToolBinding
   config : Json
@@ -26,12 +28,13 @@ pub(all) struct PackToolExecutionRequest {
   run_id : String
   step_id : String
   evidence_path : String
-  attempt : Int
-  estimated_cost_micros : Int
-} derive(Debug, ToJson, FromJson)
+  attempt : Int32
+  estimated_cost_micros : Int32
+}
 
 ///|
 /// Exact result returned to MoonClaw after deterministic pack work settles.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct PackToolExecutionResult {
   status : String
   output : Json
@@ -41,22 +44,24 @@ pub(all) struct PackToolExecutionResult {
   output_artifacts : Array[String]
   external_job_id : String
   compensable : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Exact response returned when MoonClaw reconciles an existing attempt.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct PackToolReconciliation {
   status : String
   result : PackToolExecutionResult?
   error_kind : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Host-owned configuration. This process is a deterministic pack adapter,
 /// never an agent or model runtime.
+#derive(Debug)
 pub(all) struct AdapterConfig {
   workspace : String
-} derive(Debug)
+}
 
 ///|
 pub fn AdapterConfig::new(workspace : String) -> AdapterConfig {
@@ -64,6 +69,7 @@ pub fn AdapterConfig::new(workspace : String) -> AdapterConfig {
 }
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct PackToolAttemptRecord {
   contract_id : String
   request_digest : String
@@ -73,4 +79,4 @@ struct PackToolAttemptRecord {
   state : String
   result : PackToolExecutionResult?
   error_kind : String
-} derive(Debug, ToJson, FromJson)
+}

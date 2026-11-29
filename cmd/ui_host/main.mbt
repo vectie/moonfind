@@ -1,7 +1,7 @@
 ///|
 struct ServiceOptions {
   config : @host.Config
-  port : Int
+  port : Int32
   ui_root : String
 }
 
@@ -99,7 +99,7 @@ fn route_path(path : String) -> String {
 ///|
 async fn send_text(
   conn : @http.ServerConnection,
-  code : Int,
+  code : Int32,
   reason : String,
   content_type : String,
   text : String,
@@ -115,7 +115,7 @@ async fn send_text(
 ///|
 async fn send_json(
   conn : @http.ServerConnection,
-  code : Int,
+  code : Int32,
   reason : String,
   value : Json,
 ) -> Unit {
@@ -168,7 +168,7 @@ async fn send_job_export(
 ///|
 async fn send_error(
   conn : @http.ServerConnection,
-  code : Int,
+  code : Int32,
   reason : String,
   message : String,
 ) -> Unit {
@@ -183,7 +183,7 @@ fn request_header(request : @http.Request, name : String) -> String {
 }
 
 ///|
-fn trusted_request_origin(host : String, origin : String, port : Int) -> Bool {
+fn trusted_request_origin(host : String, origin : String, port : Int32) -> Bool {
   (host == "127.0.0.1:\{port}" || host == "localhost:\{port}") &&
   (origin.is_blank() || origin == "http://" + host)
 }
@@ -191,7 +191,7 @@ fn trusted_request_origin(host : String, origin : String, port : Int) -> Bool {
 ///|
 async fn reject_unsafe_origin(
   request : @http.Request,
-  port : Int,
+  port : Int32,
   conn : @http.ServerConnection,
 ) -> Bool {
   if !trusted_request_origin(
@@ -211,7 +211,7 @@ async fn reject_unsafe_origin(
 ///|
 async fn reject_unsafe_write(
   request : @http.Request,
-  port : Int,
+  port : Int32,
   conn : @http.ServerConnection,
 ) -> Bool {
   let host = request_header(request, "host").to_lower()
@@ -319,7 +319,7 @@ async fn handle_request(
       let intake : @host.CsvIntakeRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.intake_csv(intake).to_json())
+      send_json(conn, 200, "OK", Json(@host.intake_csv(intake)))
     }
     (Post, "/api/v1/briefs/csv/select") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -328,7 +328,7 @@ async fn handle_request(
       let selection : @host.CsvSelectRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.select_csv(selection).to_json())
+      send_json(conn, 200, "OK", Json(@host.select_csv(selection)))
     }
     (Post, "/api/v1/briefs/csl/intake") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -337,7 +337,7 @@ async fn handle_request(
       let intake : @host.CslIntakeRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.intake_csl(intake).to_json())
+      send_json(conn, 200, "OK", Json(@host.intake_csl(intake)))
     }
     (Post, "/api/v1/briefs/csl/select") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -346,7 +346,7 @@ async fn handle_request(
       let selection : @host.CslSelectRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.select_csl(selection).to_json())
+      send_json(conn, 200, "OK", Json(@host.select_csl(selection)))
     }
     (Post, "/api/v1/briefs/bibtex/intake") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -355,7 +355,7 @@ async fn handle_request(
       let intake : @host.BibtexIntakeRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.intake_bibtex(intake).to_json())
+      send_json(conn, 200, "OK", Json(@host.intake_bibtex(intake)))
     }
     (Post, "/api/v1/briefs/bibtex/select") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -364,7 +364,7 @@ async fn handle_request(
       let selection : @host.BibtexSelectRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.select_bibtex(selection).to_json())
+      send_json(conn, 200, "OK", Json(@host.select_bibtex(selection)))
     }
     (Post, "/api/v1/briefs/ris/intake") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -373,7 +373,7 @@ async fn handle_request(
       let intake : @host.RisIntakeRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.intake_ris(intake).to_json())
+      send_json(conn, 200, "OK", Json(@host.intake_ris(intake)))
     }
     (Post, "/api/v1/briefs/ris/select") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -382,7 +382,7 @@ async fn handle_request(
       let selection : @host.RisSelectRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.select_ris(selection).to_json())
+      send_json(conn, 200, "OK", Json(@host.select_ris(selection)))
     }
     (Post, "/api/v1/briefs/endnote/intake") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -391,7 +391,7 @@ async fn handle_request(
       let intake : @host.EndnoteIntakeRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.intake_endnote(intake).to_json())
+      send_json(conn, 200, "OK", Json(@host.intake_endnote(intake)))
     }
     (Post, "/api/v1/briefs/endnote/select") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -400,7 +400,7 @@ async fn handle_request(
       let selection : @host.EndnoteSelectRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.select_endnote(selection).to_json())
+      send_json(conn, 200, "OK", Json(@host.select_endnote(selection)))
     }
     (Post, "/api/v1/briefs/nbib/intake") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -409,7 +409,7 @@ async fn handle_request(
       let intake : @host.NbibIntakeRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.intake_nbib(intake).to_json())
+      send_json(conn, 200, "OK", Json(@host.intake_nbib(intake)))
     }
     (Post, "/api/v1/briefs/nbib/select") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -418,13 +418,13 @@ async fn handle_request(
       let selection : @host.NbibSelectRequestV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(conn, 200, "OK", @host.select_nbib(selection).to_json())
+      send_json(conn, 200, "OK", Json(@host.select_nbib(selection)))
     }
     (Get, "/api/v1/briefs") => {
       if reject_unsafe_origin(request, options.port, conn) {
         return
       }
-      send_json(conn, 200, "OK", @host.list_briefs(options.config).to_json())
+      send_json(conn, 200, "OK", Json(@host.list_briefs(options.config)))
     }
     (Post, "/api/v1/briefs") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -433,12 +433,7 @@ async fn handle_request(
       let brief : @research.ResearchBriefV1 = @json.from_json(
         @json.parse(body.read_all().text()),
       )
-      send_json(
-        conn,
-        200,
-        "OK",
-        @host.save_brief(options.config, brief).to_json(),
-      )
+      send_json(conn, 200, "OK", Json(@host.save_brief(options.config, brief)))
     }
     (Get, brief_path) if brief_path.has_prefix("/api/v1/briefs/") => {
       if reject_unsafe_origin(request, options.port, conn) {
@@ -454,7 +449,7 @@ async fn handle_request(
             conn,
             200,
             "OK",
-            @host.brief_status(options.config, id, revision).to_json(),
+            Json(@host.brief_status(options.config, id, revision)),
           )
         [id, revision, name] => {
           let bytes = @host.export_brief(options.config, id, revision, name)
@@ -480,7 +475,7 @@ async fn handle_request(
         return
       }
       let jobs = @host.list_research_jobs(options.config)
-      send_json(conn, 200, "OK", jobs.to_json())
+      send_json(conn, 200, "OK", Json(jobs))
     }
     (Post, "/api/v1/jobs") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -490,7 +485,7 @@ async fn handle_request(
         @json.parse(body.read_all().text()),
       )
       let created = @host.create_research_job(options.config, job_request)
-      send_json(conn, 201, "Created", created.to_json())
+      send_json(conn, 201, "Created", Json(created))
     }
     (Get, job_path) if job_path.has_prefix("/api/v1/jobs/") => {
       if reject_unsafe_origin(request, options.port, conn) {
@@ -502,7 +497,7 @@ async fn handle_request(
         [job_id, "delivery"] => {
           let job = @host.research_job_view(options.config, job_id.to_owned())
           match job.delivery_manifest {
-            Some(manifest) => send_json(conn, 200, "OK", manifest.to_json())
+            Some(manifest) => send_json(conn, 200, "OK", Json(manifest))
             None =>
               send_error(
                 conn, 404, "Not Found", "delivery has not been verified",
@@ -523,7 +518,7 @@ async fn handle_request(
             job_id.to_owned(),
             name.to_owned(),
           )
-          send_json(conn, 200, "OK", preview.to_json())
+          send_json(conn, 200, "OK", Json(preview))
         }
         [job_id, "sources", name] => {
           let (data, media_type) = @host.research_job_source_file(
@@ -542,7 +537,7 @@ async fn handle_request(
         }
         [job_id] => {
           let job = @host.research_job_view(options.config, job_id.to_owned())
-          send_json(conn, 200, "OK", job.to_json())
+          send_json(conn, 200, "OK", Json(job))
         }
         _ => send_error(conn, 404, "Not Found", "research job route not found")
       }
@@ -563,7 +558,7 @@ async fn handle_request(
             job_id.to_owned(),
             source,
           )
-          send_json(conn, 200, "OK", job.to_json())
+          send_json(conn, 200, "OK", Json(job))
         }
         _ =>
           send_error(conn, 404, "Not Found", "research source route not found")
@@ -585,7 +580,7 @@ async fn handle_request(
             job_id.to_owned(),
             source,
           )
-          send_json(conn, 200, "OK", job.to_json())
+          send_json(conn, 200, "OK", Json(job))
         }
         _ =>
           send_error(conn, 404, "Not Found", "research source route not found")
@@ -607,7 +602,7 @@ async fn handle_request(
             job_id.to_owned(),
             source,
           )
-          send_json(conn, 200, "OK", job.to_json())
+          send_json(conn, 200, "OK", Json(job))
         }
         _ =>
           send_error(conn, 404, "Not Found", "research source route not found")
@@ -629,7 +624,7 @@ async fn handle_request(
             job_id.to_owned(),
             revision,
           )
-          send_json(conn, 201, "Created", job.to_json())
+          send_json(conn, 201, "Created", Json(job))
         }
         _ =>
           send_error(
@@ -653,7 +648,7 @@ async fn handle_request(
             job_id.to_owned(),
             response,
           )
-          send_json(conn, 200, "OK", job.to_json())
+          send_json(conn, 200, "OK", Json(job))
         }
         _ =>
           send_error(conn, 404, "Not Found", "research resume route not found")
@@ -675,7 +670,7 @@ async fn handle_request(
             job_id.to_owned(),
             start,
           )
-          send_json(conn, 200, "OK", job.to_json())
+          send_json(conn, 200, "OK", Json(job))
         }
         _ => send_error(conn, 404, "Not Found", "research job route not found")
       }
@@ -697,7 +692,7 @@ async fn handle_request(
             job_id.to_owned(),
             session,
           )
-          send_json(conn, 200, "OK", job.to_json())
+          send_json(conn, 200, "OK", Json(job))
         }
         _ => send_error(conn, 404, "Not Found", "research job route not found")
       }
@@ -714,13 +709,13 @@ async fn handle_request(
             options.config,
             job_id.to_owned(),
           )
-          send_json(conn, 200, "OK", job.to_json())
+          send_json(conn, 200, "OK", Json(job))
         }
         _ => send_error(conn, 404, "Not Found", "research job route not found")
       }
     }
     (Get, "/api/v1/series") =>
-      send_json(conn, 200, "OK", @series.catalog().to_json())
+      send_json(conn, 200, "OK", Json(@series.catalog()))
     (Get, series_path) if series_path.has_prefix("/api/v1/series/") => {
       let use_case_id = series_path["/api/v1/series/".length():].to_owned()
       guard !use_case_id.is_blank() &&
@@ -741,7 +736,7 @@ async fn handle_request(
             )
             return
           }
-          send_json(conn, 200, "OK", use_case.to_json())
+          send_json(conn, 200, "OK", Json(use_case))
         }
         None => send_error(conn, 404, "Not Found", "series use case not found")
       }
@@ -754,18 +749,13 @@ async fn handle_request(
         return
       }
       let snapshot = @host.workspace_snapshot(options.config)
-      send_json(conn, 200, "OK", snapshot.to_json())
+      send_json(conn, 200, "OK", Json(snapshot))
     }
     (Get, "/api/v1/delivery") => {
       if reject_unsafe_origin(request, options.port, conn) {
         return
       }
-      send_json(
-        conn,
-        200,
-        "OK",
-        @host.delivery_status(options.config).to_json(),
-      )
+      send_json(conn, 200, "OK", Json(@host.delivery_status(options.config)))
     }
     (Post, "/api/v1/delivery/prepare") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -778,7 +768,7 @@ async fn handle_request(
         conn,
         200,
         "OK",
-        @host.prepare_delivery(options.config, preparation).to_json(),
+        Json(@host.prepare_delivery(options.config, preparation)),
       )
     }
     (Get, delivery_path) if delivery_path.has_prefix("/api/v1/delivery/") => {
@@ -795,7 +785,7 @@ async fn handle_request(
             conn,
             200,
             "OK",
-            @host.delivery_status(options.config, delivery_id=id).to_json(),
+            Json(@host.delivery_status(options.config, delivery_id=id)),
           )
         [id, name] => {
           let bytes = @host.read_delivery_file(options.config, id, name)
@@ -822,12 +812,7 @@ async fn handle_request(
       if reject_unsafe_origin(request, options.port, conn) {
         return
       }
-      send_json(
-        conn,
-        200,
-        "OK",
-        @host.native_model_route(options.config).to_json(),
-      )
+      send_json(conn, 200, "OK", Json(@host.native_model_route(options.config)))
     }
     (Get | Post, relay) if relay.has_prefix("/api/v1/cowork-gateway/v1/cowork/") => {
       if reject_unsafe_origin(request, options.port, conn) {
@@ -861,7 +846,7 @@ async fn handle_request(
         @json.parse(body.read_all().text()),
       )
       let reply = @host.ingest_moontown_result(options.config, result)
-      send_json(conn, 200, "OK", reply.to_json())
+      send_json(conn, 200, "OK", Json(reply))
     }
     (Post, "/api/v1/review/prepare") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -871,7 +856,7 @@ async fn handle_request(
         @json.parse(body.read_all().text()),
       )
       let reply = @host.prepare_cross_product_review(options.config, review)
-      send_json(conn, 200, "OK", reply.to_json())
+      send_json(conn, 200, "OK", Json(reply))
     }
     (Post, "/api/v1/review/moonflow-receipt") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -884,7 +869,7 @@ async fn handle_request(
         options.config,
         receipt_request,
       )
-      send_json(conn, 200, "OK", reply.to_json())
+      send_json(conn, 200, "OK", Json(reply))
     }
     (Post, "/api/v1/review/moonchat-result") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -894,7 +879,7 @@ async fn handle_request(
         @json.parse(body.read_all().text()),
       )
       let reply = @host.ingest_moonchat_result(options.config, result)
-      send_json(conn, 200, "OK", reply.to_json())
+      send_json(conn, 200, "OK", Json(reply))
     }
     (Post, "/api/v1/capability/submit") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -902,7 +887,7 @@ async fn handle_request(
       }
       let invocation = @json.parse(body.read_all().text())
       let reply = @host.submit_execution(options.config, invocation)
-      send_json(conn, 200, "OK", reply.to_json())
+      send_json(conn, 200, "OK", Json(reply))
     }
     (Post, "/api/v1/capability/reconcile") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -910,7 +895,7 @@ async fn handle_request(
       }
       let invocation = @json.parse(body.read_all().text())
       let reply = @host.reconcile_execution(options.config, invocation)
-      send_json(conn, 200, "OK", reply.to_json())
+      send_json(conn, 200, "OK", Json(reply))
     }
     (Post, "/api/v1/capability/checkpoint") => {
       if reject_unsafe_write(request, options.port, conn) {
@@ -920,7 +905,7 @@ async fn handle_request(
         @json.parse(body.read_all().text()),
       )
       let reply = @host.checkpoint_execution(options.config, checkpoint)
-      send_json(conn, 200, "OK", reply.to_json())
+      send_json(conn, 200, "OK", Json(reply))
     }
     (Get, _) =>
       if !serve_static(options, path, conn) {

@@ -1,5 +1,5 @@
 ///|
-fn delivery_crc32(bytes : Bytes) -> UInt {
+fn delivery_crc32(bytes : Bytes) -> UInt32 {
   let mut crc = 0xffffffffU
   for byte in bytes {
     crc = crc ^ byte.to_uint()
@@ -32,8 +32,8 @@ fn delivery_zip(files : Array[(String, Bytes)]) -> Bytes {
     zip.write_int_le(bytes.length())
     zip.write_uint16_le(filename.length().to_uint16())
     zip.write_uint16_le(0)
-    zip.write_bytes(filename)
-    zip.write_bytes(bytes)
+    zip.write_bytesview(filename)
+    zip.write_bytesview(bytes)
     central.write_uint_le(0x02014b50U)
     central.write_uint16_le(20)
     central.write_uint16_le(20)
@@ -51,10 +51,10 @@ fn delivery_zip(files : Array[(String, Bytes)]) -> Bytes {
     central.write_uint16_le(0)
     central.write_uint_le(0U)
     central.write_int_le(offset)
-    central.write_bytes(filename)
+    central.write_bytesview(filename)
   }
   let start = zip.length()
-  zip.write_bytes(central.to_bytes())
+  zip.write_bytesview(central.to_bytes())
   zip.write_uint_le(0x06054b50U)
   zip.write_uint16_le(0)
   zip.write_uint16_le(0)

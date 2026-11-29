@@ -1,7 +1,7 @@
 ///|
-fn report_job() -> ResearchJob {
+fn report_job() -> @research.ResearchJob {
   {
-    contract_id: research_job_contract_version(),
+    contract_id: @research.research_job_contract_version(),
     job_id: "battery-review",
     objective: "Compare solid-state battery interface evidence",
     audience: "materials research team",
@@ -20,9 +20,9 @@ fn report_job() -> ResearchJob {
 }
 
 ///|
-fn report_delivery() -> DeliveryManifest {
+fn report_delivery() -> @research.DeliveryManifest {
   {
-    contract_id: delivery_manifest_contract_version(),
+    contract_id: @research.delivery_manifest_contract_version(),
     job_id: "battery-review",
     outputs: [
       {
@@ -54,14 +54,16 @@ fn report_delivery() -> DeliveryManifest {
 
 ///|
 test "a research job delivers all requested files with evidence and checks" {
-  assert_true(validate_research_job(report_job()).is_empty())
-  assert_true(delivery_manifest_complete(report_job(), report_delivery()))
+  assert_true(@research.validate_research_job(report_job()).is_empty())
+  assert_true(
+    @research.delivery_manifest_complete(report_job(), report_delivery()),
+  )
 }
 
 ///|
 test "a missing output cannot be called delivered" {
   let manifest = { ..report_delivery(), outputs: [], }
-  assert_false(delivery_manifest_complete(report_job(), manifest))
+  assert_false(@research.delivery_manifest_complete(report_job(), manifest))
 }
 
 ///|
@@ -78,5 +80,5 @@ test "unsafe artifacts and incomplete acceptance checks block delivery" {
       },
     ],
   }
-  assert_false(delivery_manifest_complete(report_job(), manifest))
+  assert_false(@research.delivery_manifest_complete(report_job(), manifest))
 }

@@ -1,15 +1,17 @@
 ///|
 /// An ordered tagged field, including fields outside the card projection.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EndnoteFieldV1 {
   tag : String
   value : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Metadata from one EndNote tagged-text record. Ordinals refer to the original
 /// file, and fields retain all supplied tags in their original order.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EndnoteReferenceV1 {
-  record_number : Int
+  record_number : Int32
   reference_type : String
   title : String
   authors : Array[String]
@@ -21,16 +23,17 @@ pub(all) struct EndnoteReferenceV1 {
   url : String
   abstract_text : String
   fields : Array[EndnoteFieldV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A selected metadata companion; the original .enw is retained separately.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct EndnoteSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[EndnoteReferenceV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn endnote_first(
@@ -60,7 +63,7 @@ fn endnote_values(
 ///|
 fn endnote_card(
   fields : Array[EndnoteFieldV1],
-  number : Int,
+  number : Int32,
 ) -> EndnoteReferenceV1 raise {
   guard fields.length() > 1 &&
     fields.any(field => field.tag != "0" && !field.value.is_blank()) else {
@@ -95,7 +98,9 @@ fn endnote_card(
 ///
 /// ```mbt check
 /// test {
-///   let records = parse_endnote("%0 Book\n%T Local evidence\n%A Rivera, Ana\n")
+///   let records = @research.parse_endnote(
+///     "%0 Book\n%T Local evidence\n%A Rivera, Ana\n",
+///   )
 ///   assert_eq(records[0].title, "Local evidence")
 /// }
 /// ```

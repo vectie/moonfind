@@ -1,33 +1,37 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct JsonEvidenceCell {
   kind : String
   text : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct JsonEvidenceRow {
-  record_number : Int
-  source_line : Int
+  record_number : Int32
+  source_line : Int32
   pointer : String
   raw : String
   cells : Array[JsonEvidenceCell]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct JsonEvidenceTable {
   format : String
   columns : Array[String]
   rows : Array[JsonEvidenceRow]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct JsonEvidenceView {
-  slot : Int
+  slot : Int32
   source : BriefInputSource?
   pointer : String
   table : JsonEvidenceTable?
   query : String
-  selected : Array[Int]
+  selected : Array[Int32]
   lens_pointer : String
   lens : JsonEvidenceLens?
   cohort_draft : JsonEvidenceCohortDraft
@@ -36,44 +40,44 @@ struct JsonEvidenceView {
   pair_second_pointer : String
   pairs : JsonEvidencePairs?
   csv_fields : String
-  compare_slot : Int
+  compare_slot : Int32
   compare_source : BriefInputSource?
   compare_pointer : String
   compare_lines : Bool
   compare_key : String
   compare_fields : String
-} derive(Debug, Eq)
+}
 
 ///|
 enum JsonEvidenceMsg {
-  Source(Int)
+  Source(Int32)
   Pointer(String)
   Explore
   ExploreLines
   ChooseLines
-  LinesLoaded(Int, String)
+  LinesLoaded(Int32, String)
   Search(String)
-  Toggle(Int)
+  Toggle(Int32)
   SelectMatching
-  SelectCoverage(Int, String)
+  SelectCoverage(Int32, String)
   LensPointer(String)
   ExploreLens
   SelectLens(String)
-  CohortField(Int, String)
+  CohortField(Int32, String)
   CohortAny(Bool)
   PreviewCohort
   SelectCohort(String)
-  PairPointer(Int, String)
+  PairPointer(Int32, String)
   PreviewPairs
-  SelectPair(Int)
+  SelectPair(Int32)
   Clear
   Download
   DownloadNdjson
   CsvFields(String)
   DownloadCsv
-  CompareSource(Int)
+  CompareSource(Int32)
   CompareLines(Bool)
-  CompareField(Int, String)
+  CompareField(Int32, String)
   DownloadComparison
   Add
 }

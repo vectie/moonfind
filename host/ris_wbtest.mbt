@@ -28,12 +28,9 @@ async test "RIS intake select save reopen dossier retains original file and sele
   )
   assert_eq(archive.length(), 5)
   assert_eq(archive[2].0, "sources/source-1.ris")
-  assert_eq(Bytes::from_fixedarray(archive[2].1), @utf8.encode(original))
-  assert_eq(
-    Bytes::from_fixedarray(archive[3].1),
-    brief_source_bytes(sources[1]),
-  )
-  let readable = @utf8.decode(Bytes::from_fixedarray(archive[0].1))
+  assert_eq(Bytes::from_array(archive[2].1), @utf8.encode(original))
+  assert_eq(Bytes::from_array(archive[3].1), brief_source_bytes(sources[1]))
+  let readable = @utf8.decode(Bytes::from_array(archive[0].1))
   assert_true(readable.contains("Selected RIS references"))
   assert_true(readable.contains("月面 robotics 🌒"))
   assert_true(readable.contains("Références locales"))

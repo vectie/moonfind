@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn admit_public_listing_json(Json) -> PublicListingV1 raise
+pub fn admit_public_listing_json(@json.Json) -> PublicListingV1 raise
 
 pub fn deterministic_lexical_public_listing_provider() -> PublicListingRankProviderV1
 
@@ -22,48 +22,54 @@ pub fn validate_public_listing(PublicListingV1) -> Array[String]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PublicListingIndexRecordV1 {
   contract_id : String
   listing : PublicListingV1
   normalized_text : String
   terms : Array[String]
   semantic_provider_ref : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 pub(all) struct PublicListingRankProviderV1 {
   provider_id : String
   rank : (String, PublicListingIndexRecordV1) -> PublicListingRankSignalV1
 }
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PublicListingRankSignalV1 {
-  score : Int
+  score : Int32
   reasons : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PublicListingSearchRequestV1 {
   contract_id : String
   query : String
   listing_kinds : Array[String]
   required_capabilities : Array[String]
   required_tags : Array[String]
-  limit : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  limit : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PublicListingSearchResponseV1 {
   contract_id : String
   query : String
   provider_id : String
   organic_only : Bool
   results : Array[PublicListingSearchResultV1]
-  total_candidates : Int
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  total_candidates : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PublicListingSearchResultV1 {
   listing : PublicListingV1
-  score : Int
+  score : Int32
   reasons : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PublicListingV1 {
   contract_id : String
   listing_id : String
@@ -76,13 +82,13 @@ pub(all) struct PublicListingV1 {
   action_ids : Array[String]
   publication_state : String
   published_at : String
-  version : Int
+  version : Int32
   content_digest : String
   license_class : String
   rights_summary : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
+pub fn PublicListingV1::to_json(Self) -> @json.Json
 
 // Type aliases
 
 // Traits
-

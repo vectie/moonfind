@@ -1,28 +1,31 @@
 ///|
 // Local, user-authored records. Neither a source claim nor a report is proof.
+#derive(Debug, ToJson, FromJson)
 struct ExperimentObservation {
-  recorded_revision : Int
+  recorded_revision : Int32
   status : String
   measurement : String
   notes : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct ExperimentDecision {
-  recorded_revision : Int
+  recorded_revision : Int32
   before_option_id : String
   before_reasoning : String
   before_next_action : String
   chosen_option_id : String
   reasoning : String
   next_action : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct ChoiceExperiment {
   contract_id : String
   id : String
-  created_revision : Int
+  created_revision : Int32
   origin_question : String
   origin_option : ChoiceOption
   origin_criteria : Array[String]
@@ -32,7 +35,7 @@ struct ChoiceExperiment {
   measurable_outcome : String
   disconfirming_threshold : String
   constraints : String
-  prepared_revision : Int?
+  prepared_revision : Int32?
   observation_status : String
   observation_measurement : String
   observation_notes : String
@@ -41,12 +44,13 @@ struct ChoiceExperiment {
   revision_reasoning : String
   revision_next_action : String
   decision : ExperimentDecision?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 extend ChoiceOption with ToJson::{to_json}
 
 ///|
+#derive(Debug)
 enum ExperimentMsg {
   Start(String)
   Edit(String, String, String)
@@ -54,7 +58,7 @@ enum ExperimentMsg {
   Record(String)
   Revise(String)
   Download(String)
-} derive(Debug)
+}
 
 ///|
 fn experiment_boundary() -> String {

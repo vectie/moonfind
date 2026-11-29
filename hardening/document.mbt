@@ -4,6 +4,7 @@ pub fn full_text_evidence_contract() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DocumentIsolationReceipt {
   contract_id : String
   receipt_id : String
@@ -14,13 +15,14 @@ pub(all) struct DocumentIsolationReceipt {
   network_disabled : Bool
   active_content_removed : Bool
   decompressed_bytes : Int64
-  page_count : Int
+  page_count : Int32
   suspicious_signals : Array[String]
   disposition : String
   recorded_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct FullTextEvidence {
   contract_id : String
   evidence_id : String
@@ -34,7 +36,7 @@ pub(all) struct FullTextEvidence {
   provider_decision : ProviderUseDecision
   isolation_receipt : DocumentIsolationReceipt
   retrieved_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn safe_artifact_ref(value : String) -> Bool {
@@ -102,5 +104,5 @@ pub fn quarantine_document(
   if !reason.is_blank() && !signals.contains(reason) {
     signals.push(reason)
   }
-  { ..receipt, suspicious_signals: signals, disposition: "quarantined" }
+  { ..receipt, suspicious_signals: signals, disposition: "quarantined", }
 }

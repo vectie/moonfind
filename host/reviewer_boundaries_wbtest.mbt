@@ -13,7 +13,7 @@ async test "reviewer scoped defer survives failed operation and duplicates with 
   let before = @fs.read_file(run_artifact(config, "run.json")).text()
   let first = ingest_moonchat_result(config, returned)
   assert_eq(first.state, "review-deferred")
-  assert_eq(ingest_moonchat_result(config, returned).to_json(), first.to_json())
+  assert_eq(Json(ingest_moonchat_result(config, returned)), Json(first))
   let receipt = review_workflow_status(config).decision_receipt.unwrap()
   assert_eq(receipt.accepted_idea_ids, [])
   assert_eq(receipt.rejected_idea_ids, ["idea-1"])

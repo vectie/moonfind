@@ -9,15 +9,17 @@ pub fn delivery_manifest_contract_version() -> String {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RequestedOutput {
   output_id : String
   title : String
   kind : String
   format : String
   acceptance_criteria : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResearchJob {
   contract_id : String
   job_id : String
@@ -26,16 +28,18 @@ pub(all) struct ResearchJob {
   source_scope : Array[String]
   requested_outputs : Array[RequestedOutput]
   created_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryCheck {
   criterion : String
   status : String
   evidence_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveredOutput {
   output_id : String
   artifact_ref : String
@@ -44,9 +48,10 @@ pub(all) struct DeliveredOutput {
   byte_length : Int64
   evidence_refs : Array[String]
   checks : Array[DeliveryCheck]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryManifest {
   contract_id : String
   job_id : String
@@ -54,21 +59,23 @@ pub(all) struct DeliveryManifest {
   open_gaps : Array[String]
   review_status : String
   delivered_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryEvidenceOutput {
   output_id : String
   evidence_refs : Array[String]
   checks : Array[DeliveryCheck]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryEvidence {
   contract_id : String
   job_id : String
   outputs : Array[DeliveryEvidenceOutput]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn safe_job_artifact_ref(value : String) -> Bool {

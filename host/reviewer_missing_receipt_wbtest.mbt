@@ -15,7 +15,7 @@ async test "reviewer missing saved human receipt returns invalid evidence withou
     config.workspace,
     config.run_id,
     "moonchat-review-bundle.json",
-    { ..bundle, decision_receipts: [], }.to_json(),
+    Json({ ..bundle, decision_receipts: [], }),
   )
   assert_eq(review_workflow_status(config).state, "review-evidence-invalid")
 }

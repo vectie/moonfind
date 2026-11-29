@@ -26,16 +26,16 @@ fn screening_json(view : BriefView) -> String raise {
         "doi_group": view.reference_doi_filter,
         "publication_years": ToJson::to_json(view.reference_timeline),
       },
-      "visible_rows": screening_matches(view)
-      .map(reference => {
-        (
-          {
-            "reference": ToJson::to_json(reference),
-            "status": screening_status(view, reference),
-            "latest_decision": screening_latest(view, reference).to_json(),
-          } : Json)
-      })
-      .to_json(),
+      "visible_rows": Json(
+        screening_matches(view).map(reference => {
+          (
+            {
+              "reference": ToJson::to_json(reference),
+              "status": screening_status(view, reference),
+              "latest_decision": Json(screening_latest(view, reference)),
+            } : Json)
+        }),
+      ),
       "history_revision": view.screening.log.revision,
       "complete_history": ToJson::to_json(view.screening.log.decisions),
       "browser_save_verified": view.screening.saved,

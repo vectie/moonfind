@@ -1,6 +1,6 @@
 ///|
 test "town candidate becomes a MoonFind watch and projection" {
-  let candidate : TownPackCandidate = {
+  let candidate : @moontown.TownPackCandidate = {
     contract_id: "moontown.pack-candidate-intake.v1",
     candidate_ref: "dexterous-manipulation",
     origin_ref: "town/ideas/dexterous-manipulation",
@@ -14,7 +14,7 @@ test "town candidate becomes a MoonFind watch and projection" {
     evidence_refs: ["evidence/robotics-salon.json"],
     domain_payload: {},
   }
-  let watch = intake_research_candidate(
+  let watch = @moontown.intake_research_candidate(
     candidate,
     "dexterous manipulation tactile sensing",
     ["cs.RO"],
@@ -23,7 +23,7 @@ test "town candidate becomes a MoonFind watch and projection" {
     "humanoid-robotics",
   )
   assert_eq(watch.max_papers, 50)
-  let projection = project_research_watch(
+  let projection = @moontown.project_research_watch(
     watch,
     candidate.rationale,
     candidate.evidence_refs,

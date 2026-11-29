@@ -61,7 +61,10 @@ test "CSL JSON rejects malformed exports without returning partial cards" {
       "[{\"id\":1,\"type\":\"book\",\"issued\":\"2025\"}]", "[{\"id\":1,\"type\":\"book\",\"issued\":{\"date-parts\":[]}}]",
       "[{\"id\":1,\"type\":\"book\",\"issued\":{\"date-parts\":[[2025,{}]]}}]",
     ] {
-    assert_true((try? @research.parse_csl(broken)) is Err(_), msg=broken)
+    assert_true(
+      (Ok(@research.parse_csl(broken)) catch { error => Err(error) }) is Err(_),
+      msg=broken,
+    )
   }
   let error = try {
     ignore(@research.parse_csl("[{\"id\":1,\"type\":\"book\"}, {}]"))

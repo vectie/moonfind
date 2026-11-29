@@ -5,7 +5,7 @@ fn public_search_listing(
   title : String,
   capabilities : Array[String],
   tags : Array[String],
-) -> PublicListingV1 {
+) -> @public_search.PublicListingV1 {
   {
     contract_id: "moonsuite.public-listing.v1",
     listing_id: id,
@@ -34,29 +34,38 @@ test "public admission rejects private extensions and unpublished cards" {
     ["robotics", "planning"],
     ["embodied-ai"],
   )
-  assert_eq(admit_public_listing_json(valid.to_json()), valid)
+  assert_eq(@public_search.admit_public_listing_json(valid.to_json()), valid)
   guard valid.to_json() is Object(fields) else {
     fail("fixture must be object")
   }
-  fields["workspace_root"] = "/Users/private/work".to_json()
-  try admit_public_listing_json(Json::object(fields)) catch {
+  fields["workspace_root"] = Json("/Users/private/work")
+  try @public_search.admit_public_listing_json(Json::object(fields)) catch {
     error => assert_true("\{error}".contains("exact sanitized field set"))
   } noraise {
     _ => fail("private extension must fail closed")
   }
-  let draft = { ..valid, publication_state: "shared_private" }
-  assert_true(!validate_public_listing(draft).is_empty())
+  let draft = { ..valid, publication_state: "shared_private", }
+  assert_true(!@public_search.validate_public_listing(draft).is_empty())
   assert_true(
-    !validate_public_listing({ ..valid, listing_id: "-private-agent" }).is_empty(),
+    !@public_search.validate_public_listing({
+      ..valid,
+      listing_id: "-private-agent",
+    }).is_empty(),
   )
   assert_true(
-    !validate_public_listing({ ..valid, listing_id: "private-agent." }).is_empty(),
+    !@public_search.validate_public_listing({
+      ..valid,
+      listing_id: "private-agent.",
+    }).is_empty(),
   )
   assert_true(
-    !validate_public_listing({ ..valid, action_ids: ["run-shell"] }).is_empty(),
+    !@public_search.validate_public_listing({
+      ..valid,
+      action_ids: ["run-shell"],
+    }).is_empty(),
   )
   assert_true(
-    !validate_public_listing({
+    !@public_search.validate_public_listing({
       ..valid,
       summary: "Authorization: Bearer secret",
     }).is_empty(),
@@ -73,14 +82,14 @@ test "actual MoonTown public export is admitted" {
       #|{"contract_id":"moonsuite.public-listing.v1","listing_id":"agent.robot-guide","listing_kind":"agent","publisher_id":"publisher-a","title":"Robot Guide","summary":"A governed agent that helps teams understand robotics projects.","capabilities":["research","robotics"],"tags":["robotics","education"],"action_ids":["try","follow","message"],"publication_state":"published","published_at":"120","version":3,"content_digest":"sha256:940c93776db717aa5dcd9d46bceda0f8e420013de0a742e114514b3baa69b44b","license_class":"publisher-defined","rights_summary":"Publisher owns or licenses all public card material."}
     ),
   )
-  let admitted = admit_public_listing_json(exported)
+  let admitted = @public_search.admit_public_listing_json(exported)
   assert_eq(admitted.listing_id, "agent.robot-guide")
   assert_eq(admitted.version, 3)
 }
 
 ///|
 test "organic search ranks published agents and buildings with explanations" {
-  let robot = index_public_listing(
+  let robot = @public_search.index_public_listing(
     public_search_listing(
       "agent-robot-guide",
       "agent",
@@ -89,7 +98,7 @@ test "organic search ranks published agents and buildings with explanations" {
       ["embodied-ai"],
     ),
   )
-  let studio = index_public_listing(
+  let studio = @public_search.index_public_listing(
     public_search_listing(
       "building-animation-studio",
       "building",
@@ -98,7 +107,7 @@ test "organic search ranks published agents and buildings with explanations" {
       ["aigc"],
     ),
   )
-  let response = search_public_listing_index([robot, studio], {
+  let response = @public_search.search_public_listing_index([robot, studio], {
     contract_id: "moonfind.public-listing-search-request.v1",
     query: "robot planning",
     listing_kinds: ["agent"],

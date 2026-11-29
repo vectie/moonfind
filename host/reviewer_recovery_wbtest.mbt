@@ -55,7 +55,7 @@ async test "reviewer pending decision scope must agree with immutable MoonChat b
     config.workspace,
     config.run_id,
     "cross-product-review-decision.json",
-    { ..decision, accepted_idea_ids: ["unreviewed-idea"], }.to_json(),
+    Json({ ..decision, accepted_idea_ids: ["unreviewed-idea"], }),
   )
   let status = review_workflow_status(config)
   println(
@@ -78,8 +78,8 @@ async test "reviewer intact interrupted approval retries deterministically witho
   let request = choice_request("approve_subset", source.source_digest)
   let first_prepare = prepare_cross_product_review(config, request)
   assert_eq(
-    prepare_cross_product_review(config, request).to_json(),
-    first_prepare.to_json(),
+    Json(prepare_cross_product_review(config, request)),
+    Json(first_prepare),
   )
   let returned = choice_record(config)
   let first = ingest_moonchat_result(config, returned)
@@ -89,7 +89,7 @@ async test "reviewer intact interrupted approval retries deterministically witho
   let run = @fs.read_file(run_artifact(config, "run.json")).text()
   @fs.remove(run_artifact(config, review_return_name()))
   let retry = ingest_moonchat_result(config, returned)
-  assert_eq(first.to_json(), retry.to_json())
+  assert_eq(Json(first), Json(retry))
   assert_eq(
     @fs.read_file(run_artifact(config, "bookkeeper-outcome-submission.json")).text(),
     submission,
@@ -146,9 +146,7 @@ async test "reviewer reversed journal sequence fails closed before recording or 
   let first = evidence[0]
   evidence[0] = evidence[1]
   evidence[1] = first
-  let text = { ..record, journal_evidence: evidence, }
-    .to_json()
-    .stringify(indent=2) +
+  let text = Json({ ..record, journal_evidence: evidence, }).stringify(indent=2) +
     "\n"
   try
     ingest_moonchat_result(config, {

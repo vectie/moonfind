@@ -1,15 +1,17 @@
 ///|
 /// An ordered PubMed/MEDLINE field. Unknown and repeated tags are retained.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NbibFieldV1 {
   tag : String
   value : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A local citation projection. PMID, dates, identifiers and abstracts remain
 /// supplied metadata; none are looked up or independently verified.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NbibReferenceV1 {
-  record_number : Int
+  record_number : Int32
   pmid : String
   reference_type : String
   title : String
@@ -22,15 +24,16 @@ pub(all) struct NbibReferenceV1 {
   url : String
   abstract_text : String
   fields : Array[NbibFieldV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct NbibSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[NbibReferenceV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn nbib_first(fields : Array[NbibFieldV1], tags : Array[String]) -> String {
@@ -113,7 +116,7 @@ fn nbib_year(date : String) -> String {
 ///|
 fn nbib_card(
   fields : Array[NbibFieldV1],
-  number : Int,
+  number : Int32,
 ) -> NbibReferenceV1 raise {
   guard fields.any(field => field.tag != "PMID" && !field.value.is_blank()) else {
     fail("PubMed NBIB record \{number} has no citation metadata")
@@ -163,7 +166,9 @@ fn nbib_card(
 ///
 /// ```mbt check
 /// test {
-///   let cards = parse_nbib("PMID- 123\nTI  - Local evidence\nAU  - Rivera A\n")
+///   let cards = @research.parse_nbib(
+///     "PMID- 123\nTI  - Local evidence\nAU  - Rivera A\n",
+///   )
 ///   assert_eq(cards[0].pmid, "123")
 ///   assert_eq(cards[0].authors, ["Rivera A"])
 /// }

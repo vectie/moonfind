@@ -39,18 +39,18 @@ async fn persist_pending(
     run, ".moonbook/books/moonfind-humanoid-research", "moonfind-research-agent",
     evidence,
   )
-  @store.write_run_artifact(workspace, run.run_id, "run.json", run.to_json())
+  @store.write_run_artifact(workspace, run.run_id, "run.json", Json(run))
   @store.write_run_artifact(
     workspace,
     run.run_id,
     "moonclaw-command.json",
-    command.to_json(),
+    Json(command),
   )
   @store.write_run_artifact(
     workspace,
     run.run_id,
     "workspace.json",
-    @app.project_research_workspace(run).to_json(),
+    Json(@app.project_research_workspace(run)),
   )
 }
 
@@ -86,10 +86,10 @@ async fn record_fulltext(
     workspace,
     run_id,
     "fulltext-evidence.json",
-    next.to_json(),
+    Json(next),
   )
   persist_pending(workspace, run)
-  println(next.to_json().stringify(indent=2))
+  println(Json(next).stringify(indent=2))
 }
 
 ///|
@@ -101,7 +101,7 @@ async fn validate_provider(policy_path : String, request_path : String) -> Unit 
     @store.read_json(request_path),
   )
   let decision = @hardening.decide_provider_use(policy, request)
-  println(decision.to_json().stringify(indent=2))
+  println(Json(decision).stringify(indent=2))
   guard decision.decision == "allow" else {
     fail("Provider use denied: \{decision.reasons.join("; ")}")
   }
@@ -111,7 +111,7 @@ async fn validate_provider(policy_path : String, request_path : String) -> Unit 
 async fn recovery_status(
   workspace : String,
   run_id : String,
-  repair? : Bool = false,
+  repair~ : Bool = false,
 ) -> Unit {
   let directory = @store.run_directory(workspace, run_id)
   let run_path = directory + "/run.json"
@@ -134,13 +134,8 @@ async fn recovery_status(
     @fs.exists(directory + "/bookkeeper-deliverable.json"),
     @async.now(),
   )
-  @store.write_run_artifact(
-    workspace,
-    run_id,
-    "recovery.json",
-    snapshot.to_json(),
-  )
-  println(snapshot.to_json().stringify(indent=2))
+  @store.write_run_artifact(workspace, run_id, "recovery.json", Json(snapshot))
+  println(Json(snapshot).stringify(indent=2))
 }
 
 ///|
@@ -235,7 +230,7 @@ async fn publish_robotics_graph(
   )
   let work_graph = @integration.require_importable_graph(projection)
   let rendered = work_graph.stringify(indent=2)
-  let desired_rendered = bound.to_json().stringify(indent=2)
+  let desired_rendered = Json(bound).stringify(indent=2)
   let published_materialization = {
     ..materialization,
     graph_id: bound.graph_id,
@@ -259,7 +254,7 @@ async fn publish_robotics_graph(
   }
   @fs.write_file(
     flow_root + "/request-materialization.json",
-    published_materialization.to_json().stringify(indent=2),
+    Json(published_materialization).stringify(indent=2),
     create_mode=CreateOrTruncate,
     permission=0o600,
   )
@@ -293,7 +288,7 @@ async fn prepare_live(workspace : String, run_id : String) -> Unit {
   let papers = @humanoid.rank_papers(acquired)
   let run = @research.start_research_run(run_id, watch, papers, now)
   persist_pending(workspace, run)
-  println(@app.project_research_workspace(run).to_json().stringify(indent=2))
+  println(Json(@app.project_research_workspace(run)).stringify(indent=2))
 }
 
 ///|
@@ -311,28 +306,26 @@ async fn complete_run(
   let completed = @humanoid.complete_humanoid_run(run, result, @async.now())
   let handoff = @moontown.cross_paper_handoff(completed)
   let scenario = handoff.scenario
-  @store.write_run_artifact(workspace, run_id, "run.json", completed.to_json())
+  @store.write_run_artifact(workspace, run_id, "run.json", Json(completed))
   @store.write_run_artifact(
     workspace,
     run_id,
     "moontown-scenario.json",
-    scenario.to_json(),
+    Json(scenario),
   )
   @store.write_run_artifact(
     workspace,
     run_id,
     "moontown-handoff.json",
-    handoff.to_json(),
+    Json(handoff),
   )
   @store.write_run_artifact(
     workspace,
     run_id,
     "workspace.json",
-    @app.project_research_workspace(completed).to_json(),
+    Json(@app.project_research_workspace(completed)),
   )
-  println(
-    @app.project_research_workspace(completed).to_json().stringify(indent=2),
-  )
+  println(Json(@app.project_research_workspace(completed)).stringify(indent=2))
 }
 
 ///|
@@ -352,9 +345,9 @@ async fn record_moontown_receipt(
     workspace,
     run_id,
     "moontown-receipt.json",
-    receipt.to_json(),
+    Json(receipt),
   )
-  println(receipt.to_json().stringify(indent=2))
+  println(Json(receipt).stringify(indent=2))
 }
 
 ///|
@@ -379,15 +372,15 @@ async fn ingest_moontown_output(
     workspace,
     run_id,
     "moontown-receipt.json",
-    receipt.to_json(),
+    Json(receipt),
   )
   @store.write_run_artifact(
     workspace,
     run_id,
     "moontown-reducer-output.json",
-    output.to_json(),
+    Json(output),
   )
-  println(output.to_json().stringify(indent=2))
+  println(Json(output).stringify(indent=2))
 }
 
 ///|
@@ -395,7 +388,7 @@ async fn review_run(
   workspace : String,
   run_id : String,
   review_path : String,
-  require_moontown_receipt? : Bool = true,
+  require_moontown_receipt~ : Bool = true,
 ) -> Unit {
   let run : @research.ResearchRun = @json.from_json(
     @store.read_json(@store.run_directory(workspace, run_id) + "/run.json"),
@@ -441,9 +434,9 @@ async fn review_run(
     @store.read_json(review_path),
   )
   let reviewed = run.apply_human_review(review)
-  let reviewed_json = reviewed.to_json()
+  let reviewed_json = Json(reviewed)
   let digest = @store.digest_json(reviewed_json)
-  let review_digest = @store.digest_json(review.to_json())
+  let review_digest = @store.digest_json(Json(review))
   let binding = @closed_loop.bookkeeper_deliverable_candidate(
     reviewed, review, digest, review_digest,
   )
@@ -465,29 +458,27 @@ async fn review_run(
     workspace,
     run_id,
     "human-review.json",
-    review.to_json(),
+    Json(review),
   )
   @store.write_run_artifact(
     workspace,
     run_id,
     "bookkeeper-deliverable.json",
-    binding.to_json(),
+    Json(binding),
   )
   @store.write_run_artifact(
     workspace,
     run_id,
     "moonflow-observation.json",
-    observation.to_json(),
+    Json(observation),
   )
   @store.write_run_artifact(
     workspace,
     run_id,
     "workspace.json",
-    @app.project_research_workspace(reviewed).to_json(),
+    Json(@app.project_research_workspace(reviewed)),
   )
-  println(
-    @app.project_research_workspace(reviewed).to_json().stringify(indent=2),
-  )
+  println(Json(@app.project_research_workspace(reviewed)).stringify(indent=2))
 }
 
 ///|
@@ -572,8 +563,7 @@ async fn main {
     ["export-ui", workspace, run_id, output] =>
       export_ui(workspace, run_id, output)
     ["status", workspace, run_id] => status(workspace, run_id)
-    ["series-catalog"] =>
-      println(@series.catalog().to_json().stringify(indent=2))
+    ["series-catalog"] => println(Json(@series.catalog()).stringify(indent=2))
     ["series-show", use_case_id] =>
       match @series.find(use_case_id) {
         Some(use_case) => {
@@ -581,7 +571,7 @@ async fn main {
           guard issues.is_empty() else {
             fail("Series use case is invalid: " + issues.join("; "))
           }
-          println(use_case.to_json().stringify(indent=2))
+          println(Json(use_case).stringify(indent=2))
         }
         None => fail("Unknown series use case: " + use_case_id)
       }

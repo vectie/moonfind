@@ -143,35 +143,35 @@ fn delivery_contents(
     "contract_id": "moonfind.delivery-evidence.v1",
     "run_id": run.run_id,
     "question": run.watch.query,
-    "source_scope": run.watch.to_json(),
+    "source_scope": Json(run.watch),
     "availability": "Retained metadata and abstract/input text only. PDF URLs do not establish full-text retrieval or rights.",
-    "papers": run.papers.to_json(),
-    "summaries": run.summaries.to_json(),
-    "questions": run.questions.to_json(),
-    "synthesis_notes": run.synthesis_notes.to_json(),
-    "validation_issues": run.validation_issues.to_json(),
-    "ideas": run.ideas
-    .map(idea => {
-      let value : Json = {
-        "idea_id": idea.idea_id,
-        "title": idea.title,
-        "thesis": idea.thesis,
-        "mechanism": idea.mechanism,
-        "source_paper_ids": idea.source_paper_ids.to_json(),
-        "cross_paper_bridge": idea.cross_paper_bridge,
-        "novelty_claim": idea.novelty_claim,
-        "counter_hypothesis": idea.counter_hypothesis,
-        "risks": idea.risks.to_json(),
-        "falsifier": idea.falsifier,
-        "next_experiment": idea.next_experiment,
-      }
-      value
-    })
-    .to_json(),
+    "papers": Json(run.papers),
+    "summaries": Json(run.summaries),
+    "questions": Json(run.questions),
+    "synthesis_notes": Json(run.synthesis_notes),
+    "validation_issues": Json(run.validation_issues),
+    "ideas": Json(
+      run.ideas.map(idea => {
+        let value : Json = {
+          "idea_id": idea.idea_id,
+          "title": idea.title,
+          "thesis": idea.thesis,
+          "mechanism": idea.mechanism,
+          "source_paper_ids": Json(idea.source_paper_ids),
+          "cross_paper_bridge": idea.cross_paper_bridge,
+          "novelty_claim": idea.novelty_claim,
+          "counter_hypothesis": idea.counter_hypothesis,
+          "risks": Json(idea.risks),
+          "falsifier": idea.falsifier,
+          "next_experiment": idea.next_experiment,
+        }
+        value
+      }),
+    ),
   }
   [
     ("report.md", report.to_string()),
     ("evidence.json", evidence.stringify(indent=2) + "\n"),
-    ("synthesis.json", output.to_json().stringify(indent=2) + "\n"),
+    ("synthesis.json", Json(output).stringify(indent=2) + "\n"),
   ]
 }

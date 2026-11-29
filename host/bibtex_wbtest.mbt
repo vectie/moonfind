@@ -13,7 +13,12 @@ async test "BibTeX selected evidence saves reopens and exports readable citation
   )
   assert_eq(selection.source_digest, @store.digest_text(original))
   assert_eq(selection.references[0].citation_key, "garcia2025")
-  assert_true((try? select_bibtex({ source, record_numbers: [3], })) is Err(_))
+  assert_true(
+    (Ok(select_bibtex({ source, record_numbers: [3], })) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
   let config = {
     ..model_route_config(workspace=@fs.tmpdir(prefix="find-bibtex")),
     run_id: "",
@@ -26,13 +31,10 @@ async test "BibTeX selected evidence saves reopens and exports readable citation
   let archive = @moonzip.unzip_sync(
     export_brief(config, request.brief_id, saved.revision_id, "dossier.zip").to_fixedarray(),
   )
-  assert_eq(Bytes::from_fixedarray(archive[2].1), @utf8.encode(original))
+  assert_eq(Bytes::from_array(archive[2].1), @utf8.encode(original))
   assert_eq(archive[2].0, "sources/source-1.bib")
-  assert_eq(
-    Bytes::from_fixedarray(archive[3].1),
-    brief_source_bytes(sources[1]),
-  )
-  let readable = @utf8.decode(Bytes::from_fixedarray(archive[0].1))
+  assert_eq(Bytes::from_array(archive[3].1), brief_source_bytes(sources[1]))
+  let readable = @utf8.decode(Bytes::from_array(archive[0].1))
   assert_true(readable.contains("Selected BibTeX references"))
   assert_true(readable.contains("[garcia2025] 月面 robotics 🌒"))
   assert_true(readable.contains("Lunar Review"))

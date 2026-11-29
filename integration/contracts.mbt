@@ -1,6 +1,7 @@
 ///|
 /// Exact wire projection of one operation in
 /// `moonflow.capability-catalog.v1`.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityCatalogOperationV1 {
   operation_ref : String
   product_id : String
@@ -21,24 +22,27 @@ pub(all) struct CapabilityCatalogOperationV1 {
   health_valid_until : String
   health_evidence_ref : String
   health_evidence_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityCatalogProductV1 {
   product_id : String
   pack_id : String
   pack_version : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityCatalogIssueV1 {
   code : String
   subject : String
   detail : String
   suggestions : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityCatalogV1 {
   contract_id : String
   catalog_id : String
@@ -47,11 +51,12 @@ pub(all) struct CapabilityCatalogV1 {
   products : Array[CapabilityCatalogProductV1]
   operations : Array[CapabilityCatalogOperationV1]
   issues : Array[CapabilityCatalogIssueV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// MoonFlow's immutable adapter request. Keeping the exact wire shape lets
 /// MoonFind use MoonClaw without importing or recreating its runtime.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonFlowAdapterRequestV2 {
   request_id : String
   run_id : String
@@ -69,25 +74,27 @@ pub(all) struct MoonFlowAdapterRequestV2 {
   required_claim : String
   input_digest : String
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   created_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Exact input accepted by MoonClaw's generic installed-pack capability seam.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonClawCapabilityInvocationV1 {
   contract_id : String
   adapter_id : String
   evaluated_at : String
   recorded_at : String
-  attempt : Int
+  attempt : Int32
   request : MoonFlowAdapterRequestV2
   config : Json
   input : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Exact restart/reconcile receipt returned by MoonClaw.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonClawCapabilityReceiptV1 {
   contract_id : String
   result_id : String
@@ -117,11 +124,12 @@ pub(all) struct MoonClawCapabilityReceiptV1 {
   summary : String?
   metrics : Json
   logs : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Durable observation of the existing MoonClaw Cowork run that executes the
 /// exact command produced by the pack capability.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonClawRunObservationV1 {
   contract_id : String
   session_key : String
@@ -130,14 +138,15 @@ pub(all) struct MoonClawRunObservationV1 {
   result_ref : String?
   error : String
   observed_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Append-only MoonFind projection of one MoonClaw capability attempt.
 /// `invocation` is immutable. Every transition increments `revision`.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResearchExecutionRecordV1 {
   contract_id : String
-  revision : Int
+  revision : Int32
   run_id : String
   operation_ref : String
   request_id : String
@@ -155,11 +164,12 @@ pub(all) struct ResearchExecutionRecordV1 {
   requires_review : Bool
   next_action : String
   updated_at : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Desired stages are product intent, not executable truth. A missing
 /// `desired_operation_ref` stays visible but can never enter MoonFlow.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DesiredCapabilityStageV2 {
   stage_id : String
   declaration_id : String
@@ -174,11 +184,12 @@ pub(all) struct DesiredCapabilityStageV2 {
   required_claim : String
   acceptance_criteria : Array[String]
   input_artifacts : Array[String]
-  timeout_ms : Int
+  timeout_ms : Int32
   depends_on : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DesiredCapabilityGraphV2 {
   contract_id : String
   graph_id : String
@@ -188,9 +199,10 @@ pub(all) struct DesiredCapabilityGraphV2 {
   support_topology : Json?
   intentional_exclusions : Array[Json]?
   stages : Array[DesiredCapabilityStageV2]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityStageBindingV1 {
   stage_id : String
   operation_ref : String
@@ -200,18 +212,20 @@ pub(all) struct CapabilityStageBindingV1 {
   authority : String
   claim_ceiling : String
   review_required : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityGraphGapV1 {
   stage_id : String
   code : String
   detail : String
   suggestions : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// `importable_graph` is absent unless every desired stage resolves exactly.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityGraphProjectionV1 {
   contract_id : String
   graph_id : String
@@ -221,9 +235,10 @@ pub(all) struct CapabilityGraphProjectionV1 {
   bindings : Array[CapabilityStageBindingV1]
   gaps : Array[CapabilityGraphGapV1]
   importable_graph : Json?
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboticsRequestMaterializationEntryV1 {
   stage_id : String
   artifact_ref : String
@@ -234,9 +249,10 @@ pub(all) struct RoboticsRequestMaterializationEntryV1 {
   required_top_level_fields : Array[String]
   constant_top_level_fields : Json
   validation_scope : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboticsRequestMaterializationV1 {
   contract_id : String
   graph_id : String
@@ -248,11 +264,12 @@ pub(all) struct RoboticsRequestMaterializationV1 {
   complete : Bool
   unresolved_fields : Array[String]
   entries : Array[RoboticsRequestMaterializationEntryV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RoboticsRequestPayloadV1 {
   artifact_ref : String
   payload_digest : String
   payload : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}

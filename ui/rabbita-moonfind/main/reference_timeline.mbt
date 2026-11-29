@@ -1,10 +1,11 @@
 ///|
+#derive(Debug, Eq, ToJson)
 struct ReferenceTimeline {
   scope : String
   from_year : String
   through_year : String
   order : String
-} derive(Debug, Eq, ToJson)
+}
 
 ///|
 fn initial_reference_timeline() -> ReferenceTimeline {
@@ -14,7 +15,7 @@ fn initial_reference_timeline() -> ReferenceTimeline {
 ///|
 // Reuse the citation date interpreter, but do not assign a single year to a
 // range. The original issued text is never rewritten by this projection.
-fn reference_publication_year(issued : String) -> Int? {
+fn reference_publication_year(issued : String) -> Int32? {
   let date = @json.parse(reference_csl_date_json(issued)) catch {
     _ => return None
   }
@@ -26,7 +27,7 @@ fn reference_publication_year(issued : String) -> Int? {
 }
 
 ///|
-fn reference_year_bound(value : String) -> Int? {
+fn reference_year_bound(value : String) -> Int32? {
   let value = value.trim().to_owned()
   guard value.length() == 4 && value.iter().all(c => c >= '0' && c <= '9') else {
     return None

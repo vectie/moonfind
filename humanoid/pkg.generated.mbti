@@ -23,6 +23,7 @@ pub fn validate_model_specification(HumanoidModelSpecification) -> Array[String]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HumanoidModelSpecification {
   model_name : String
   target_capability : String
@@ -39,9 +40,8 @@ pub(all) struct HumanoidModelSpecification {
   required_ablations : Array[String]
   safety_constraints : Array[String]
   falsification_metric : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

@@ -1,10 +1,10 @@
 ///|
 struct ReadingNotesImport {
   notebook : ReadingNotebook
-  revision : Int
-  added : Int
-  skipped : Int
-  detached : Int
+  revision : Int32
+  added : Int32
+  skipped : Int32
+  detached : Int32
 }
 
 ///|

@@ -1,17 +1,19 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BriefSourceV1 {
-  slot : Int
+  slot : Int32
   name : String
   origin : String
   captured_at : String
   kind : String
   availability : String
   archive_path : String
-  byte_count : Int
+  byte_count : Int32
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BriefSnapshotV1 {
   contract_id : String
   revision_id : String
@@ -19,9 +21,10 @@ pub(all) struct BriefSnapshotV1 {
   brief : @research.ResearchBriefV1
   sources : Array[BriefSourceV1]
   boundary : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct BriefStatusV1 {
   contract_id : String
   brief_id : String
@@ -29,15 +32,16 @@ pub(all) struct BriefStatusV1 {
   state : String
   snapshot : BriefSnapshotV1?
   issues : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct BriefListItemV1 {
   brief_id : String
   revision_id : String
   question : String
   state : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn brief_revision_valid(id : String) -> Bool {
@@ -48,7 +52,7 @@ fn brief_revision_valid(id : String) -> Bool {
 
 ///|
 fn brief_identity(brief : @research.ResearchBriefV1) -> String {
-  "revision-" + @store.digest_json(brief.to_json())[7:].to_owned()
+  "revision-" + @store.digest_json(Json(brief))[7:].to_owned()
 }
 
 ///|
@@ -71,7 +75,7 @@ fn brief_directory(
 ///|
 fn brief_source_bytes(source : @research.BriefSourceInputV1) -> Bytes raise {
   let out = @buffer.Buffer()
-  fn digit(code : Int) -> Int {
+  fn digit(code : Int32) -> Int32 {
     if code <= 57 {
       code - 48
     } else {
@@ -213,7 +217,7 @@ pub async fn brief_status(
     guard saved == expected &&
       saved.brief.brief_id == id &&
       saved.revision_id == revision &&
-      @utf8.encode(saved.to_json().stringify(indent=2) + "\n") == bytes else {
+      @utf8.encode(Json(saved).stringify(indent=2) + "\n") == bytes else {
       fail("Retained brief identity or snapshot bytes changed")
     }
     let issues : Array[String] = []
@@ -361,7 +365,7 @@ pub async fn save_brief(
   }
   brief_write_immutable(
     directory + "/snapshot.json",
-    @utf8.encode(snapshot.to_json().stringify(indent=2) + "\n"),
+    @utf8.encode(Json(snapshot).stringify(indent=2) + "\n"),
   )
   brief_status(config, brief.brief_id, snapshot.revision_id)
 }

@@ -73,7 +73,7 @@ fn lexical_public_listing_rank(
 ) -> PublicListingRankSignalV1 {
   let normalized_query = public_search_normalize(query)
   if normalized_query.is_empty() {
-    return { score: 1, reasons: ["Published marketplace listing"] }
+    return { score: 1, reasons: ["Published marketplace listing"], }
   }
   let query_terms = public_search_terms(normalized_query)
   let title = public_search_normalize(record.listing.title)
@@ -108,7 +108,7 @@ fn lexical_public_listing_rank(
     score += 12
     public_search_add_reason(reasons, "All query terms are present")
   }
-  { score, reasons }
+  { score, reasons, }
 }
 
 ///|

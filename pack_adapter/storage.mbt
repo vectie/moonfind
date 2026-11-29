@@ -130,13 +130,13 @@ fn require_same_attempt(
     ("submitted", None) => record.error_kind.is_blank()
     ("succeeded", Some(result)) =>
       record.error_kind.is_blank() &&
-      result.to_json() ==
-      successful_result(record.request, record.planned_output).to_json()
+      Json(result) ==
+      Json(successful_result(record.request, record.planned_output))
     _ => false
   }
   guard record.contract_id == "moonfind.pack-tool-attempt.v1" &&
-    record.request_digest == @store.digest_json(request.to_json()) &&
-    record.request.to_json() == request.to_json() &&
+    record.request_digest == @store.digest_json(Json(request)) &&
+    Json(record.request) == Json(request) &&
     record.request.request_id == request.request_id &&
     record.request.attempt_id == request.attempt_id &&
     record.request.idempotency_key == request.idempotency_key &&
@@ -152,7 +152,7 @@ fn require_same_attempt(
 
 ///|
 async fn persist_attempt(path : String, record : PackToolAttemptRecord) -> Unit {
-  write_atomic_json(path, record.to_json())
+  write_atomic_json(path, Json(record))
 }
 
 ///|

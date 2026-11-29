@@ -2,8 +2,9 @@
 /// Local CSL JSON metadata; record_number always refers to the original array.
 /// item_id is lossless text; item_id_kind preserves string/number identity even
 /// when a JavaScript client cannot represent a large numeric ID precisely.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CslReferenceV1 {
-  record_number : Int
+  record_number : Int32
   item_id : String
   item_id_kind : String
   citation_key : String
@@ -19,15 +20,16 @@ pub(all) struct CslReferenceV1 {
   url : String
   abstract_text : String
   availability : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CslSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[CslReferenceV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn csl_string(fields : Map[String, Json], name : String) -> String raise {
@@ -128,7 +130,7 @@ pub fn parse_csl(text : String) -> Array[CslReferenceV1] raise {
   guard @json.parse(text) is Array(items) && !items.is_empty() else {
     fail("CSL JSON: expected a nonempty bibliography array; export as CSL JSON")
   }
-  let seen : Map[String, Bool] = {}
+  let seen : Map[String, Bool] = Map([])
   let references : Array[CslReferenceV1] = []
   for index, item in items {
     try {

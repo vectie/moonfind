@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct NbibField {
   tag : String
   value : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct NbibReference {
-  record_number : Int
+  record_number : Int32
   pmid : String
   reference_type : String
   title : String
@@ -19,39 +21,41 @@ struct NbibReference {
   url : String
   abstract_text : String
   fields : Array[NbibField]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct NbibIntake {
   source : BriefInputSource
   references : Array[NbibReference]
-  total_count : Int
-} derive(Debug, FromJson)
+  total_count : Int32
+}
 
 ///|
+#derive(Debug, FromJson)
 struct NbibSelection {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[NbibReference]
-} derive(Debug, FromJson)
+}
 
 ///|
 struct NbibView {
   intake : NbibIntake?
   author_filter : String
-  selected : Array[Int]
+  selected : Array[Int32]
 }
 
 ///|
 enum NbibMsg {
   Choose
-  FileLoaded(Int, String)
-  Imported(Int, Result[Json, Error])
+  FileLoaded(Int32, String)
+  Imported(Int32, Result[Json, Error])
   Filter(String)
-  Toggle(Int)
+  Toggle(Int32)
   AddSelected
-  Selected(Int, Result[Json, Error])
+  Selected(Int32, Result[Json, Error])
 }
 
 ///|
@@ -123,7 +127,7 @@ fn update_nbib_view(
         let generation = view.generation + 1
         (
           @http.post(product_api_url("/api/v1/briefs/nbib/intake"))
-          .with_json({ "source": sources[0].to_json(), "author_filter": "" })
+          .with_json({ "source": Json(sources[0]), "author_filter": "" })
           .expect_json(
             emit.map(reply => BriefAction(Nbib(Imported(generation, reply)))),
           ),
@@ -188,8 +192,8 @@ fn update_nbib_view(
       (
         @http.post(product_api_url("/api/v1/briefs/nbib/select"))
         .with_json({
-          "source": intake.source.to_json(),
-          "record_numbers": view.nbib.selected.to_json(),
+          "source": Json(intake.source),
+          "record_numbers": Json(view.nbib.selected),
         })
         .expect_json(
           emit.map(reply => BriefAction(Nbib(Selected(generation, reply)))),

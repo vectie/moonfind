@@ -69,7 +69,7 @@ fn text_field(
 
 ///|
 fn gap_severity_field(
-  value : Int,
+  value : Int32,
   on_change : @rabbita.Emit[String],
 ) -> @rabbita.Html {
   select(
@@ -97,7 +97,7 @@ fn gap_severity_field(
 fn action_button(
   text : String,
   on_click : @rabbita.Cmd,
-  primary? : Bool = false,
+  primary~ : Bool = false,
 ) -> @rabbita.Html {
   button(
     on_click~,
@@ -444,7 +444,7 @@ fn setup_panel(emit : @rabbita.Emit[Msg], model : Model) -> @rabbita.Html {
 ///|
 fn gap_editor(
   title : String,
-  severity : Int,
+  severity : Int32,
   summary : String,
   on_severity : @rabbita.Emit[String],
   on_summary : @rabbita.Emit[String],

@@ -1,11 +1,12 @@
 ///|
+#derive(Debug, Eq)
 struct ResearchJourney {
-  position : Int
+  position : Int32
   title : String
   detail : String
   action : String
   target : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn research_journey_state(

@@ -53,7 +53,7 @@ fn adapter_request(
       review_required: false,
     },
     config: expected_config(),
-    initial_input: Some(run.to_json()),
+    initial_input: Some(Json(run)),
     outputs: Map([]),
     request_id: "moonfind-analysis-\{run.run_id}",
     attempt_id: "moonfind-analysis-\{run.run_id}-a1",
@@ -81,7 +81,7 @@ async test "pack adapter submits once and reconciles durably without a provider"
     [adapter_paper("paper-a"), adapter_paper("paper-b")],
     1L,
   )
-  @store.write_run_artifact(workspace, run.run_id, "run.json", run.to_json())
+  @store.write_run_artifact(workspace, run.run_id, "run.json", Json(run))
   let config = AdapterConfig::new(workspace)
   let run_ref = ".moonsuite/products/moonfind/runs/" + run.run_id + "/run.json"
   let run_path = workspace + "/" + run_ref
@@ -122,13 +122,10 @@ async test "pack adapter submits once and reconciles durably without a provider"
     fail("adapter output is not the governed MoonClaw command")
   }
   let replay = submit(AdapterConfig::new(workspace), request)
-  assert_eq(replay.to_json(), first.to_json())
+  assert_eq(Json(replay), Json(first))
   let recovered = reconcile(AdapterConfig::new(workspace), request)
   assert_eq(recovered.status, "succeeded")
-  assert_eq(
-    recovered.result.map(value => value.to_json()),
-    Some(first.to_json()),
-  )
+  assert_eq(recovered.result.map(value => Json(value)), Some(Json(first)))
   let artifact = workspace + "/" + request.evidence_path
   assert_true(@fs.exists(artifact))
   assert_eq(@json.parse(@fs.read_file(artifact).text()), first.output)

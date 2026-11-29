@@ -18,7 +18,7 @@ async test "delivered research candidates publish one idempotent draft watch" {
   let key = bridge_mailbox_key(candidate.candidate_ref)
   bridge_write_json(
     bridge_root(workspace) + "/inbox/candidates/\{key}.json",
-    candidate.to_json(),
+    Json(candidate),
   )
   let projection = prepare_research_candidate(
     workspace,

@@ -7,11 +7,12 @@ struct ReviewStorage {
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct SavedReviewDraft {
   contract_id : String
   context : String
   draft : ReviewDraft
-} derive(ToJson, FromJson)
+}
 
 ///|
 extend SavedReviewDraft with ToJson::{to_json}

@@ -70,10 +70,7 @@ async test "general research job shows actual output files and survives reload" 
       },
     ],
   }
-  @store.write_json(
-    job.job_root + "/delivery-evidence.json",
-    evidence.to_json(),
-  )
+  @store.write_json(job.job_root + "/delivery-evidence.json", Json(evidence))
   let verified = verify_research_job_delivery(config, job.job.job_id)
   assert_true(verified.delivery_ready)
   assert_true(verified.delivery_manifest is Some(_))
@@ -250,10 +247,7 @@ async test "four research job shapes use the same multi-file delivery path" {
         ],
       }),
     }
-    @store.write_json(
-      job.job_root + "/delivery-evidence.json",
-      evidence.to_json(),
-    )
+    @store.write_json(job.job_root + "/delivery-evidence.json", Json(evidence))
     let verified = verify_research_job_delivery(config, job.job.job_id)
     assert_true(verified.delivery_ready)
     assert_true(verified.missing_outputs.is_empty())

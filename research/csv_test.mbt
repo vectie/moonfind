@@ -32,13 +32,28 @@ test "CSV filters one column and projects selected source records and columns" {
   assert_eq(projected.rows.map(row => row.record_number), [2, 4])
   assert_eq(projected.rows[0].values, ["001", "García"])
   for column in [-1, 5] {
-    assert_true((try? @research.filter_csv(table, "", column)) is Err(_))
+    assert_true(
+      (Ok(@research.filter_csv(table, "", column)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
   for rows in [[], [1], [5]] {
-    assert_true((try? @research.project_csv(table, rows, [1])) is Err(_))
+    assert_true(
+      (Ok(@research.project_csv(table, rows, [1])) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
   for columns in [[], [0], [5]] {
-    assert_true((try? @research.project_csv(table, [2], columns)) is Err(_))
+    assert_true(
+      (Ok(@research.project_csv(table, [2], columns)) catch {
+        error => Err(error)
+      })
+      is Err(_),
+    )
   }
 }
 
@@ -49,13 +64,20 @@ test "CSV rejects malformed or unsupported tables with actionable errors" {
       "", "\uFEFF", "a,a\nx,y", "a,\nx,y", "a,b\nx", "a\n\"unfinished", "a\n\"x\"junk",
       "a\nx\"y", "a,b\nx,y,z",
     ] {
-    assert_true((try? @research.parse_csv(text)) is Err(_))
+    assert_true(
+      (Ok(@research.parse_csv(text)) catch { error => Err(error) }) is Err(_),
+    )
   }
   assert_true(
-    (try? @research.parse_csv(Array::make(33, "header").join(","))) is Err(_),
+    (Ok(@research.parse_csv(Array::make(33, "header").join(","))) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   assert_true(
-    (try? @research.parse_csv("header\n" + Array::make(513, "row").join("\n")))
+    (Ok(@research.parse_csv("header\n" + Array::make(513, "row").join("\n"))) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

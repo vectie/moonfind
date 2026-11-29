@@ -27,7 +27,7 @@ pub fn filter_bibtex(Array[BibtexReferenceV1], String) -> Array[BibtexReferenceV
 
 pub fn filter_csl(Array[CslReferenceV1], String) -> Array[CslReferenceV1]
 
-pub fn filter_csv(CsvTableV1, String, Int) -> Array[CsvRowV1] raise
+pub fn filter_csv(CsvTableV1, String, Int32) -> Array[CsvRowV1] raise
 
 pub fn filter_endnote_author(Array[EndnoteReferenceV1], String) -> Array[EndnoteReferenceV1]
 
@@ -49,7 +49,7 @@ pub fn parse_nbib(String) -> Array[NbibReferenceV1] raise
 
 pub fn parse_ris(String) -> Array[RisReferenceV1] raise
 
-pub fn project_csv(CsvTableV1, Array[Int], Array[Int]) -> CsvTableV1 raise
+pub fn project_csv(CsvTableV1, Array[Int32], Array[Int32]) -> CsvTableV1 raise
 
 pub fn research_contract_version() -> String
 
@@ -70,8 +70,9 @@ pub fn validate_watch(ResearchWatch) -> Array[String]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BibtexReferenceV1 {
-  record_number : Int
+  record_number : Int32
   citation_key : String
   reference_type : String
   title : String
@@ -83,25 +84,28 @@ pub(all) struct BibtexReferenceV1 {
   url : String
   abstract_text : String
   availability : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BibtexSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[BibtexReferenceV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BriefSourceInputV1 {
   name : String
   origin : String
   captured_at : String
   kind : String
   content_hex : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CslReferenceV1 {
-  record_number : Int
+  record_number : Int32
   item_id : String
   item_id_kind : String
   citation_key : String
@@ -117,35 +121,40 @@ pub(all) struct CslReferenceV1 {
   url : String
   abstract_text : String
   availability : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CslSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[CslReferenceV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CsvRowV1 {
-  record_number : Int
+  record_number : Int32
   values : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CsvSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
-  source_row_count : Int
-  column_numbers : Array[Int]
+  source_row_count : Int32
+  column_numbers : Array[Int32]
   columns : Array[String]
   rows : Array[CsvRowV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct CsvTableV1 {
   columns : Array[String]
   rows : Array[CsvRowV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveredOutput {
   output_id : String
   artifact_ref : String
@@ -154,26 +163,30 @@ pub(all) struct DeliveredOutput {
   byte_length : Int64
   evidence_refs : Array[String]
   checks : Array[DeliveryCheck]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryCheck {
   criterion : String
   status : String
   evidence_ref : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryEvidence {
   contract_id : String
   job_id : String
   outputs : Array[DeliveryEvidenceOutput]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryEvidenceOutput {
   output_id : String
   evidence_refs : Array[String]
   checks : Array[DeliveryCheck]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct DeliveryManifest {
   contract_id : String
   job_id : String
@@ -181,15 +194,17 @@ pub(all) struct DeliveryManifest {
   open_gaps : Array[String]
   review_status : String
   delivered_at : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EndnoteFieldV1 {
   tag : String
   value : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EndnoteReferenceV1 {
-  record_number : Int
+  record_number : Int32
   reference_type : String
   title : String
   authors : Array[String]
@@ -201,15 +216,17 @@ pub(all) struct EndnoteReferenceV1 {
   url : String
   abstract_text : String
   fields : Array[EndnoteFieldV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct EndnoteSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[EndnoteReferenceV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HumanResearchReview {
   review_id : String
   run_id : String
@@ -220,45 +237,49 @@ pub(all) struct HumanResearchReview {
   rejected_idea_ids : Array[String]
   notes : String
   reviewed_at : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LocalInputCoverageLedger {
   contract_version : String
   ledger_id : String
   source_label : String
-  expected_input_count : Int
+  expected_input_count : Int32
   inputs : Array[LocalInputRecord]
   known_missing_inputs : Array[String]
   created_at : Int64
   updated_at : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LocalInputCoverageSummary {
-  expected_input_count : Int
-  accounted_input_count : Int
-  used_input_count : Int
-  duplicate_input_count : Int
-  blocked_input_count : Int
+  expected_input_count : Int32
+  accounted_input_count : Int32
+  used_input_count : Int32
+  duplicate_input_count : Int32
+  blocked_input_count : Int32
   accounting_complete : Bool
   research_ready : Bool
   issues : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct LocalInputRecord {
   input_id : String
   relative_path : String
   source_digest : String
   byte_length : Int64
   media_type : String
-  sequence_number : Int
+  sequence_number : Int32
   status : LocalInputStatus
   extraction_artifact : String?
   evidence_anchors : Array[String]
   provenance_ref : String
   duplicate_of : String?
   failure_reason : String?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum LocalInputStatus {
   Ingested
   Extracted
@@ -266,15 +287,17 @@ pub(all) enum LocalInputStatus {
   Duplicate
   Unsupported
   Failed
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NbibFieldV1 {
   tag : String
   value : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NbibReferenceV1 {
-  record_number : Int
+  record_number : Int32
   pmid : String
   reference_type : String
   title : String
@@ -287,15 +310,17 @@ pub(all) struct NbibReferenceV1 {
   url : String
   abstract_text : String
   fields : Array[NbibFieldV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct NbibSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[NbibReferenceV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PaperClaim {
   claim_id : String
   statement : String
@@ -303,8 +328,9 @@ pub(all) struct PaperClaim {
   evidence_location : String
   confidence : String
   counterevidence : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PaperRecord {
   paper_id : String
   versioned_id : String
@@ -318,35 +344,39 @@ pub(all) struct PaperRecord {
   pdf_url : String
   source_digest : String
   retrieved_at : Int64
-  relevance_score : Int
+  relevance_score : Int32
   relevance_reasons : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PaperSummary {
   paper_id : String
   one_sentence : String
   problem : String
-  method : String
+  approach : String
   evidence : String
   limitations : Array[String]
   claims : Array[PaperClaim]
   open_questions : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RecordRef {
   record_id : String
   record_version : String
   record_digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RequestedOutput {
   output_id : String
   title : String
   kind : String
   format : String
   acceptance_criteria : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResearchAnalysisResult {
   contract_version : String
   result_id : String
@@ -355,8 +385,9 @@ pub(all) struct ResearchAnalysisResult {
   questions : Array[ResearchQuestion]
   ideas : Array[ResearchIdea]
   synthesis_notes : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResearchBriefV1 {
   contract_id : String
   brief_id : String
@@ -369,8 +400,9 @@ pub(all) struct ResearchBriefV1 {
   requested_filenames : Array[String]
   acceptance_criteria : String
   sources : Array[BriefSourceInputV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResearchIdea {
   idea_id : String
   title : String
@@ -383,9 +415,10 @@ pub(all) struct ResearchIdea {
   risks : Array[String]
   falsifier : String
   next_experiment : String
-  domain_payload : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  domain_payload : @json.Json
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResearchJob {
   contract_id : String
   job_id : String
@@ -394,16 +427,18 @@ pub(all) struct ResearchJob {
   source_scope : Array[String]
   requested_outputs : Array[RequestedOutput]
   created_at : Int64
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResearchQuestion {
   question_id : String
   question : String
   source_paper_ids : Array[String]
   missing_evidence : Array[String]
   next_check : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResearchRun {
   contract_version : String
   run_id : String
@@ -420,9 +455,10 @@ pub(all) struct ResearchRun {
   human_review_status : String
   accepted_idea_ids : Array[String]
   reviewed_synthesis : ReviewedSynthesisSelection?
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 pub fn ResearchRun::apply_human_review(Self, HumanResearchReview) -> Self raise
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ResearchWatch {
   watch_id : String
   title : String
@@ -430,11 +466,12 @@ pub(all) struct ResearchWatch {
   categories : Array[String]
   keywords : Array[String]
   negative_keywords : Array[String]
-  max_papers : Int
+  max_papers : Int32
   cadence : String
   domain_profile : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewedSynthesisSelection {
   review_id : String
   reviewer_id : String
@@ -442,10 +479,11 @@ pub(all) struct ReviewedSynthesisSelection {
   source_digest : String
   accepted_idea_ids : Array[String]
   rejected_idea_ids : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RisReferenceV1 {
-  record_number : Int
+  record_number : Int32
   reference_type : String
   title : String
   authors : Array[String]
@@ -453,14 +491,15 @@ pub(all) struct RisReferenceV1 {
   doi : String
   url : String
   abstract_text : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RisSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[RisReferenceV1]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

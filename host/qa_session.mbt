@@ -174,9 +174,9 @@ fn qa_creation_requested(
     return false
   }
   guard path == "/v1/cowork/sessions" &&
-    purpose == Some("qa".to_json()) &&
-    run_id == Some(config.run_id.to_json()) &&
-    fields.get("cwd") == Some(config.book_workspace.to_json()) else {
+    purpose == Some(Json("qa")) &&
+    run_id == Some(Json(config.run_id)) &&
+    fields.get("cwd") == Some(Json(config.book_workspace)) else {
     fail("Q&A creation scope differs from the trusted run and Book workspace.")
   }
   fields.remove("moonfind_purpose")

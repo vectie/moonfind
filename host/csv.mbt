@@ -1,24 +1,27 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct CsvIntakeRequestV1 {
   source : @research.BriefSourceInputV1
   query : String
-  column_number : Int
-} derive(Debug, ToJson, FromJson)
+  column_number : Int32
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct CsvIntakeV1 {
   source : @research.BriefSourceInputV1
   columns : Array[String]
   rows : Array[@research.CsvRowV1]
-  total_count : Int
-} derive(Debug, ToJson, FromJson)
+  total_count : Int32
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct CsvSelectRequestV1 {
   source : @research.BriefSourceInputV1
-  record_numbers : Array[Int]
-  column_numbers : Array[Int]
-} derive(Debug, ToJson, FromJson)
+  record_numbers : Array[Int32]
+  column_numbers : Array[Int32]
+}
 
 ///|
 fn csv_source_text(source : @research.BriefSourceInputV1) -> String raise {
@@ -65,7 +68,7 @@ pub fn select_csv(
     request.record_numbers,
     request.column_numbers,
   )
-  let column_numbers : Array[Int] = []
+  let column_numbers : Array[Int32] = []
   for index = 0; index < table.columns.length(); index = index + 1 {
     if request.column_numbers.contains(index + 1) {
       column_numbers.push(index + 1)
@@ -80,7 +83,7 @@ pub fn select_csv(
     columns: selected.columns,
     rows: selected.rows,
   }
-  let bytes = @utf8.encode(selection.to_json().stringify(indent=2) + "\n")
+  let bytes = @utf8.encode(Json(selection).stringify(indent=2) + "\n")
   guard bytes.length() <= 32768 else {
     fail("Selected CSV rows exceed 32 KiB; select fewer rows or columns")
   }

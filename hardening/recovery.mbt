@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RecoverySnapshot {
   contract_id : String
   run_id : String
@@ -13,7 +14,7 @@ pub(all) struct RecoverySnapshot {
   next_action : String
   terminal : Bool
   recorded_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn recovery_snapshot(

@@ -1,38 +1,42 @@
 ///|
+#derive(Debug, Eq)
 struct JsonEvidenceCohortDraft {
   first_pointer : String
   first_value : String
   second_pointer : String
   second_value : String
   any : Bool
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidenceCohortCondition {
   pointer : String
   value : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidenceCohortRow {
-  record_number : Int
-  source_line : Int
+  record_number : Int32
+  source_line : Int32
   record_pointer : String
   status : String
   results : Array[String]
   values : Array[JsonEvidenceLensRow]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidenceCohort {
-  total : Int
+  total : Int32
   mode : String
   conditions : Array[JsonEvidenceCohortCondition]
-  matched : Array[Int]
-  excluded : Array[Int]
-  unresolved : Array[Int]
+  matched : Array[Int32]
+  excluded : Array[Int32]
+  unresolved : Array[Int32]
   rows : Array[JsonEvidenceCohortRow]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
 fn empty_json_evidence_cohort_draft() -> JsonEvidenceCohortDraft {
@@ -122,8 +126,8 @@ fn json_evidence_cohort(state : JsonEvidenceView) -> JsonEvidenceCohort raise {
   match
     @json.parse(
       json_evidence_cohort_text(
-        responses.to_json().stringify(),
-        values.to_json().stringify(),
+        Json(responses).stringify(),
+        Json(values).stringify(),
         draft.any,
       ),
     ) {
@@ -137,7 +141,7 @@ fn json_evidence_cohort(state : JsonEvidenceView) -> JsonEvidenceCohort raise {
 fn json_evidence_cohort_selection(
   cohort : JsonEvidenceCohort,
   status : String,
-) -> Array[Int] raise {
+) -> Array[Int32] raise {
   match status {
     "match" => cohort.matched.copy()
     "unresolved" => cohort.unresolved.copy()

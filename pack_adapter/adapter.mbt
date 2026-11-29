@@ -148,10 +148,12 @@ async fn planned_output(
   } else {
     []
   }
-  @agent.prepare_humanoid_analysis_command_with_evidence(
-    run, ".moonbook/books/moonfind-humanoid-research", "moonfind-research-agent",
-    evidence,
-  ).to_json()
+  Json(
+    @agent.prepare_humanoid_analysis_command_with_evidence(
+      run, ".moonbook/books/moonfind-humanoid-research", "moonfind-research-agent",
+      evidence,
+    ),
+  )
 }
 
 ///|
@@ -234,7 +236,7 @@ pub async fn submit(
       let output = planned_output(config, run)
       let submitted : PackToolAttemptRecord = {
         contract_id: "moonfind.pack-tool-attempt.v1",
-        request_digest: @store.digest_json(request.to_json()),
+        request_digest: @store.digest_json(Json(request)),
         request,
         planned_output_digest: @store.digest_json(output),
         planned_output: output,
@@ -257,7 +259,7 @@ pub async fn reconcile(
 ) -> PackToolReconciliation {
   ignore(validate_request(config, request))
   guard attempt_directory(config, request, false) is Some(directory) else {
-    return { status: "unknown", result: None, error_kind: "attempt-not-found" }
+    return { status: "unknown", result: None, error_kind: "attempt-not-found", }
   }
   let lock_path = directory + "/attempt.lock"
   let lock = @fs.open(
@@ -282,5 +284,9 @@ pub async fn reconcile(
     Some(result) if record.state == "succeeded" => result
     _ => settle_attempt(config, path, record)
   }
-  { status: result.status, result: Some(result), error_kind: record.error_kind }
+  {
+    status: result.status,
+    result: Some(result),
+    error_kind: record.error_kind,
+  }
 }

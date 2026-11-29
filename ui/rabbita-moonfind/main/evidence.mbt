@@ -1,6 +1,7 @@
 ///|
 // Read-only views of the existing host projection. They do not grant review
 // authority or claim to be the separately verified MoonTown synthesis.
+#derive(Debug, ToJson, FromJson)
 struct EvidencePaper {
   paper_id : String
   versioned_id : String
@@ -12,9 +13,10 @@ struct EvidencePaper {
   published_at : String?
   updated_at : String?
   retrieved_at : Int64?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct EvidenceClaim {
   claim_id : String
   statement : String
@@ -22,21 +24,23 @@ struct EvidenceClaim {
   evidence_location : String
   confidence : String
   counterevidence : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson(fields(approach(rename="method"))), FromJson(fields(approach(rename="method"))))
 struct EvidenceSummary {
   paper_id : String
   one_sentence : String
   problem : String
-  method : String
+  approach : String
   evidence : String
   limitations : Array[String]
   claims : Array[EvidenceClaim]
   open_questions : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct EvidenceIdea {
   idea_id : String
   title : String
@@ -49,16 +53,17 @@ struct EvidenceIdea {
   risks : Array[String]
   falsifier : String
   next_experiment : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct EvidenceQuestion {
   question_id : String
   question : String
   source_paper_ids : Array[String]
   missing_evidence : Array[String]
   next_check : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn research_context_title(model : Model) -> String {
@@ -113,17 +118,18 @@ fn qa_grounding_prompt(context : String, task : String) -> String {
 }
 
 ///|
+#derive(Debug, Eq)
 struct QaQuestionRequest {
   run_id : String
   session_key : String
-  generation : Int
+  generation : Int32
   gateway : String
   cwd : String
   selector : String
   question : String
   grounding_context : String
   previous_message_ids : Array[String]
-} derive(Debug, Eq)
+}
 
 ///|
 fn new_question_answer(

@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct NativeModelRouteV1 {
   contract_id : String
   run_id : String
@@ -8,9 +9,10 @@ pub(all) struct NativeModelRouteV1 {
   default_model : String
   models : Array[String]
   blocker : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct CoworkModelRouteV1 {
   contract_id : String
   cwd : String
@@ -19,7 +21,7 @@ struct CoworkModelRouteV1 {
   default_model : String
   models : Array[String]
   blocker : String
-} derive(FromJson)
+}
 
 ///|
 fn unavailable_model_route(
@@ -90,8 +92,10 @@ fn project_model_route(config : Config, value : Json) -> NativeModelRouteV1 {
 }
 
 ///|
-fn cowork_headers(config : Config) -> Map[String, String] {
-  let headers = { "Content-Type": "application/json; charset=utf-8" }
+fn cowork_headers(config : Config) -> Map[@http.CaseInsensitiveString, String] {
+  let headers : Map[@http.CaseInsensitiveString, String] = {
+    "Content-Type": "application/json; charset=utf-8",
+  }
   match config.moonclaw_gateway_token {
     Some(token) if !token.is_blank() =>
       headers["Authorization"] = "Bearer " + token
@@ -209,7 +213,7 @@ async fn register_cowork_key(config : Config, key : String) -> Unit {
   let directory = @store.run_directory(config.workspace, config.run_id) +
     "/cowork-host-sessions"
   ensure_cowork_binding_directory(directory)
-  let name = @store.digest_json(key.to_json()).replace(old=":", new="-")
+  let name = @store.digest_json(Json(key)).replace(old=":", new="-")
   let path = directory + "/" + name + ".json"
   let value : Json = {
     "contract_id": "moonfind.cowork-session-binding.v1",
@@ -347,7 +351,7 @@ async fn cowork_relay_with(
   match body {
     Some(Object(fields)) => {
       if fields.get("cwd") is Some(value) &&
-        value != config.book_workspace.to_json() {
+        value != Json(config.book_workspace) {
         fail("Cowork workspace must match the trusted MoonFind host workspace.")
       }
       if path.has_suffix("/config") || path.has_suffix("/messages") {
@@ -357,7 +361,7 @@ async fn cowork_relay_with(
           )
         }
       }
-      fields["cwd"] = config.book_workspace.to_json()
+      fields["cwd"] = Json(config.book_workspace)
     }
     Some(_) => fail("Cowork relay requires a JSON object.")
     None => ()

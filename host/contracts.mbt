@@ -2,6 +2,7 @@
 /// Host-published status for the typed MoonFind -> MoonTown boundary.
 /// A browser may open `open_url` only when `state == "ready"` and the host
 /// has verified both the durable handoff and the configured MoonTown service.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct MoonTownHandoffStatusV1 {
   contract_id : String
   run_id : String
@@ -13,11 +14,12 @@ pub(all) struct MoonTownHandoffStatusV1 {
   receipt_contract : String?
   receipt_status : String?
   detail : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Current durable MoonFind state projected by the trusted local host.
 /// Endpoint fields are same-origin pack-host ports, never provider URLs.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct UiWorkspaceSnapshotV1 {
   contract_id : String
   product_id : String
@@ -40,11 +42,12 @@ pub(all) struct UiWorkspaceSnapshotV1 {
   moontown_handoff : MoonTownHandoffStatusV1
   moontown_result : MoonTownResultViewV1?
   review_workflow : ReviewWorkflowStatusV1
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Read-only projection of the exact reducer artifact used by review.
 /// A validated result is still pending named-human acceptance.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct MoonTownResultViewV1 {
   contract_id : String
   run_id : String
@@ -53,32 +56,35 @@ pub(all) struct MoonTownResultViewV1 {
   source_ref : String?
   source_digest : String?
   output : @moontown.TownSynthesisOutput?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Result of one local capability-host operation. `blocked` means no
 /// external success is claimed; `execution` remains the latest durable
 /// append-only MoonFind checkpoint.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct CapabilityOperationReplyV1 {
   contract_id : String
   operation : String
   blocked : Bool
   message : String
   execution : @integration.ResearchExecutionRecordV1
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Browser request for a trusted-host checkpoint. The host re-reads the
 /// session from MoonClaw and never trusts browser-supplied run status.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct MoonClawSessionCheckpointRequestV1 {
   contract_id : String
   session_key : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Idempotent acknowledgement for a strictly correlated MoonTown result.
 /// A successful ingest still means `review_status == "pending"`; it is never
 /// a MoonBook review decision.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct MoonTownResultIngestReplyV1 {
   contract_id : String
   state : String
@@ -86,23 +92,25 @@ pub(all) struct MoonTownResultIngestReplyV1 {
   handoff_id : String
   receipt_status : String
   review_status : String
-  idea_count : Int
+  idea_count : Int32
   receipt_ref : String
   output_ref : String
   envelope_ref : String
   message : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReviewGapInputV1 {
   present : Bool
-  severity : Int
+  severity : Int32
   summary : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Named-human input captured by MoonFind. The trusted host adds the durable
 /// run identity and timestamp before producing a MoonChat bundle.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReviewPrepareRequestV1 {
   contract_id : String
   source_digest : String?
@@ -114,9 +122,10 @@ pub(all) struct ReviewPrepareRequestV1 {
   information_gap : ReviewGapInputV1
   recognition_gap : ReviewGapInputV1
   decisiveness_gap : ReviewGapInputV1
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReviewPrepareReplyV1 {
   contract_id : String
   state : String
@@ -127,18 +136,20 @@ pub(all) struct ReviewPrepareReplyV1 {
   bundle_ref : String
   operation_ref : String
   message : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// The browser returns the exact verified MoonFlow intake to the trusted
 /// pack host. The host revalidates every binding and produces the immutable
 /// generic receiver receipt; the browser never invents authority or digests.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReviewMoonFlowReceiptRequestV1 {
   contract_id : String
   intake : Json
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReviewMoonFlowReceiptReplyV1 {
   contract_id : String
   run_id : String
@@ -146,11 +157,12 @@ pub(all) struct ReviewMoonFlowReceiptReplyV1 {
   receipt_path : String
   receiver_receipt : Json
   message : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// A MoonFlow-correlated MoonChat result is transported as exact text so the
 /// host can verify the adapter's byte digest before parsing it.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct MoonChatResultIngestRequestV1 {
   contract_id : String
   product_id : String
@@ -158,9 +170,10 @@ pub(all) struct MoonChatResultIngestRequestV1 {
   output_digest : String
   output_artifact_ref : String
   record_text : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct MoonChatResultIngestReplyV1 {
   contract_id : String
   state : String
@@ -171,9 +184,10 @@ pub(all) struct MoonChatResultIngestReplyV1 {
   submission_ref : String?
   next_operation_ref : String?
   message : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReviewWorkflowStatusV1 {
   contract_id : String
   run_id : String
@@ -187,11 +201,12 @@ pub(all) struct ReviewWorkflowStatusV1 {
   bookkeeper_submission_ref : String?
   detail : String
   decision_receipt : ReviewDecisionReceiptViewV1?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 /// Read-only retained human decision. A linked MoonChat receipt is not a
 /// MoonBook receiver acknowledgement or acceptance.
+#derive(Debug, ToJson, FromJson)
 pub(all) struct ReviewDecisionReceiptViewV1 {
   review_id : String
   reviewer_id : String
@@ -212,23 +227,26 @@ pub(all) struct ReviewDecisionReceiptViewV1 {
   record_digest : String?
   bookkeeper_state : String
   detail : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct CoworkCheckpointRun {
   id : String
   status : String
   summary : String?
   error : String?
   workspace_dir : String?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CoworkCheckpointDetail {
   linked_run : CoworkCheckpointRun?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CoworkCheckpointPayload {
   session : CoworkCheckpointDetail
-} derive(Debug, FromJson)
+}

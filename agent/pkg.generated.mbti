@@ -26,6 +26,7 @@ pub fn research_command_responsibility_issues(MoonClawResearchCommand) -> Array[
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct MoonClawResearchCommand {
   protocol : String
   session_id : String
@@ -35,10 +36,9 @@ pub(all) struct MoonClawResearchCommand {
   capability_scope_id : String
   capability_participant_id : String
   text : String
-  packet : Json
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+  packet : @json.Json
+}
 
 // Type aliases
 
 // Traits
-

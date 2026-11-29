@@ -1,7 +1,7 @@
 ///|
 struct ServiceOptions {
   config : @pack_adapter.AdapterConfig
-  port : Int
+  port : Int32
 }
 
 ///|
@@ -23,13 +23,13 @@ fn service_options() -> ServiceOptions raise {
   guard port > 0 && port <= 65535 else {
     fail("MOONFIND_PACK_ADAPTER_PORT must be between 1 and 65535")
   }
-  { config: @pack_adapter.AdapterConfig::new(workspace), port }
+  { config: @pack_adapter.AdapterConfig::new(workspace), port, }
 }
 
 ///|
 async fn send_json(
   conn : @http.ServerConnection,
-  code : Int,
+  code : Int32,
   reason : String,
   value : Json,
 ) -> Unit {
@@ -44,7 +44,7 @@ async fn send_json(
 ///|
 async fn send_error(
   conn : @http.ServerConnection,
-  code : Int,
+  code : Int32,
   reason : String,
   message : String,
 ) -> Unit {
@@ -145,7 +145,7 @@ async fn handle_request(
         return
       }
       let execution = @pack_adapter.submit(options.config, decode_request(body))
-      send_json(conn, 200, "OK", execution.to_json())
+      send_json(conn, 200, "OK", Json(execution))
     }
     (Post, "/v1/pack-tool/reconcile") => {
       if reject_unsafe_write(request, options, conn) {
@@ -155,7 +155,7 @@ async fn handle_request(
         options.config,
         decode_request(body),
       )
-      send_json(conn, 200, "OK", reconciliation.to_json())
+      send_json(conn, 200, "OK", Json(reconciliation))
     }
     (Get, _) =>
       send_error(conn, 404, "Not Found", "MoonFind pack-tool route not found")

@@ -1,22 +1,24 @@
 ///|
 // Confirmed decisions append to history; DOI peers never share a decision.
+#derive(Debug, Eq, ToJson, FromJson)
 struct ScreeningDecision {
-  sequence : Int
+  sequence : Int32
   reference : ReadingReference
   capture : BriefInputSource
   decision : String
   rationale : String
   attached : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct ScreeningLog {
   contract_id : String
   brief_id : String
-  revision : Int
+  revision : Int32
   sources : Array[BriefInputSource]
   decisions : Array[ScreeningDecision]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 struct ScreeningState {
@@ -205,7 +207,7 @@ fn screening_commit(view : BriefView, next~ : Bool) -> ScreeningState raise {
 ///|
 fn update_screening(
   key : String,
-  revision : Int,
+  revision : Int32,
   action : ScreeningMsg,
   view : BriefView,
 ) -> (@rabbita.Cmd, BriefView) {

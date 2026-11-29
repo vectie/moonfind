@@ -1,9 +1,10 @@
 ///|
+#derive(Debug, FromJson)
 struct CoworkSessionSummary {
   session_key : String
   session_id : String
   title : String
-  updated_at : Int
+  updated_at : Int32
   state : String
   last_message_preview : String?
   channel : String?
@@ -13,19 +14,21 @@ struct CoworkSessionSummary {
   has_plan_mode : Bool
   linked_proposal_id : String?
   linked_run_id : String?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CoworkProposalRef {
   id : String
   title : String
   summary : String
   status : String
   request_text : String
-  updated_at : Int
-} derive(Debug, FromJson)
+  updated_at : Int32
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct CoworkRunRef {
   id : String
   job_id : String
@@ -34,41 +37,46 @@ struct CoworkRunRef {
   error : String?
   current_step_id : String?
   workspace_dir : String?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CoworkMessage {
   id : String
   role : String
   kind : String
   content : String
-  timestamp : Int
+  timestamp : Int32
   metadata : Json
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CoworkSessionDetail {
   session : CoworkSessionSummary
   messages : Array[CoworkMessage]
   plan_preview : String?
   linked_proposal : CoworkProposalRef?
   linked_run : CoworkRunRef?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CoworkSessionPayload {
   session : CoworkSessionDetail
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CapabilityReceiptProjection {
   output : Json?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ResearchExecutionProjection {
   contract_id : String
-  revision : Int
+  revision : Int32
   run_id : String
   operation_ref : String
   request_id : String
@@ -85,18 +93,20 @@ struct ResearchExecutionProjection {
   requires_review : Bool
   next_action : String
   updated_at : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CapabilityOperationReply {
   contract_id : String
   operation : String
   blocked : Bool
   message : String
   execution : ResearchExecutionProjection
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct DurableResearchWorkspace {
   product_id : String
   title : String
@@ -104,11 +114,11 @@ struct DurableResearchWorkspace {
   status : String
   watch_title : String
   query : String
-  paper_count : Int
-  summary_count : Int
-  idea_count : Int
-  question_count : Int
-  accepted_idea_count : Int
+  paper_count : Int32
+  summary_count : Int32
+  idea_count : Int32
+  question_count : Int32
+  accepted_idea_count : Int32
   papers : Array[EvidencePaper]?
   summaries : Array[EvidenceSummary]?
   ideas : Array[EvidenceIdea]?
@@ -117,9 +127,10 @@ struct DurableResearchWorkspace {
   validation_issues : Array[String]
   bookkeeper_route : String
   three_gap_state : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct MoonTownHandoffStatus {
   contract_id : String
   run_id : String
@@ -131,9 +142,10 @@ struct MoonTownHandoffStatus {
   receipt_contract : String?
   receipt_status : String?
   detail : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ReviewWorkflowStatus {
   contract_id : String
   run_id : String
@@ -147,9 +159,10 @@ struct ReviewWorkflowStatus {
   bookkeeper_submission_ref : String?
   detail : String
   decision_receipt : ReviewDecisionReceipt?
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ReviewPrepareReply {
   contract_id : String
   state : String
@@ -160,9 +173,10 @@ struct ReviewPrepareReply {
   bundle_ref : String
   operation_ref : String
   message : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowHandoffBinding {
   handoff_token : String
   handoff_digest : String
@@ -173,9 +187,10 @@ struct MoonFlowHandoffBinding {
   status_path : String
   receipt_path : String
   return_path : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowHandoffRun {
   run_id : String
   book_id : String
@@ -183,56 +198,63 @@ struct MoonFlowHandoffRun {
   declaration_id : String
   product_id : String
   operation : String
-  issued_projection_sequence : Int
+  issued_projection_sequence : Int32
   issued_work_item_status : String
   issued_run_outcome : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowHandoffAuthority {
   requested_authority : String
   status : String
   granted : Bool
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowHandoffContracts {
   capability_status : String
   input_contracts : Array[String]
   output_contracts : Array[String]
   required_claim : String
   claim_ceiling : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowHandoffInputs {
   digest : String
   artifacts : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowHandoffEvidence {
   source_digest : String
   refs : Array[Json]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowHandoffReview {
   required : Bool
   status : String
   acceptance_criteria : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowHandoffEntrypoint {
   kind : String
   pack_id : String
   entrypoint_id : String
   path : String
   fallback_path : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowHandoffPayload {
   action_kind : String
   run : MoonFlowHandoffRun
@@ -242,9 +264,10 @@ struct MoonFlowHandoffPayload {
   evidence : MoonFlowHandoffEvidence
   review : MoonFlowHandoffReview
   app_entrypoint : MoonFlowHandoffEntrypoint
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct MoonFlowReceiverHandoff {
   contract_id : String
   contract_version : String
@@ -252,9 +275,10 @@ struct MoonFlowReceiverHandoff {
   handoff_ref : String
   binding : MoonFlowHandoffBinding
   payload : MoonFlowHandoffPayload
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct MoonFlowReviewReceiptReply {
   contract_id : String
   run_id : String
@@ -262,9 +286,10 @@ struct MoonFlowReviewReceiptReply {
   receipt_path : String
   receiver_receipt : Json
   message : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct MoonFlowReceiverStatus {
   contract_id : String
   contract_version : String
@@ -275,7 +300,7 @@ struct MoonFlowReceiverStatus {
   stage : String
   work_item_status : String
   run_outcome : String
-  projection_sequence : Int
+  projection_sequence : Int32
   receipt_ref : String
   receipt_digest : String
   receipt_recorded_at : String
@@ -283,9 +308,10 @@ struct MoonFlowReceiverStatus {
   status_path : String
   receipt_path : String
   return_path : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct WorkspaceSnapshot {
   contract_id : String
   product_id : String
@@ -305,18 +331,20 @@ struct WorkspaceSnapshot {
   moontown_handoff : MoonTownHandoffStatus
   moontown_result : CompletedResult?
   review_workflow : ReviewWorkflowStatus
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct RequestedJobOutput {
   output_id : String
   title : String
   kind : String
   format : String
   acceptance_criteria : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ResearchJobBrief {
   contract_id : String
   job_id : String
@@ -325,18 +353,20 @@ struct ResearchJobBrief {
   source_scope : Array[String]
   requested_outputs : Array[RequestedJobOutput]
   created_at : Int64
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ResearchJobFile {
   name : String
   media_type : String
   byte_length : Int64
   digest : String
   open_url : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ResearchJobPreview {
   contract_id : String
   name : String
@@ -344,9 +374,10 @@ struct ResearchJobPreview {
   text : String?
   truncated : Bool
   byte_length : Int64
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct ResearchJobView {
   contract_id : String
   job : ResearchJobBrief
@@ -364,39 +395,44 @@ struct ResearchJobView {
   delivery_manifest : Json?
   delivery_ready : Bool
   delivery_issues : Array[String]
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct SeriesPhaseProjection {
   phase_id : String
   title : String
   outcome : String
   product_ids : Array[String]
   stage_ids : Array[String]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct SeriesStageProjection {
   stage_id : String
   product_id : String
   desired_operation_ref : String?
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct SeriesExclusionProjection {
   product_id : String?
   capability : String?
   reason : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct SeriesGraphProjection {
   graph_id : String
   stages : Array[SeriesStageProjection]
   intentional_exclusions : Array[SeriesExclusionProjection]?
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct SeriesUseCaseProjection {
   contract_id : String
   use_case_id : String
@@ -407,9 +443,10 @@ struct SeriesUseCaseProjection {
   completion_statement : String
   phases : Array[SeriesPhaseProjection]
   graph : SeriesGraphProjection
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 enum ResearchPhase {
   Ready
   CreatingSession
@@ -418,20 +455,21 @@ enum ResearchPhase {
   NeedsReview
   Completed
   Failed
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 enum ReviewPhase {
   ReviewIdle
   ReviewPreparing
   ReviewBundleReady
   ReviewFailed
-} derive(Debug, Eq)
+}
 
 ///|
 struct Model {
   offline_choices : OfflineChoiceState
-  offline_generation : Int
+  offline_generation : Int32
   offline_choice_sessions : Map[String, OfflineChoiceState]
   review_storage : ReviewStorage
   brief : BriefView
@@ -446,11 +484,11 @@ struct Model {
   saved_selection_key : String?
   saved_selection_error : String?
   native_route : NativeModelRoute?
-  route_generation : Int
+  route_generation : Int32
   route_loading : Bool
   route_error : String?
-  workspace_generation : Int
-  submission_generation : Int
+  workspace_generation : Int32
+  submission_generation : Int32
   pending_research : ModelSubmission?
   research_message_sent : Bool
   pending_qa : ModelSubmission?
@@ -458,7 +496,7 @@ struct Model {
   qa_agent_status : String
   pending_qa_restore : QaRestoreRequest?
   qa_readback_loading : Bool
-  question_generation : Int
+  question_generation : Int32
   pending_question : QaQuestionRequest?
   qa_error : String?
   qa_response_context : String?
@@ -489,21 +527,21 @@ struct Model {
   review_pending_context : String?
   // Monotonic across result switches: A -> B -> A must not let the first
   // request consume a later preparation for the same result context.
-  review_request_generation : Int
+  review_request_generation : Int32
   review_drafts : Map[String, ReviewDraft]
   review_context_notice : String?
   delivery : DeliveryView
-  result_page : Int
+  result_page : Int32
   qa_ready : Bool
   reviewer_name : String
   review_outcome : String
   review_scope : String
   review_message : String
-  information_gap_severity : Int
+  information_gap_severity : Int32
   information_gap_summary : String
-  recognition_gap_severity : Int
+  recognition_gap_severity : Int32
   recognition_gap_summary : String
-  decisiveness_gap_severity : Int
+  decisiveness_gap_severity : Int32
   decisiveness_gap_summary : String
   qa_question : String
   workspace : DurableResearchWorkspace?
@@ -543,11 +581,11 @@ enum Msg {
   PrepareDelivery
   SelectDelivery(String)
   DeliveryLoaded(DeliveryRequest, Result[DeliveryStatus, String])
-  WorkspaceLoaded(Int, Result[WorkspaceSnapshot, String])
-  NativeRouteLoaded(Int, Result[NativeModelRoute, String])
+  WorkspaceLoaded(Int32, Result[WorkspaceSnapshot, String])
+  NativeRouteLoaded(Int32, Result[NativeModelRoute, String])
   RefreshModelRoutes
-  SelectCatalogModel(Int, String)
-  UseConfiguredDefault(Int)
+  SelectCatalogModel(Int32, String)
+  UseConfiguredDefault(Int32)
   SavedSelectionRestored(String, String, Result[CoworkSessionDetail, String])
   SetJobObjective(String)
   SetJobAudience(String)
@@ -594,7 +632,7 @@ enum Msg {
   SetReviewOutcome(String)
   SetReviewScope(String)
   ToggleResultIdea(String, String)
-  SetResultPage(Int)
+  SetResultPage(Int32)
   SetReviewMessage(String)
   SetInformationGapSeverity(String)
   SetInformationGapSummary(String)
@@ -606,19 +644,19 @@ enum Msg {
   StartResearch
   CapabilitySubmitted(
     ResearchExecutionProjection,
-    Result[CapabilityOperationReply, String]
+    Result[CapabilityOperationReply, String],
   )
   ResearchSessionCreated(ModelSubmission, Result[CoworkSessionDetail, String])
   ResearchConfigured(ModelSubmission, Result[CoworkSessionDetail, String])
   ResearchCommandSubmitted(ModelSubmission, Result[CoworkSessionDetail, String])
   ExecutionCheckpointed(
     ResearchExecutionProjection,
-    Result[CapabilityOperationReply, String]
+    Result[CapabilityOperationReply, String],
   )
   RefreshResearch
   ResearchRefreshed(String, Result[CoworkSessionDetail, String])
   PrepareReview
-  ReviewPrepared(Int, String, Result[ReviewPrepareReply, String])
+  ReviewPrepared(Int32, String, Result[ReviewPrepareReply, String])
   RefreshMoonFlowReceiver
   MoonFlowIntakeLoaded(Result[MoonFlowReceiverHandoff, String])
   MoonFlowStatusLoaded(Result[MoonFlowReceiverStatus, String])
@@ -976,7 +1014,7 @@ fn series_template_issues(series : SeriesUseCaseProjection) -> Array[String] {
 }
 
 ///|
-fn review_gap_severity(value : String, fallback : Int) -> Int {
+fn review_gap_severity(value : String, fallback : Int32) -> Int32 {
   let parsed = @string.parse_int(value) catch { _ => fallback }
   parsed.clamp(min=0, max=5)
 }

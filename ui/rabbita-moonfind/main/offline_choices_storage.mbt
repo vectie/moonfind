@@ -10,8 +10,8 @@ struct OfflineChoiceState {
 ///|
 enum OfflineChoiceMsg {
   OpenOffline(String)
-  EditOffline(String, Int, Int, ChoiceMsg)
-  ContinueOffline(String, Int, Int, String)
+  EditOffline(String, Int32, Int32, ChoiceMsg)
+  ContinueOffline(String, Int32, Int32, String)
 }
 
 ///|
@@ -147,7 +147,7 @@ fn update_offline_choices(model : Model, action : OfflineChoiceMsg) -> Model {
       }
     }
     let key = "moonfind.offline-choice.v1:" +
-      [basis.brief.brief_id].to_json().stringify()
+      Json([basis.brief.brief_id]).stringify()
     if model.offline_choices.key == key {
       return model
     }

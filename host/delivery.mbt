@@ -1,12 +1,14 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct DeliveryFileV1 {
   name : String
   media_type : String
-  byte_count : Int
+  byte_count : Int32
   digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct DeliveryManifestV1 {
   contract_id : String
   run_id : String
@@ -15,9 +17,10 @@ pub(all) struct DeliveryManifestV1 {
   source_digest : String
   files : Array[DeliveryFileV1]
   boundary : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct DeliveryStatusV1 {
   contract_id : String
   run_id : String
@@ -26,14 +29,15 @@ pub(all) struct DeliveryStatusV1 {
   manifest : DeliveryManifestV1?
   issues : Array[String]
   versions : Array[String]
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct DeliveryPrepareV1 {
   contract_id : String
   run_id : String
   source_digest : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn delivery_boundary() -> String {
@@ -74,7 +78,7 @@ async fn ensure_delivery_directory(path : String) -> Unit {
 
 ///|
 fn delivery_identity(manifest : DeliveryManifestV1) -> String {
-  let digest = @store.digest_json({ ..manifest, delivery_id: "", }.to_json())
+  let digest = @store.digest_json(Json({ ..manifest, delivery_id: "", }))
   "delivery-" + digest[7:].to_owned()
 }
 
@@ -105,7 +109,7 @@ async fn delivery_manifest(config : Config, id : String) -> DeliveryManifestV1 {
     @json.parse(manifest_text),
   )
   guard manifest.contract_id == "moonfind.delivery-manifest.v1" &&
-    manifest_text == manifest.to_json().stringify(indent=2) + "\n" &&
+    manifest_text == Json(manifest).stringify(indent=2) + "\n" &&
     manifest.run_id == config.run_id &&
     manifest.delivery_id == id &&
     delivery_identity(manifest) == id &&
@@ -305,7 +309,7 @@ pub async fn prepare_delivery(
     }
     ensure_immutable_review_artifact(
       directory + "/manifest.json",
-      manifest.to_json().stringify(indent=2) + "\n",
+      Json(manifest).stringify(indent=2) + "\n",
       "delivery manifest",
     )
   }

@@ -1,6 +1,7 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct CslReference {
-  record_number : Int
+  record_number : Int32
   item_id : String
   item_id_kind : String
   citation_key : String
@@ -16,39 +17,41 @@ struct CslReference {
   url : String
   abstract_text : String
   availability : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CslIntake {
   source : BriefInputSource
   references : Array[CslReference]
-  total_count : Int
-} derive(Debug, FromJson)
+  total_count : Int32
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CslSelection {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[CslReference]
-} derive(Debug, FromJson)
+}
 
 ///|
 struct CslView {
   intake : CslIntake?
   query : String
-  selected : Array[Int]
+  selected : Array[Int32]
 }
 
 ///|
 enum CslMsg {
   Choose
-  FileLoaded(Int, String)
-  Imported(Int, Result[Json, Error])
+  FileLoaded(Int32, String)
+  Imported(Int32, Result[Json, Error])
   Filter(String)
-  Toggle(Int)
+  Toggle(Int32)
   AddSelected
-  Selected(Int, Result[Json, Error])
+  Selected(Int32, Result[Json, Error])
 }
 
 ///|
@@ -131,7 +134,7 @@ fn update_csl_view(
         let generation = view.generation + 1
         (
           @http.post(product_api_url("/api/v1/briefs/csl/intake"))
-          .with_json({ "source": sources[0].to_json(), "query": "" })
+          .with_json({ "source": Json(sources[0]), "query": "" })
           .expect_json(
             emit.map(reply => BriefAction(Csl(Imported(generation, reply)))),
           ),
@@ -195,8 +198,8 @@ fn update_csl_view(
       (
         @http.post(product_api_url("/api/v1/briefs/csl/select"))
         .with_json({
-          "source": intake.source.to_json(),
-          "record_numbers": view.csl.selected.to_json(),
+          "source": Json(intake.source),
+          "record_numbers": Json(view.csl.selected),
         })
         .expect_json(
           emit.map(reply => BriefAction(Csl(Selected(generation, reply)))),

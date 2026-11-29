@@ -10,9 +10,9 @@ pub fn decode_atom_feed(String, Int64) -> Array[@research.PaperRecord] raise
 
 pub fn encode_query_component(String) -> String
 
-pub async fn fetch_papers(String, Int, Int64) -> Array[@research.PaperRecord]
+pub async fn fetch_papers(String, Int32, Int64) -> Array[@research.PaperRecord]
 
-pub fn search_url(String, Int) -> String raise
+pub fn search_url(String, Int32) -> String raise
 
 // Errors
 
@@ -21,4 +21,3 @@ pub fn search_url(String, Int) -> String raise
 // Type aliases
 
 // Traits
-

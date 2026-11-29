@@ -1,11 +1,11 @@
 ///|
 pub async fn fetch_papers(
   query : String,
-  max_results : Int,
+  max_results : Int32,
   retrieved_at : Int64,
 ) -> Array[@research.PaperRecord] {
   let url = search_url(query, max_results)
-  let headers : Map[String, String] = {
+  let headers : Map[@http.CaseInsensitiveString, String] = {
     "User-Agent": "Moonfind/0.1 research@vectie.com",
     "Accept": "application/atom+xml",
   }

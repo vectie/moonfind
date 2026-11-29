@@ -4,6 +4,7 @@ fn review_prepared_name() -> String {
 }
 
 ///|
+#derive(Eq, ToJson, FromJson)
 priv struct PreparedReviewBinding {
   contract_id : String
   format : String
@@ -13,7 +14,7 @@ priv struct PreparedReviewBinding {
   source_digest : String
   decision_digest : String
   bundle_digest : String
-} derive(Eq, ToJson, FromJson)
+}
 
 ///|
 fn prepared_review_binding(

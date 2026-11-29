@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResearchWorkspaceProjection {
   product_id : String
   title : String
@@ -6,11 +7,11 @@ pub(all) struct ResearchWorkspaceProjection {
   status : String
   watch_title : String
   query : String
-  paper_count : Int
-  summary_count : Int
-  idea_count : Int
-  question_count : Int
-  accepted_idea_count : Int
+  paper_count : Int32
+  summary_count : Int32
+  idea_count : Int32
+  question_count : Int32
+  accepted_idea_count : Int32
   pipeline : Array[String]
   active_stage : String
   papers : Array[@research.PaperRecord]
@@ -20,7 +21,7 @@ pub(all) struct ResearchWorkspaceProjection {
   validation_issues : Array[String]
   bookkeeper_route : String
   three_gap_state : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn active_stage(status : String) -> String {

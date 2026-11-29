@@ -3,7 +3,7 @@ fn csv_table(
   columns : Array[String],
   rows : Array[CsvRow],
   choose? : (CsvRow) -> @rabbita.Html,
-  record_label? : String = "Source record",
+  record_label~ : String = "Source record",
 ) -> @rabbita.Html {
   div(style=["overflow-x:auto"], [
     @html.table(style=["border-collapse:collapse", "width:100%"], [

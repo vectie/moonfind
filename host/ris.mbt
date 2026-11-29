@@ -1,21 +1,24 @@
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RisIntakeRequestV1 {
   source : @research.BriefSourceInputV1
   author_filter : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RisIntakeV1 {
   source : @research.BriefSourceInputV1
   references : Array[@research.RisReferenceV1]
-  total_count : Int
-} derive(Debug, ToJson, FromJson)
+  total_count : Int32
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 pub(all) struct RisSelectRequestV1 {
   source : @research.BriefSourceInputV1
-  record_numbers : Array[Int]
-} derive(Debug, ToJson, FromJson)
+  record_numbers : Array[Int32]
+}
 
 ///|
 fn ris_source_text(source : @research.BriefSourceInputV1) -> String raise {
@@ -70,7 +73,7 @@ pub fn select_ris(
     source_digest: @store.digest_text(text),
     references: selected,
   }
-  let bytes = @utf8.encode(selection.to_json().stringify(indent=2) + "\n")
+  let bytes = @utf8.encode(Json(selection).stringify(indent=2) + "\n")
   guard bytes.length() <= 32768 else {
     fail("Selected card metadata exceeds 32 KiB; select fewer references")
   }

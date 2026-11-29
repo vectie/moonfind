@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, FromJson)
 struct NativeModelRoute {
   contract_id : String
   run_id : String
@@ -8,19 +9,20 @@ struct NativeModelRoute {
   default_model : String
   models : Array[String]
   blocker : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, Eq)
 struct ModelSubmission {
   run_id : String
   cwd : String
   gateway : String
   selector : String
-  generation : Int
-  workspace_generation : Int
+  generation : Int32
+  workspace_generation : Int32
   title : String
   grounding_context : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn route_matches_workspace(model : Model, route : NativeModelRoute) -> Bool {
@@ -66,7 +68,7 @@ fn verified_default(route : NativeModelRoute) -> String? {
 ///|
 fn select_catalog_model(
   model : Model,
-  generation : Int,
+  generation : Int32,
   selector : String,
 ) -> Model {
   guard generation == model.route_generation &&
@@ -231,7 +233,7 @@ fn model_route_issue(model : Model, cwd : String) -> String? {
 }
 
 ///|
-fn submission_context(model : Model, generation : Int) -> ModelSubmission {
+fn submission_context(model : Model, generation : Int32) -> ModelSubmission {
   {
     run_id: model.workspace.map(ws => ws.run_id).unwrap_or(""),
     cwd: model.book_dir,
@@ -314,7 +316,7 @@ fn restore_model_selection(
 ///|
 fn apply_native_route(
   model : Model,
-  generation : Int,
+  generation : Int32,
   route : NativeModelRoute,
 ) -> Model {
   if generation != model.route_generation ||
@@ -359,7 +361,7 @@ fn apply_native_route(
 ///|
 fn load_native_route(
   emit : @rabbita.Emit[Msg],
-  generation : Int,
+  generation : Int32,
 ) -> @rabbita.Cmd {
   @http.get(product_api_url("/api/v1/model-route")).expect_json(
     emit.map(result => {

@@ -1,8 +1,9 @@
 ///|
 /// Metadata read from a local RIS record. Record numbers are one-based in the
 /// original file, including when the card list is filtered.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RisReferenceV1 {
-  record_number : Int
+  record_number : Int32
   reference_type : String
   title : String
   authors : Array[String]
@@ -10,16 +11,17 @@ pub(all) struct RisReferenceV1 {
   doi : String
   url : String
   abstract_text : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// A retained selection companion, stored beside the unchanged original RIS.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct RisSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[RisReferenceV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn ris_first(fields : Array[(String, String)], tags : Array[String]) -> String {
@@ -34,7 +36,7 @@ fn ris_first(fields : Array[(String, String)], tags : Array[String]) -> String {
 }
 
 ///|
-fn ris_card(fields : Array[(String, String)], number : Int) -> RisReferenceV1 {
+fn ris_card(fields : Array[(String, String)], number : Int32) -> RisReferenceV1 {
   let authors : Array[String] = []
   for (tag, value) in fields {
     if (tag == "AU" || tag == "A1") && !value.is_blank() {

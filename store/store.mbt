@@ -41,8 +41,8 @@ pub async fn write_json(path : String, value : Json) -> Unit {
   @fs.write_file(
     path,
     @utf8.encode(value.stringify(indent=2) + "\n"),
-    create=0o644,
-    truncate=true,
+    permission=0o644,
+    create_mode=CreateOrTruncate,
   )
 }
 
@@ -62,7 +62,7 @@ pub async fn write_run_artifact(
 }
 
 ///|
-fn hex_digit(value : Int) -> Char {
+fn hex_digit(value : Int32) -> Char {
   if value < 10 {
     (value + 48).unsafe_to_char()
   } else {
@@ -73,7 +73,7 @@ fn hex_digit(value : Int) -> Char {
 ///|
 pub fn digest_json(value : Json) -> String {
   let bytes = @crypto.sha256(@utf8.encode(value.stringify()))
-  let builder = StringBuilder::new()
+  let builder = StringBuilder::StringBuilder()
   for byte in bytes {
     let number = byte.to_int()
     builder.write_char(hex_digit(number / 16))
@@ -87,7 +87,7 @@ pub fn digest_json(value : Json) -> String {
 /// must bind the file representation, not a re-serialized JSON value.
 pub fn digest_text(value : String) -> String {
   let bytes = @crypto.sha256(@utf8.encode(value))
-  let builder = StringBuilder::new()
+  let builder = StringBuilder::StringBuilder()
   for byte in bytes {
     let number = byte.to_int()
     builder.write_char(hex_digit(number / 16))
@@ -99,7 +99,7 @@ pub fn digest_text(value : String) -> String {
 ///|
 pub fn digest_bytes(value : Bytes) -> String {
   let bytes = @crypto.sha256(value)
-  let builder = StringBuilder::new()
+  let builder = StringBuilder::StringBuilder()
   for byte in bytes {
     let number = byte.to_int()
     builder.write_char(hex_digit(number / 16))

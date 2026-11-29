@@ -1,23 +1,25 @@
 ///|
+#derive(Debug, Eq)
 struct CsvNumericCell {
-  record_number : Int
+  record_number : Int32
   original : String
   value : Double?
   issue : String
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 struct CsvNumericSummary {
   cells : Array[CsvNumericCell]
-  numeric_count : Int
-  blank_count : Int
-  invalid_count : Int
+  numeric_count : Int32
+  blank_count : Int32
+  invalid_count : Int32
   minimum : Double?
   maximum : Double?
   sum : Double?
   mean : Double?
   arithmetic_issue : String
-} derive(Debug, Eq)
+}
 
 ///|
 fn csv_numeric_finite(value : Double) -> Bool {
@@ -41,7 +43,10 @@ fn csv_numeric_trim(value : String) -> String {
 
 ///|
 // Accept the complete decimal token, never a locale number or numeric prefix.
-fn csv_numeric_parse(original : String, record_number : Int) -> CsvNumericCell {
+fn csv_numeric_parse(
+  original : String,
+  record_number : Int32,
+) -> CsvNumericCell {
   let text = csv_numeric_trim(original)
   let cell : CsvNumericCell = {
     record_number,
@@ -59,14 +64,14 @@ fn csv_numeric_parse(original : String, record_number : Int) -> CsvNumericCell {
   }
   let mut digits = 0
   let mut nonzero = false
-  while i < chars.length() && chars[i] is ('0'..='9') {
+  while i < chars.length() && chars[i] is ('0'..<='9') {
     nonzero = nonzero || chars[i] != '0'
     digits += 1
     i += 1
   }
   if i < chars.length() && chars[i] == '.' {
     i += 1
-    while i < chars.length() && chars[i] is ('0'..='9') {
+    while i < chars.length() && chars[i] is ('0'..<='9') {
       nonzero = nonzero || chars[i] != '0'
       digits += 1
       i += 1
@@ -81,7 +86,7 @@ fn csv_numeric_parse(original : String, record_number : Int) -> CsvNumericCell {
       i += 1
     }
     let start = i
-    while i < chars.length() && chars[i] is ('0'..='9') {
+    while i < chars.length() && chars[i] is ('0'..<='9') {
       i += 1
     }
     if i == start {
@@ -211,7 +216,7 @@ fn csv_numeric_summarize_cells(
 fn csv_numeric_details(
   summary : CsvNumericSummary,
   detail : String,
-) -> Array[Int] {
+) -> Array[Int32] {
   summary.cells
   .filter(cell => {
     match detail {
@@ -229,7 +234,7 @@ fn csv_numeric_details(
 ///|
 fn csv_numeric_optional_json(value : Double?) -> Json {
   match value {
-    Some(value) => value.to_json()
+    Some(value) => Json(value)
     None => Json::null()
   }
 }
@@ -239,17 +244,17 @@ fn csv_numeric_optional_json(value : Double?) -> Json {
 // Derived struct serialization omits None fields, which violates this contract.
 fn csv_numeric_summary_json(result : CsvNumericSummary) -> Json {
   {
-    "cells": result.cells
-    .map(cell => {
-      (
-        {
-          "record_number": cell.record_number,
-          "original": cell.original,
-          "value": csv_numeric_optional_json(cell.value),
-          "issue": cell.issue,
-        } : Json)
-    })
-    .to_json(),
+    "cells": Json(
+      result.cells.map(cell => {
+        (
+          {
+            "record_number": cell.record_number,
+            "original": cell.original,
+            "value": csv_numeric_optional_json(cell.value),
+            "issue": cell.issue,
+          } : Json)
+      }),
+    ),
     "numeric_count": result.numeric_count,
     "blank_count": result.blank_count,
     "invalid_count": result.invalid_count,
@@ -273,9 +278,9 @@ fn csv_numeric_export(view : CsvView) -> String raise {
       "column_number": view.numeric_column,
       "column_name": intake.columns[view.numeric_column - 1],
       "scope": view.numeric_scope,
-      "scoped_record_numbers": result.cells
-      .map(cell => cell.record_number)
-      .to_json(),
+      "scoped_record_numbers": Json(
+        result.cells.map(cell => cell.record_number),
+      ),
       "active_search": {
         "query": view.query,
         "column_number": view.column_number,

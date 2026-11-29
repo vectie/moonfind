@@ -1,24 +1,26 @@
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidenceCoverageBucket {
   kind : String
-  count : Int
-  records : Array[Int]
-} derive(Debug, Eq, FromJson)
+  count : Int32
+  records : Array[Int32]
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidenceFieldCoverage {
   field : String
-  column : Int
-  total : Int
+  column : Int32
+  total : Int32
   buckets : Array[JsonEvidenceCoverageBucket]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
 // Consume the lossless parser's typed cells, never reparse numeric tokens.
 // Empty strings have their own bucket; all other JSON values retain their type.
 extern "js" fn json_evidence_coverage_json(
   table_json : String,
-  column : Int,
+  column : Int32,
   kind : String,
 ) -> String =
   #|(table_json,column,kind) => {
@@ -53,9 +55,7 @@ fn json_evidence_coverage(
   table : JsonEvidenceTable,
 ) -> Array[JsonEvidenceFieldCoverage] raise {
   match
-    @json.parse(
-      json_evidence_coverage_json(table.to_json().stringify(), -1, ""),
-    ) {
+    @json.parse(json_evidence_coverage_json(Json(table).stringify(), -1, "")) {
     { "error": String(message), .. } => fail(message)
     { "fields": fields, .. } => @json.from_json(fields)
     _ => fail("Field coverage is unavailable.")
@@ -65,12 +65,12 @@ fn json_evidence_coverage(
 ///|
 fn json_evidence_coverage_selection(
   table : JsonEvidenceTable,
-  column : Int,
+  column : Int32,
   kind : String,
-) -> Array[Int] raise {
+) -> Array[Int32] raise {
   match
     @json.parse(
-      json_evidence_coverage_json(table.to_json().stringify(), column, kind),
+      json_evidence_coverage_json(Json(table).stringify(), column, kind),
     ) {
     { "error": String(message), .. } => fail(message)
     { "selected": selected, .. } => @json.from_json(selected)

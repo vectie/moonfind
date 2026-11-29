@@ -1,8 +1,9 @@
 ///|
 // A non-recursive complete earlier worksheet. History never silently evicts it.
+#derive(Debug, ToJson, FromJson)
 struct ChoiceArchive {
-  revision : Int
-  next_option : Int
+  revision : Int32
+  next_option : Int32
   evidence : ChoiceEvidence
   question : String
   audience : String
@@ -13,7 +14,7 @@ struct ChoiceArchive {
   reasoning : String
   next_action : String
   experiments : Array[ChoiceExperiment]?
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
 fn choice_archive(sheet : ChoiceWorksheet) -> ChoiceArchive {
@@ -72,6 +73,7 @@ fn choice_version(
 }
 
 ///|
+#derive(Debug, ToJson)
 struct ChoiceDelta {
   kind : String
   id : String
@@ -79,7 +81,7 @@ struct ChoiceDelta {
   before : String
   after : String
   affected_options : Array[String]
-} derive(Debug, ToJson)
+}
 
 ///|
 extend EvidencePaper with ToJson::{to_json}

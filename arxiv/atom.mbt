@@ -109,7 +109,7 @@ fn arxiv_versionless_id(versioned_id : String) -> String {
 ///|
 fn digest_text(value : String) -> String {
   let bytes = @crypto.sha256(@utf8.encode(value))
-  let builder = StringBuilder::new()
+  let builder = StringBuilder::StringBuilder()
   for byte in bytes {
     let code = byte.to_int()
     builder.write_char(lower_hex_digit(code / 16))
@@ -119,7 +119,7 @@ fn digest_text(value : String) -> String {
 }
 
 ///|
-fn lower_hex_digit(value : Int) -> Char {
+fn lower_hex_digit(value : Int32) -> Char {
   if value < 10 {
     (value + 48).unsafe_to_char()
   } else {

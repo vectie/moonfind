@@ -1,14 +1,16 @@
 ///|
 /// User-authored preparation only. Sources are captured bytes, never fetched.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BriefSourceInputV1 {
   name : String
   origin : String
   captured_at : String
   kind : String
   content_hex : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct ResearchBriefV1 {
   contract_id : String
   brief_id : String
@@ -21,7 +23,7 @@ pub(all) struct ResearchBriefV1 {
   requested_filenames : Array[String]
   acceptance_criteria : String
   sources : Array[BriefSourceInputV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 pub fn brief_boundary() -> String {

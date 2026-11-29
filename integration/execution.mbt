@@ -132,7 +132,7 @@ pub fn prepare_analysis_execution(
   input_artifacts : Array[String],
   input : Json,
   created_at : String,
-  timeout_ms : Int,
+  timeout_ms : Int32,
 ) -> ResearchExecutionRecordV1 raise {
   let operation = exact_analysis_operation(catalog, created_at)
   guard !run_id.is_blank() &&

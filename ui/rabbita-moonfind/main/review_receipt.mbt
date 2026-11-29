@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, FromJson)
 struct ReviewDecisionReceipt {
   review_id : String
   reviewer_id : String
@@ -19,7 +20,7 @@ struct ReviewDecisionReceipt {
   record_digest : String?
   bookkeeper_state : String
   detail : String
-} derive(Debug, FromJson)
+}
 
 ///|
 fn retained_review_panel(

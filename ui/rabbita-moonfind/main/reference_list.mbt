@@ -1,12 +1,13 @@
 ///|
 // The slot and original record remain separate identities even for a DOI match.
+#derive(Debug, Eq, ToJson, FromJson)
 struct ReadingReference {
-  source_slot : Int
+  source_slot : Int32
   selection_name : String
   source_name : String
   source_digest : String
   format : String
-  record_number : Int
+  record_number : Int32
   item_id : String
   item_id_kind : String
   citation_key : String
@@ -22,7 +23,7 @@ struct ReadingReference {
   url : String
   abstract_text : String
   availability : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 struct ReferenceCatalog {
@@ -48,7 +49,7 @@ extern "js" fn reference_capture_text(hex : String) -> String =
 ///|
 fn reference_selection(
   source : BriefInputSource,
-  slot : Int,
+  slot : Int32,
 ) -> Array[ReadingReference] raise {
   let json = @json.parse(reference_capture_text(source.content_hex))
   let references : Array[ReadingReference] = []
@@ -230,7 +231,7 @@ fn reference_selection(
     }
     _ => ()
   }
-  let seen : Map[Int, Bool] = Map([])
+  let seen : Map[Int32, Bool] = Map([])
   for r in references {
     guard r.record_number > 0 &&
       !seen.contains(r.record_number) &&
@@ -273,8 +274,8 @@ fn reference_catalog(view : BriefView) -> ReferenceCatalog {
 }
 
 ///|
-fn reference_doi_counts(catalog : ReferenceCatalog) -> Map[String, Int] {
-  let counts : Map[String, Int] = Map([])
+fn reference_doi_counts(catalog : ReferenceCatalog) -> Map[String, Int32] {
+  let counts : Map[String, Int32] = Map([])
   for reference in catalog.references {
     let key = reference.doi_match_key
     if !key.is_empty() {

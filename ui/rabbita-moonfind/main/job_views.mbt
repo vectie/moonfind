@@ -1,7 +1,7 @@
 ///|
 fn job_textarea(
   value : String,
-  rows : Int,
+  rows : Int32,
   on_input : @rabbita.Emit[String],
 ) -> @rabbita.Html {
   textarea(

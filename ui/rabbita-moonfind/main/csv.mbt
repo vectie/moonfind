@@ -1,42 +1,45 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct CsvRow {
-  record_number : Int
+  record_number : Int32
   values : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct CsvIntake {
   source : BriefInputSource
   columns : Array[String]
   rows : Array[CsvRow]
-  total_count : Int
-} derive(Debug, ToJson, FromJson)
+  total_count : Int32
+}
 
 ///|
 extend CsvIntake with ToJson::{to_json}
 
 ///|
+#derive(Debug, FromJson)
 struct CsvSelection {
   contract_id : String
   source_name : String
   source_digest : String
-  source_row_count : Int
-  column_numbers : Array[Int]
+  source_row_count : Int32
+  column_numbers : Array[Int32]
   columns : Array[String]
   rows : Array[CsvRow]
-} derive(Debug, FromJson)
+}
 
 ///|
 struct CsvView {
   intake : CsvIntake?
   query : String
-  column_number : Int
-  selected : Array[Int]
-  columns : Array[Int]
-  category_column : Int
+  column_number : Int32
+  selected : Array[Int32]
+  columns : Array[Int32]
+  category_column : Int32
   category_filtered : Bool
-  comparison_column : Int
-  numeric_column : Int
+  comparison_column : Int32
+  numeric_column : Int32
   numeric_scope : String
   numeric_detail : String
   numeric_lower : String
@@ -47,31 +50,31 @@ struct CsvView {
 ///|
 enum CsvMsg {
   Choose
-  FileLoaded(Int, String)
-  Imported(Int, Result[Json, Error])
+  FileLoaded(Int32, String)
+  Imported(Int32, Result[Json, Error])
   Filter(String)
-  SearchColumn(Int)
-  CategoryColumn(Int)
+  SearchColumn(Int32)
+  CategoryColumn(Int32)
   CategoryScope(Bool)
   SelectCategory(String)
   DownloadCategories
-  NumericColumn(Int)
+  NumericColumn(Int32)
   NumericScope(String)
   NumericDetail(String)
   DownloadNumeric
   NumericLower(String)
   NumericUpper(String)
   SelectNumericRange
-  ComparisonColumn(Int)
+  ComparisonColumn(Int32)
   DownloadComparison
   ExtractScope(String)
   DownloadExtract
-  Toggle(Int)
-  ToggleColumn(Int)
+  Toggle(Int32)
+  ToggleColumn(Int32)
   SelectMatching
   ClearRows
   AddSelected
-  Selected(Int, Result[Json, Error])
+  Selected(Int32, Result[Json, Error])
 }
 
 ///|
@@ -118,7 +121,7 @@ fn csv_filtered(view : CsvView) -> Array[CsvRow] {
 }
 
 ///|
-fn csv_toggle(values : Array[Int], number : Int) -> Array[Int] {
+fn csv_toggle(values : Array[Int32], number : Int32) -> Array[Int32] {
   if values.contains(number) {
     values.filter(value => value != number)
   } else {
@@ -199,7 +202,7 @@ fn update_csv_view(
         (
           @http.post(product_api_url("/api/v1/briefs/csv/intake"))
           .with_json({
-            "source": sources[0].to_json(),
+            "source": Json(sources[0]),
             "query": "",
             "column_number": 0,
           })
@@ -436,9 +439,9 @@ fn update_csv_view(
       (
         @http.post(product_api_url("/api/v1/briefs/csv/select"))
         .with_json({
-          "source": intake.source.to_json(),
-          "record_numbers": view.csv.selected.to_json(),
-          "column_numbers": view.csv.columns.to_json(),
+          "source": Json(intake.source),
+          "record_numbers": Json(view.csv.selected),
+          "column_numbers": Json(view.csv.columns),
         })
         .expect_json(
           emit.map(reply => BriefAction(Csv(Selected(generation, reply)))),

@@ -40,7 +40,7 @@ fn delivery_fixture_run(run_id : String) -> @research.ResearchRun raise {
         paper_id: "source-a",
         one_sentence: "Option A reports faster execution.",
         problem: "Compare options",
-        method: "Fixture only",
+        approach: "Fixture only",
         evidence: "Local observation table",
         limitations: ["No customer evidence"],
         claims: [
@@ -131,13 +131,13 @@ async fn delivery_fixture(config : Config) -> DeliveryPrepareV1 {
     config.workspace,
     config.run_id,
     "run.json",
-    run.to_json(),
+    Json(run),
   )
   @store.write_run_artifact(
     config.workspace,
     config.run_id,
     "moontown-handoff.json",
-    handoff.to_json(),
+    Json(handoff),
   )
   ignore(
     ingest_moontown_result(config, {
@@ -298,7 +298,7 @@ async test "changed and missing files remain incomplete and explicit preparation
     config.workspace,
     config.run_id,
     "run.json",
-    revised.to_json(),
+    Json(revised),
   )
   let next = prepare_delivery(config, request)
   assert_eq(next.state, "complete")
@@ -327,7 +327,7 @@ async test "historical intact files remain readable after source change unavaila
     config.workspace,
     config.run_id,
     "run.json",
-    revised.to_json(),
+    Json(revised),
   )
   assert_eq(delivery_status(config).state, "stale")
   assert_eq(
@@ -395,13 +395,13 @@ async test "delivery rejects stale context malformed manifests names and does no
   let run_path = run_artifact(config, "run.json")
   guard @store.read_json(run_path) is Object(raw) else { fail("fixture") }
   raw["credentials"] = { "token": "UNKNOWN-SECRET" }
-  @store.write_json(run_path, raw.to_json())
+  @store.write_json(run_path, Json(raw))
   let output_path = run_artifact(config, "moontown-reducer-output.json")
   guard @store.read_json(output_path) is Object(raw_output) else {
     fail("fixture")
   }
   raw_output["runtime_credentials"] = { "token": "UNKNOWN-SYNTHESIS-SECRET" }
-  @store.write_json(output_path, raw_output.to_json())
+  @store.write_json(output_path, Json(raw_output))
   let manifest = prepare_delivery(config, {
     ..request,
     source_digest: @store.digest_text(@fs.read_file(output_path).text()),
@@ -437,7 +437,7 @@ async test "delivery rejects stale context malformed manifests names and does no
   let path = delivery_directory(config, manifest.delivery_id) + "/manifest.json"
   guard @store.read_json(path) is Object(raw_manifest) else { fail("fixture") }
   raw_manifest["credentials"] = { "token": "MANIFEST-SECRET" }
-  @store.write_json(path, raw_manifest.to_json())
+  @store.write_json(path, Json(raw_manifest))
   assert_eq(delivery_status(config).state, "unavailable")
   assert_true(
     try {

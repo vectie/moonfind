@@ -1,13 +1,15 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct BriefInputSource {
   name : String
   origin : String
   captured_at : String
   kind : String
   content_hex : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct BriefDraft {
   contract_id : String
   brief_id : String
@@ -20,22 +22,24 @@ struct BriefDraft {
   requested_filenames : Array[String]
   acceptance_criteria : String
   sources : Array[BriefInputSource]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct BriefSource {
-  slot : Int
+  slot : Int32
   name : String
   origin : String
   captured_at : String
   kind : String
   availability : String
   archive_path : String
-  byte_count : Int
+  byte_count : Int32
   digest : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, ToJson, FromJson)
 struct BriefSnapshot {
   contract_id : String
   revision_id : String
@@ -43,9 +47,10 @@ struct BriefSnapshot {
   brief : BriefDraft
   sources : Array[BriefSource]
   boundary : String
-} derive(Debug, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BriefStatus {
   contract_id : String
   brief_id : String
@@ -53,15 +58,16 @@ struct BriefStatus {
   state : String
   snapshot : BriefSnapshot?
   issues : Array[String]
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct BriefListItem {
   brief_id : String
   revision_id : String
   question : String
   state : String
-} derive(Debug, FromJson)
+}
 
 ///|
 struct BriefView {
@@ -74,14 +80,14 @@ struct BriefView {
   reading_notes : ReadingNotesState
   reading_note_sessions : Map[String, ReadingNotesState]
   reference_shortlist : Array[ReferenceChoice]
-  reference_source_generation : Int
+  reference_source_generation : Int32
   reference_query : String
   reference_duplicates : Bool
   reference_doi_filter : String
   reference_timeline : ReferenceTimeline
   search_query : String
   search_fold : Bool
-  search_open : (Int, Int)?
+  search_open : (Int32, Int32)?
   ris : RisView
   endnote : EndnoteView
   nbib : NbibView
@@ -90,7 +96,7 @@ struct BriefView {
   csv_join : CsvJoinView
   csv : CsvView
   draft : BriefDraft
-  generation : Int
+  generation : Int32
   pending : Bool
   catalog : Array[BriefListItem]
   opened : BriefStatus?
@@ -104,15 +110,15 @@ struct BriefView {
 
 ///|
 enum BriefMsg {
-  Screening(String, Int, ScreeningMsg)
+  Screening(String, Int32, ScreeningMsg)
   PassageMemo(String, String, PassageMemoMsg)
   Transcript(TranscriptMsg)
   JsonEvidence(JsonEvidenceMsg)
-  ReadingNotes(String, Int, ReadingNotesMsg)
+  ReadingNotes(String, Int32, ReadingNotesMsg)
   ReferenceList(ReferenceListMsg)
   SearchQuery(String)
   SearchFold
-  SearchOpen(Int, Int)
+  SearchOpen(Int32, Int32)
   SearchExport
   Ris(RisMsg)
   Endnote(EndnoteMsg)
@@ -129,18 +135,18 @@ enum BriefMsg {
   ChooseEmail
   ChooseSlackExport
   ChooseRss
-  RssLoaded(Int, String)
+  RssLoaded(Int32, String)
   ChooseAtom
-  AtomLoaded(Int, String)
+  AtomLoaded(Int32, String)
   ChooseBookmarks
-  BookmarksLoaded(Int, String)
-  FilesLoaded(Int, String)
-  RemoveSource(Int)
+  BookmarksLoaded(Int32, String)
+  FilesLoaded(Int32, String)
+  RemoveSource(Int32)
   Save
   Open(String, String)
-  Loaded(Int, String, String, Result[Json, Error])
+  Loaded(Int32, String, String, Result[Json, Error])
   Refresh
-  Listed(Int, Result[Json, Error])
+  Listed(Int32, Result[Json, Error])
 }
 
 ///|
@@ -284,7 +290,7 @@ fn brief_reply_error(payload : Json) -> String? {
 ///|
 fn brief_catalog_command(
   emit : @rabbita.Emit[Msg],
-  generation : Int,
+  generation : Int32,
 ) -> @rabbita.Cmd {
   @http.get(product_api_url("/api/v1/briefs")).expect_json(
     emit.map(result => BriefAction(Listed(generation, result))),
@@ -325,7 +331,7 @@ fn update_brief(
   let error = if view.draft != model.brief.draft && view.storage_problem is None {
     let failure = choice_storage_write(
       "moonfind.offline-brief.v1",
-      view.draft.to_json().stringify(),
+      Json(view.draft).stringify(),
     )
     if failure.is_blank() {
       view.error
@@ -650,7 +656,7 @@ fn reduce_brief_view(
       let generation = view.generation + 1
       (
         @http.post(product_api_url("/api/v1/briefs"))
-        .with_json(view.draft.to_json())
+        .with_json(Json(view.draft))
         .expect_json(
           emit.map(result => {
             BriefAction(Loaded(generation, view.draft.brief_id, "", result))

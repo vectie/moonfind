@@ -1,19 +1,21 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct DossierHit {
-  slot : Int
+  slot : Int32
   name : String
-  line : Int
+  line : Int32
   context : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct DossierResults {
   hits : Array[DossierHit]
-  matching_lines : Int
-  omitted : Int
-  skipped_slots : Array[Int]
+  matching_lines : Int32
+  omitted : Int32
+  skipped_slots : Array[Int32]
   issue : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 // Deliberately literal, not a regular expression. ASCII folding preserves offsets.
@@ -54,7 +56,7 @@ fn dossier_search(view : BriefView) -> DossierResults {
   @json.from_json(
     @json.parse(
       dossier_search_json(
-        view.draft.sources.to_json().stringify(),
+        Json(view.draft.sources).stringify(),
         view.search_query,
         view.search_fold,
       ),
@@ -74,7 +76,7 @@ fn dossier_search(view : BriefView) -> DossierResults {
 ///|
 extern "js" fn dossier_capture_section(
   text : String,
-  line : Int,
+  line : Int32,
   before : Bool,
 ) -> String =
   #|(text,line,before) => {const lines=text.split(/\r\n|\r|\n/); return (before ? lines.slice(0,line-1) : lines.slice(line-1)).join('\n');}
@@ -117,11 +119,11 @@ fn dossier_export(view : BriefView) -> String raise {
       "contract_id": "moonfind.dossier-reading-search.v1",
       "brief_id": status.brief_id,
       "revision_id": status.revision_id,
-      "sources": snapshot.sources.to_json(),
+      "sources": Json(snapshot.sources),
       "query": view.search_query,
       "ascii_case_fold": view.search_fold,
       "semantics": "Literal substring; one hit per matching line; CRLF, LF and CR delimit lines; no Unicode normalization or Unicode case folding. Source/line order. First 200 hits; context at most 240 Unicode code points plus ellipses.",
-      "results": results.to_json(),
+      "results": Json(results),
       "boundary": "Local reading aid only. Digests identify host-retained source bytes; matches do not establish truth, relevance, research completion or approval. Sources are not refreshed.",
     } : Json).stringify(indent=2)
 }

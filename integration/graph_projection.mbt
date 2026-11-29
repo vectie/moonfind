@@ -29,11 +29,11 @@ fn graph_gap(
   detail : String,
   suggestions : Array[String],
 ) -> CapabilityGraphGapV1 {
-  { stage_id, code, detail, suggestions }
+  { stage_id, code, detail, suggestions, }
 }
 
 ///|
-fn graph_claim_rank(claim : String) -> Int? {
+fn graph_claim_rank(claim : String) -> Int32? {
   match claim {
     "observation" => Some(0)
     "research-evidence" => Some(1)

@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 struct CsvComparisonGroup {
   category : String
   summary : CsvNumericSummary
-} derive(Debug, Eq)
+}
 
 ///|
 fn csv_comparison(view : CsvView) -> Array[CsvComparisonGroup] raise {
@@ -48,23 +49,23 @@ fn csv_comparison_export(view : CsvView) -> String raise {
       "numeric_column_number": view.numeric_column,
       "numeric_column_name": intake.columns[view.numeric_column - 1],
       "scope": view.numeric_scope,
-      "scoped_record_numbers": csv_numeric_rows(view)
-      .map(row => row.record_number)
-      .to_json(),
+      "scoped_record_numbers": Json(
+        csv_numeric_rows(view).map(row => row.record_number),
+      ),
       "active_search": {
         "query": view.query,
         "column_number": view.column_number,
         "applied": view.numeric_scope == "matching",
       },
-      "groups": groups
-      .map(group => {
-        (
-          {
-            "category": group.category,
-            "summary": csv_numeric_summary_json(group.summary),
-          } : Json)
-      })
-      .to_json(),
+      "groups": Json(
+        groups.map(group => {
+          (
+            {
+              "category": group.category,
+              "summary": csv_numeric_summary_json(group.summary),
+            } : Json)
+        }),
+      ),
       "semantics": "Exact category strings, including empty cells; no trimming, case folding or Unicode normalization. Groups follow first source occurrence; cells follow source order. Numeric grammar and compensated binary64 arithmetic match the numeric summary. Blank and invalid numeric cells are excluded, never zero-filled. Every unavailable statistic and excluded value is explicit null. Groups are descriptive; no ranking, weighting, significance or unit inference.",
       "boundary": "Includes the entire original CSV as content_hex, including hidden and unselected records. Review before sharing; not redaction. Supplied metadata is not authenticated. Downloading does not save the brief or validate observations. Session-only exploration.",
     } : Json).stringify(indent=2)
@@ -149,7 +150,7 @@ fn csv_comparison_panel(
               CsvRow::{
                 record_number: i + 1,
                 values: [
-                  group.category.to_json().stringify(),
+                  Json(group.category).stringify(),
                   stats.cells.length().to_string(),
                   stats.numeric_count.to_string(),
                   stats.blank_count.to_string(),
@@ -166,7 +167,7 @@ fn csv_comparison_panel(
             groups.map(group => {
               details([
                 summary(
-                  "Source records for " + group.category.to_json().stringify(),
+                  "Source records for " + Json(group.category).stringify(),
                 ),
                 p(group.summary.arithmetic_issue),
                 csv_table(
@@ -183,7 +184,7 @@ fn csv_comparison_panel(
                   .map(cell => {
                     p(
                       "Record \{cell.record_number}: " +
-                      cell.original.to_json().stringify() +
+                      Json(cell.original).stringify() +
                       " · " +
                       cell.issue,
                     )

@@ -46,7 +46,10 @@ test "BibTeX incomplete input and unresolved macros never yield partial cards" {
       "@article{ok,title={Valid}}\n@book{unfinished,title={Oops}", "@book{key,title=missingMacro}",
       "@book{key,title={One}}\n@book{key,title={Two}}", "@comment{No references}",
     ] {
-    assert_true((try? @research.parse_bibtex(broken)) is Err(_))
+    assert_true(
+      (Ok(@research.parse_bibtex(broken)) catch { error => Err(error) })
+      is Err(_),
+    )
   }
   let cards = @research.parse_bibtex(
     "@misc{empty}\n@book{second,month=jan,title={Second},}",

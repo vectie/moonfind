@@ -1,4 +1,5 @@
 ///|
+#derive(FromJson)
 struct CompletedResultEnvelope {
   contract_id : String
   idempotency_key : String
@@ -10,7 +11,7 @@ struct CompletedResultEnvelope {
   output_digest : String
   review_status : String
   source : Json
-} derive(FromJson)
+}
 
 ///|
 async fn completed_result_view(
@@ -62,8 +63,8 @@ async fn completed_result_view(
       envelope.receipt_ref == "moontown-receipt.json" &&
       envelope.output_ref == "moontown-reducer-output.json" &&
       envelope.review_status == "pending" &&
-      envelope.receipt_digest == @store.digest_json(receipt.to_json()) &&
-      envelope.output_digest == @store.digest_json(output.to_json()) else {
+      envelope.receipt_digest == @store.digest_json(Json(receipt)) &&
+      envelope.output_digest == @store.digest_json(Json(output)) else {
       return {
         ..unavailable,
         detail: "The reducer output, receipt, and immutable ingest envelope no longer agree. Reload after restoring the exact correlated result; no result IDs are available for selection.",

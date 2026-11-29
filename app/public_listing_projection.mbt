@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PublicListingSearchCardV1 {
   listing_id : String
   listing_kind : String
@@ -7,21 +8,22 @@ pub(all) struct PublicListingSearchCardV1 {
   publisher_id : String
   capabilities : Array[String]
   action_ids : Array[String]
-  score : Int
+  score : Int32
   reason : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct PublicListingSearchWorkspaceV1 {
   contract_id : String
   title : String
   query : String
   source_label : String
   organic_only : Bool
-  result_count : Int
+  result_count : Int32
   cards : Array[PublicListingSearchCardV1]
   empty_state : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 /// Rabbita-ready read projection. It does not blend sponsored cards into the

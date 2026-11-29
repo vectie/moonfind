@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct MoonClawResearchCommand {
   protocol : String
   session_id : String
@@ -11,7 +12,7 @@ pub(all) struct MoonClawResearchCommand {
   capability_participant_id : String
   text : String
   packet : Json
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn paper_context(paper : @research.PaperRecord) -> Json {

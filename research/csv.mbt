@@ -1,32 +1,35 @@
 ///|
 /// Logical source records are one-based, including the header as record 1.
 /// A quoted multiline cell is one field in one record. Values remain strings.
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CsvRowV1 {
-  record_number : Int
+  record_number : Int32
   values : Array[String]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CsvTableV1 {
   columns : Array[String]
   rows : Array[CsvRowV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CsvSelectionV1 {
   contract_id : String
   source_name : String
   source_digest : String
-  source_row_count : Int
-  column_numbers : Array[Int]
+  source_row_count : Int32
+  column_numbers : Array[Int32]
   columns : Array[String]
   rows : Array[CsvRowV1]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 priv struct CsvReader {
   chars : Array[Char]
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
@@ -131,7 +134,7 @@ pub fn parse_csv(text : String) -> CsvTableV1 raise {
 pub fn filter_csv(
   table : CsvTableV1,
   query : String,
-  column_number : Int,
+  column_number : Int32,
 ) -> Array[CsvRowV1] raise {
   guard column_number >= 0 && column_number <= table.columns.length() else {
     fail("CSV: search column must be 0 (all) or an existing one-based column")
@@ -153,8 +156,8 @@ pub fn filter_csv(
 /// Retain source ordering for rows and columns, regardless of click order.
 pub fn project_csv(
   table : CsvTableV1,
-  record_numbers : Array[Int],
-  column_numbers : Array[Int],
+  record_numbers : Array[Int32],
+  column_numbers : Array[Int32],
 ) -> CsvTableV1 raise {
   guard !record_numbers.is_empty() &&
     record_numbers.all(number => {
@@ -166,7 +169,7 @@ pub fn project_csv(
     column_numbers.all(number => number >= 1 && number <= table.columns.length()) else {
     fail("CSV: select at least one existing column")
   }
-  let indexes : Array[Int] = []
+  let indexes : Array[Int32] = []
   for index = 0; index < table.columns.length(); index = index + 1 {
     if column_numbers.contains(index + 1) {
       indexes.push(index)

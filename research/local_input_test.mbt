@@ -1,11 +1,11 @@
 ///|
 fn covered_input(
   id : String,
-  sequence_number : Int,
-  status : LocalInputStatus,
-  duplicate_of? : String? = None,
-  failure_reason? : String? = None,
-) -> LocalInputRecord {
+  sequence_number : Int32,
+  status : @research.LocalInputStatus,
+  duplicate_of~ : String? = None,
+  failure_reason~ : String? = None,
+) -> @research.LocalInputRecord {
   {
     input_id: id,
     relative_path: "pages/\{id}.jpg",
@@ -32,8 +32,8 @@ fn covered_input(
 
 ///|
 test "local input ledger becomes ready only when every source is usable" {
-  let ledger : LocalInputCoverageLedger = {
-    contract_version: local_input_coverage_contract_version(),
+  let ledger : @research.LocalInputCoverageLedger = {
+    contract_version: @research.local_input_coverage_contract_version(),
     ledger_id: "ledger-1",
     source_label: "private-local-corpus",
     expected_input_count: 2,
@@ -42,7 +42,7 @@ test "local input ledger becomes ready only when every source is usable" {
     created_at: 1L,
     updated_at: 2L,
   }
-  let summary = summarize_local_input_coverage(ledger)
+  let summary = @research.summarize_local_input_coverage(ledger)
   assert_true(summary.accounting_complete)
   assert_true(summary.research_ready)
   assert_eq(summary.used_input_count, 2)
@@ -50,8 +50,8 @@ test "local input ledger becomes ready only when every source is usable" {
 
 ///|
 test "accounted unsupported input blocks research readiness" {
-  let ledger : LocalInputCoverageLedger = {
-    contract_version: local_input_coverage_contract_version(),
+  let ledger : @research.LocalInputCoverageLedger = {
+    contract_version: @research.local_input_coverage_contract_version(),
     ledger_id: "ledger-unsupported",
     source_label: "private-local-corpus",
     expected_input_count: 2,
@@ -68,7 +68,7 @@ test "accounted unsupported input blocks research readiness" {
     created_at: 1L,
     updated_at: 2L,
   }
-  let summary = summarize_local_input_coverage(ledger)
+  let summary = @research.summarize_local_input_coverage(ledger)
   assert_true(summary.accounting_complete)
   assert_false(summary.research_ready)
   assert_eq(summary.blocked_input_count, 1)
@@ -76,8 +76,8 @@ test "accounted unsupported input blocks research readiness" {
 
 ///|
 test "duplicate input must bind to a used original" {
-  let ledger : LocalInputCoverageLedger = {
-    contract_version: local_input_coverage_contract_version(),
+  let ledger : @research.LocalInputCoverageLedger = {
+    contract_version: @research.local_input_coverage_contract_version(),
     ledger_id: "ledger-duplicate",
     source_label: "private-local-corpus",
     expected_input_count: 2,
@@ -89,7 +89,7 @@ test "duplicate input must bind to a used original" {
     created_at: 1L,
     updated_at: 2L,
   }
-  let summary = summarize_local_input_coverage(ledger)
+  let summary = @research.summarize_local_input_coverage(ledger)
   assert_false(summary.accounting_complete)
   assert_false(summary.research_ready)
   assert_true(

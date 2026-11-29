@@ -1,4 +1,5 @@
 ///|
+#derive(Debug, FromJson)
 struct SynthesisIdea {
   id : String
   title : String
@@ -7,17 +8,19 @@ struct SynthesisIdea {
   research_questions : Array[String]
   why_it_matters : String
   next_experiment : String
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct SynthesisOutput {
   contract_id : String
   scenario_id : String
   participant_book_ids : Array[String]
   ideas : Array[SynthesisIdea]
-} derive(Debug, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct CompletedResult {
   contract_id : String
   run_id : String
@@ -26,7 +29,7 @@ struct CompletedResult {
   source_ref : String?
   source_digest : String?
   output : SynthesisOutput?
-} derive(Debug, FromJson)
+}
 
 ///|
 fn current_synthesis(model : Model) -> SynthesisOutput? {
@@ -47,27 +50,26 @@ fn current_synthesis(model : Model) -> SynthesisOutput? {
 
 ///|
 fn review_result_context(model : Model) -> String {
-  [
+  Json([
     model.trusted_book_dir,
     model.workspace.map(ws => ws.run_id).unwrap_or(""),
     model.moontown_result.bind(result => result.source_digest).unwrap_or(""),
-  ]
-  .to_json()
-  .stringify()
+  ]).stringify()
 }
 
 ///|
+#derive(ToJson, FromJson)
 struct ReviewDraft {
   outcome : String
   scope : String
   message : String
-  information_severity : Int
+  information_severity : Int32
   information_summary : String
-  recognition_severity : Int
+  recognition_severity : Int32
   recognition_summary : String
-  decisiveness_severity : Int
+  decisiveness_severity : Int32
   decisiveness_summary : String
-} derive(ToJson, FromJson)
+}
 
 ///|
 extend ReviewDraft with ToJson::{to_json}

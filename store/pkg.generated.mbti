@@ -2,6 +2,7 @@
 package "vectie/moonfind/store"
 
 import {
+  "moonbitlang/core/json",
   "vectie/moonfind/integration",
 }
 
@@ -12,7 +13,7 @@ pub fn digest_bytes(Bytes) -> String
 
 pub fn digest_declared_artifact_bytes(Array[(String, Bytes)]) -> String raise
 
-pub fn digest_json(Json) -> String
+pub fn digest_json(@json.Json) -> String
 
 pub fn digest_text(String) -> String
 
@@ -20,15 +21,15 @@ pub async fn ensure_run_directory(String, String) -> String
 
 pub fn execution_journal_path(String, String) -> String raise
 
-pub async fn read_json(String) -> Json
+pub async fn read_json(String) -> @json.Json
 
 pub async fn read_latest_execution_record(String, String) -> @integration.ResearchExecutionRecordV1?
 
 pub fn run_directory(String, String) -> String raise
 
-pub async fn write_json(String, Json) -> Unit
+pub async fn write_json(String, @json.Json) -> Unit
 
-pub async fn write_run_artifact(String, String, String, Json) -> Unit
+pub async fn write_run_artifact(String, String, String, @json.Json) -> Unit
 
 // Errors
 

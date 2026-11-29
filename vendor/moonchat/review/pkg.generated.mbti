@@ -17,9 +17,9 @@ pub fn conversation_contract_id() -> String
 
 pub fn conversation_identity_fields() -> Array[String]
 
-pub fn decode_review_bundle(Json) -> ConversationReviewBundle raise
+pub fn decode_review_bundle(@json.Json) -> ConversationReviewBundle raise
 
-pub fn decode_review_record(Json) -> ConversationReviewRecord raise
+pub fn decode_review_record(@json.Json) -> ConversationReviewRecord raise
 
 pub fn event_contract_id() -> String
 
@@ -44,13 +44,15 @@ pub fn review_status(ConversationReviewBundle) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ConversationBinding {
   contract_id : String
   protocol : String
   product_id : String
   conversation_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ConversationReviewBundle {
   contract_id : String
   review_id : String
@@ -65,12 +67,13 @@ pub(all) struct ConversationReviewBundle {
   required_decisions : Array[RequiredDecision]
   decision_receipts : Array[HumanDecisionReceipt]
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ConversationReviewEvent {
   contract_id : String
   review_id : String
-  sequence : Int
+  sequence : Int32
   event_id : String
   event_kind : String
   actor_participant_id : String
@@ -82,8 +85,9 @@ pub(all) struct ConversationReviewEvent {
   body : String
   source_digest : String
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ConversationReviewRecord {
   contract_id : String
   operation_ref : String
@@ -107,14 +111,16 @@ pub(all) struct ConversationReviewRecord {
   rejected_decision_ids : Array[String]
   journal_evidence : Array[ReviewEvidence]
   recorded_at : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ConversationTurnIdentity {
   turn_id : String
   client_turn_id : String
   command_id : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct HumanDecisionReceipt {
   receipt_id : String
   decision_id : String
@@ -125,15 +131,17 @@ pub(all) struct HumanDecisionReceipt {
   source_digest : String
   decided_at : String
   evidence_refs : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct RequiredDecision {
   decision_id : String
   subject_entry_id : String
   reviewer_participant_id : String
   prompt : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewEntry {
   entry_id : String
   entry_kind : String
@@ -141,18 +149,20 @@ pub(all) struct ReviewEntry {
   turn : ConversationTurnIdentity
   body : String
   evidence_refs : Array[String]
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewEvidence {
   artifact_ref : String
   digest : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ReviewParticipant {
   participant_id : String
   display_name : String
   participant_kind : String
-} derive(Eq, ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 

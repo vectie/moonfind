@@ -1,21 +1,23 @@
 ///|
 // Notes are independent point-in-time records, never a DOI-keyed metadata merge.
+#derive(Debug, Eq, ToJson, FromJson)
 struct ReadingNote {
   id : String
   reference : ReadingReference
   capture : BriefInputSource
   text : String
   attached : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct ReadingNotebook {
   contract_id : String
   brief_id : String
-  revision : Int
+  revision : Int32
   sources : Array[BriefInputSource]
   notes : Array[ReadingNote]
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 struct ReadingNotesState {
@@ -274,7 +276,7 @@ fn reading_note_current(view : BriefView, note : ReadingNote) -> Bool {
 fn update_reading_notes(
   emit : @rabbita.Emit[Msg],
   key : String,
-  revision : Int,
+  revision : Int32,
   action : ReadingNotesMsg,
   view : BriefView,
 ) -> (@rabbita.Cmd, BriefView) {

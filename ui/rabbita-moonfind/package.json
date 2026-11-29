@@ -10,5 +10,11 @@
     "build": "vite build",
     "preview": "vite preview"
   },
-  "devDependencies": { "vite": "^6.1.0" }
+  "devDependencies": {
+    "vite": "^6.1.0",
+    "jsdom": "30.0.0"
+  },
+  "imports": {
+    "#test-dom": "./test-dom-harness.mjs"
+  }
 }

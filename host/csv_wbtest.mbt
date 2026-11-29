@@ -30,12 +30,9 @@ async test "CSV selected evidence rows survive save reopen and readable dossier 
     export_brief(config, request.brief_id, saved.revision_id, "dossier.zip").to_fixedarray(),
   )
   assert_eq(archive[2].0, "sources/source-1.csv")
-  assert_eq(Bytes::from_fixedarray(archive[2].1), @utf8.encode(original))
-  assert_eq(
-    Bytes::from_fixedarray(archive[3].1),
-    brief_source_bytes(sources[1]),
-  )
-  let readable = @utf8.decode(Bytes::from_fixedarray(archive[0].1))
+  assert_eq(Bytes::from_array(archive[2].1), @utf8.encode(original))
+  assert_eq(Bytes::from_array(archive[3].1), brief_source_bytes(sources[1]))
+  let readable = @utf8.decode(Bytes::from_array(archive[0].1))
   assert_true(readable.contains("| Source record | id | note |"))
   assert_true(readable.contains("| 2 | 001 | García, first trial |"))
   assert_true(readable.contains("Needs &lt;review&gt;<br>second line"))
@@ -56,16 +53,22 @@ test "CSV intake and selected companion enforce bounded local sources" {
       { ..source, kind: "url", },
     ] {
     assert_true(
-      (try? intake_csv({ source: invalid, query: "", column_number: 0, }))
+      (Ok(intake_csv({ source: invalid, query: "", column_number: 0, })) catch {
+        error => Err(error)
+      })
       is Err(_),
     )
   }
   assert_true(
-    (try? select_csv({ source, record_numbers: [1], column_numbers: [1], }))
+    (Ok(select_csv({ source, record_numbers: [1], column_numbers: [1], })) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   assert_true(
-    (try? select_csv({ source, record_numbers: [2], column_numbers: [], }))
+    (Ok(select_csv({ source, record_numbers: [2], column_numbers: [], })) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
   let huge = brief_test_source(
@@ -73,7 +76,10 @@ test "CSV intake and selected companion enforce bounded local sources" {
     name="huge.csv",
   )
   assert_true(
-    (try? intake_csv({ source: huge, query: "", column_number: 0, })) is Err(_),
+    (Ok(intake_csv({ source: huge, query: "", column_number: 0, })) catch {
+      error => Err(error)
+    })
+    is Err(_),
   )
   let escaped = brief_test_source(
     "a\n\"" + String::make(18000, '\\') + "\"",
@@ -84,11 +90,11 @@ test "CSV intake and selected companion enforce bounded local sources" {
     1,
   )
   assert_true(
-    (try? select_csv({
-      source: escaped,
-      record_numbers: [2],
-      column_numbers: [1],
-    }))
+    (Ok(
+      select_csv({ source: escaped, record_numbers: [2], column_numbers: [1], }),
+    ) catch {
+      error => Err(error)
+    })
     is Err(_),
   )
 }

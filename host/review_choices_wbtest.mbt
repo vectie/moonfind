@@ -44,7 +44,7 @@ async fn choice_record(config : Config) -> MoonChatResultIngestRequestV1 {
   let evidence : Array[@review.ReviewEvidence] = []
   for event in @review.review_events(bundle, bundle.source_digest) {
     let name = "moonchat-events/\{event.sequence}.json"
-    let text = event.to_json().stringify(indent=2) + "\n"
+    let text = Json(event).stringify(indent=2) + "\n"
     ensure_immutable_review_artifact(
       run_artifact(config, name),
       text,
@@ -60,7 +60,7 @@ async fn choice_record(config : Config) -> MoonChatResultIngestRequestV1 {
     bundle.source_digest,
     evidence,
   )
-  let text = record.to_json().stringify(indent=2) + "\n"
+  let text = Json(record).stringify(indent=2) + "\n"
   {
     contract_id: "moonfind.moonchat-result-ingest.v1",
     product_id: "moonchat",
@@ -105,10 +105,7 @@ async fn exercise_choice(outcome : String, state : String) -> Unit {
   assert_eq(first.state, state)
   let receipt_text = @fs.read_file(run_artifact(config, review_return_name())).text()
   for _ in 0..<2 {
-    assert_eq(
-      ingest_moonchat_result(config, returned).to_json(),
-      first.to_json(),
-    )
+    assert_eq(Json(ingest_moonchat_result(config, returned)), Json(first))
     assert_eq(
       @fs.read_file(run_artifact(config, review_return_name())).text(),
       receipt_text,
@@ -235,7 +232,7 @@ async test "typed return rejects forged approval reviewer rationale and missing 
         entries: [{ ..record.entries[0], body: "Unreviewed replacement", }],
       },
     ] {
-    let text = forged.to_json().stringify(indent=2) + "\n"
+    let text = Json(forged).stringify(indent=2) + "\n"
     try
       ingest_moonchat_result(config, {
         ..returned,
@@ -296,15 +293,13 @@ async test "legacy accepted receipt and submission remain unchanged and inspecta
   @fs.remove(run_artifact(config, review_prepared_name()))
   @fs.write_file(
     run_artifact(config, "moonchat-review-bundle.json"),
-    {
+    Json({
       ..legacy_bundle,
       conversation: {
         ..legacy_bundle.conversation,
         contract_id: "moonsuite-conversation.v1",
       },
-    }
-    .to_json()
-    .stringify(indent=2) +
+    }).stringify(indent=2) +
     "\n",
     create_mode=TruncateExisting,
   )
@@ -392,7 +387,7 @@ async test "receipt readback detects changed retained selection and incomplete n
     config.workspace,
     config.run_id,
     "cross-product-review-decision.json",
-    { ..decision, accepted_idea_ids: ["unreviewed-idea"], }.to_json(),
+    Json({ ..decision, accepted_idea_ids: ["unreviewed-idea"], }),
   )
   assert_eq(review_workflow_status(config).state, "review-evidence-invalid")
   assert_true(review_workflow_status(config).decision_receipt is None)
@@ -435,10 +430,7 @@ async test "typed preparation binding repairs exact interrupted preparation and 
   // Real preparation order is decision -> binding -> bundle. A crash after
   // binding leaves the original decision timestamp available for exact retry.
   @fs.remove(run_artifact(config, "moonchat-review-bundle.json"))
-  assert_eq(
-    prepare_cross_product_review(config, request).to_json(),
-    first.to_json(),
-  )
+  assert_eq(Json(prepare_cross_product_review(config, request)), Json(first))
   assert_eq(
     @fs.read_file(run_artifact(config, review_prepared_name())).text(),
     binding,
@@ -450,10 +442,7 @@ async test "typed preparation binding repairs exact interrupted preparation and 
   @fs.remove(run_artifact(config, review_prepared_name()))
   assert_eq(review_workflow_status(config).state, "review-evidence-invalid")
   assert_true(review_workflow_status(config).decision_receipt is None)
-  assert_eq(
-    prepare_cross_product_review(config, request).to_json(),
-    first.to_json(),
-  )
+  assert_eq(Json(prepare_cross_product_review(config, request)), Json(first))
   assert_eq(
     review_workflow_status(config).decision_receipt.unwrap().delivery_status,
     "pending-return",
@@ -478,14 +467,14 @@ async test "legacy bundle without a human receipt is a recoverable error rather 
     config.workspace,
     config.run_id,
     "moonchat-review-bundle.json",
-    {
+    Json({
       ..bundle,
       conversation: {
         ..bundle.conversation,
         contract_id: "moonsuite-conversation.v1",
       },
       decision_receipts: [],
-    }.to_json(),
+    }),
   )
   assert_eq(review_workflow_status(config).state, "review-evidence-invalid")
   assert_true(review_workflow_status(config).decision_receipt is None)

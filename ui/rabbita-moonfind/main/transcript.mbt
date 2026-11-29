@@ -1,40 +1,43 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct TranscriptCue {
-  number : Int
+  number : Int32
   identifier : String
-  line : Int
-  start_ms : Int
-  end_ms : Int
+  line : Int32
+  start_ms : Int32
+  end_ms : Int32
   timing : String
   speaker : String
   text : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct TranscriptCapture {
   format : String
   cues : Array[TranscriptCue]
-  ignored_blocks : Int
-} derive(Debug, Eq, ToJson, FromJson)
+  ignored_blocks : Int32
+}
 
 ///|
+#derive(Debug, Eq)
 struct TranscriptView {
-  slot : Int
+  slot : Int32
   source : BriefInputSource?
   capture : TranscriptCapture?
   query : String
-  selected : Array[Int]
+  selected : Array[Int32]
   revision : TranscriptRevision
-} derive(Debug, Eq)
+}
 
 ///|
 enum TranscriptMsg {
   Revise(TranscriptRevisionMsg)
   Choose
-  FileLoaded(Int, String)
-  Open(Int)
+  FileLoaded(Int32, String)
+  Open(Int32)
   Search(String)
-  Toggle(Int)
+  Toggle(Int32)
   SelectMatching
   Clear
   Download

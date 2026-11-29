@@ -30,12 +30,9 @@ async test "NBIB selection save reopen and dossier retain originals PMID and all
   )
   assert_eq(archive.length(), 5)
   assert_eq(archive[2].0, "sources/source-1.nbib")
-  assert_eq(Bytes::from_fixedarray(archive[2].1), @utf8.encode(original))
-  assert_eq(
-    Bytes::from_fixedarray(archive[3].1),
-    brief_source_bytes(sources[1]),
-  )
-  let readable = @utf8.decode(Bytes::from_fixedarray(archive[0].1))
+  assert_eq(Bytes::from_array(archive[2].1), @utf8.encode(original))
+  assert_eq(Bytes::from_array(archive[3].1), brief_source_bytes(sources[1]))
+  let readable = @utf8.decode(Bytes::from_array(archive[0].1))
   assert_true(readable.contains("Selected PubMed NBIB references"))
   assert_true(readable.contains("Supplied PMID: 99900001"))
   assert_true(readable.contains("Synthetic lunar evidence 🌒"))

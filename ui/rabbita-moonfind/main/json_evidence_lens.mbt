@@ -1,21 +1,23 @@
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidenceLensRow {
-  record_number : Int
-  source_line : Int
+  record_number : Int32
+  source_line : Int32
   record_pointer : String
   value_pointer : String
   kind : String
   text : String
   raw : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidenceLens {
   pointer : String
-  total : Int
+  total : Int32
   rows : Array[JsonEvidenceLensRow]
   buckets : Array[JsonEvidenceCoverageBucket]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
 // Reuse the source parser's exact token nodes; no second parser, flattened
@@ -48,7 +50,7 @@ fn json_evidence_lens(state : JsonEvidenceView) -> JsonEvidenceLens raise {
 fn json_evidence_lens_selection(
   lens : JsonEvidenceLens,
   kind : String,
-) -> Array[Int] raise {
+) -> Array[Int32] raise {
   for bucket in lens.buckets {
     if bucket.kind == kind {
       return bucket.records.copy()

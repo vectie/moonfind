@@ -46,8 +46,8 @@ fn json_evidence_ndjson(view : BriefView) -> String raise {
   match
     @json.parse(
       json_evidence_ndjson_text(
-        table.to_json().stringify(),
-        state.selected.to_json().stringify(),
+        Json(table).stringify(),
+        Json(state.selected).stringify(),
       ),
     ) {
     { "text": String(text), .. } => text

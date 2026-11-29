@@ -61,7 +61,7 @@ async test "MoonTown callback ingest is idempotent and remains pending review" {
     workspace,
     run_id,
     "moontown-handoff.json",
-    handoff.to_json(),
+    Json(handoff),
   )
   let receipt : @moontown.TownExecutionReceipt = @json.from_json({
     "contract_version": "moontown.civic.communication.receipt.v1",
@@ -139,7 +139,7 @@ async test "MoonTown callback ingest is idempotent and remains pending review" {
   assert_eq(first.state, "ingested-pending-review")
   assert_eq(first.review_status, "pending")
   assert_eq(first.idea_count, 1)
-  assert_eq(first.to_json(), replay.to_json())
+  assert_eq(Json(first), Json(replay))
   assert_true(@fs.exists(run_artifact(config, "moontown-receipt.json")))
   assert_true(@fs.exists(run_artifact(config, "moontown-reducer-output.json")))
   assert_true(
@@ -164,7 +164,7 @@ async test "MoonTown callback ingest is idempotent and remains pending review" {
     Some("available"),
   )
   assert_true(
-    snapshot.to_json()
+    Json(snapshot)
     is {
       "moontown_result": {
         "source_digest": String(digest),
@@ -205,7 +205,7 @@ async test "MoonTown callback ingest is idempotent and remains pending review" {
     "human_review_status": "pending",
     "accepted_idea_ids": [],
   })
-  @store.write_run_artifact(workspace, run_id, "run.json", run.to_json())
+  @store.write_run_artifact(workspace, run_id, "run.json", Json(run))
   let review_request : ReviewPrepareRequestV1 = @json.from_json({
     "contract_id": "moonfind.review-prepare-request.v1",
     "source_digest": "sha256:stale",
@@ -264,7 +264,7 @@ async test "MoonTown callback ingest is idempotent and remains pending review" {
     workspace,
     run_id,
     "moontown-reducer-output.json",
-    changed.to_json(),
+    Json(changed),
   )
   let changed_town = handoff_status(config, None)
   let changed_view = completed_result_view(config, changed_town)
@@ -275,7 +275,7 @@ async test "MoonTown callback ingest is idempotent and remains pending review" {
     workspace,
     run_id,
     "moontown-reducer-output.json",
-    { ..output, ideas: [], }.to_json(),
+    Json({ ..output, ideas: [], }),
   )
   assert_eq(handoff_status(config, None).state, "blocked")
   @fs.write_file(

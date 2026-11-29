@@ -1,19 +1,22 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct VersionedRecordRef {
   record_id : String
   record_version : String
   record_digest : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct VersionedEvidenceRef {
   reference_id : String
   reference_version : String
   digest : String
   provenance_ref : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct BookkeeperDeliverableCandidate {
   contract_version : String
   record : VersionedRecordRef
@@ -29,12 +32,13 @@ pub(all) struct BookkeeperDeliverableCandidate {
   requires_human_review : Bool
   next_action : String
   source_product : String
-  recorded_at : Int
+  recorded_at : Int32
   payload : Json
   side_effects_applied : Bool
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct CapabilityObservation {
   observation_id : String
   scope_id : String
@@ -45,17 +49,17 @@ pub(all) struct CapabilityObservation {
   reward_evidence : VersionedRecordRef
   accepted : Bool
   recorded_at : Int64
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn record_ref(id : String, digest : String) -> VersionedRecordRef {
-  { record_id: id, record_version: "1", record_digest: digest }
+  { record_id: id, record_version: "1", record_digest: digest, }
 }
 
 ///|
 fn digest_json(value : Json) -> String {
   let bytes = @crypto.sha256(@utf8.encode(value.stringify()))
-  let builder = StringBuilder::new()
+  let builder = StringBuilder::StringBuilder()
   for byte in bytes {
     let number = byte.to_int()
     let high = number / 16

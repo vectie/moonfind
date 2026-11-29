@@ -1,6 +1,7 @@
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 struct RisReference {
-  record_number : Int
+  record_number : Int32
   reference_type : String
   title : String
   authors : Array[String]
@@ -8,39 +9,41 @@ struct RisReference {
   doi : String
   url : String
   abstract_text : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
+#derive(Debug, FromJson)
 struct RisIntake {
   source : BriefInputSource
   references : Array[RisReference]
-  total_count : Int
-} derive(Debug, FromJson)
+  total_count : Int32
+}
 
 ///|
+#derive(Debug, FromJson)
 struct RisSelection {
   contract_id : String
   source_name : String
   source_digest : String
   references : Array[RisReference]
-} derive(Debug, FromJson)
+}
 
 ///|
 struct RisView {
   intake : RisIntake?
   author_filter : String
-  selected : Array[Int]
+  selected : Array[Int32]
 }
 
 ///|
 enum RisMsg {
   Choose
-  FileLoaded(Int, String)
-  Imported(Int, Result[Json, Error])
+  FileLoaded(Int32, String)
+  Imported(Int32, Result[Json, Error])
   Filter(String)
-  Toggle(Int)
+  Toggle(Int32)
   AddSelected
-  Selected(Int, Result[Json, Error])
+  Selected(Int32, Result[Json, Error])
 }
 
 ///|
@@ -110,7 +113,7 @@ fn update_ris_view(
         let generation = view.generation + 1
         (
           @http.post(product_api_url("/api/v1/briefs/ris/intake"))
-          .with_json({ "source": sources[0].to_json(), "author_filter": "" })
+          .with_json({ "source": Json(sources[0]), "author_filter": "" })
           .expect_json(
             emit.map(reply => BriefAction(Ris(Imported(generation, reply)))),
           ),
@@ -175,8 +178,8 @@ fn update_ris_view(
       (
         @http.post(product_api_url("/api/v1/briefs/ris/select"))
         .with_json({
-          "source": intake.source.to_json(),
-          "record_numbers": view.ris.selected.to_json(),
+          "source": Json(intake.source),
+          "record_numbers": Json(view.ris.selected),
         })
         .expect_json(
           emit.map(reply => BriefAction(Ris(Selected(generation, reply)))),

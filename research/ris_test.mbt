@@ -52,8 +52,15 @@ test "RIS repeated authors Unicode multiline abstracts and stable filtered recor
 
 ///|
 test "RIS requires a complete bibliography and supplies a readable missing title" {
-  assert_true((try? @research.parse_ris("TY  - JOUR\nTI  - Partial")) is Err(_))
-  assert_true((try? @research.parse_ris("")) is Err(_))
+  assert_true(
+    (Ok(@research.parse_ris("TY  - JOUR\nTI  - Partial")) catch {
+      error => Err(error)
+    })
+    is Err(_),
+  )
+  assert_true(
+    (Ok(@research.parse_ris("")) catch { error => Err(error) }) is Err(_),
+  )
   let cards = @research.parse_ris("TY  - JOUR\nER  -")
   assert_eq(cards[0].title, "Untitled reference 1")
   assert_eq(cards[0].authors, [])

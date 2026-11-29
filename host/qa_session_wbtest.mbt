@@ -49,7 +49,7 @@ async fn qa_fixture_workspace(config : Config) -> Unit {
     config.workspace,
     config.run_id,
     "workspace.json",
-    projection.to_json(),
+    Json(projection),
   )
   @store.write_run_artifact(config.workspace, config.run_id, "run.json", {
     "run_id": config.run_id,
@@ -139,9 +139,7 @@ async test "Q&A canonical key survives temp-workspace host reload without touchi
     assert_false(text.contains("fixture-server-token"))
     assert_false(text.contains("exact query"))
   }
-  assert_false(
-    snapshot.to_json().stringify().contains("configured-cowork.invalid"),
-  )
+  assert_false(Json(snapshot).stringify().contains("configured-cowork.invalid"))
 }
 
 ///|
@@ -214,7 +212,7 @@ async test "failed or malformed creation remains uncertain across reload and rep
       workspace=@fs.tmpdir(prefix="moonfind-qa-uncertain"),
     )
     let calls = Ref(0)
-    async fn fetch(_path : String, _body : Json?) -> Json {
+    let fetch : async (String, Json?) -> Json = (_path, _body) => {
       calls.val += 1
       if malformed {
         qa_session_reply("cowork:wrong-folder", "/other/book")
@@ -331,7 +329,7 @@ async test "registration acknowledgement failure preserves canonical Q&A readbac
     workspace=@fs.tmpdir(prefix="moonfind-qa-ack"),
   )
   let calls : Array[String] = []
-  async fn fetch(path : String, _body : Json?) -> Json {
+  let fetch : async (String, Json?) -> Json = (path, _body) => {
     calls.push(path)
     qa_session_reply("cowork:ack-lost", config.book_workspace)
   }

@@ -17,6 +17,7 @@ pub fn research_watch() -> @research.ResearchWatch {
 }
 
 ///|
+#derive(Debug, Eq, ToJson, FromJson)
 pub(all) struct HumanoidModelSpecification {
   model_name : String
   target_capability : String
@@ -33,7 +34,7 @@ pub(all) struct HumanoidModelSpecification {
   required_ablations : Array[String]
   safety_constraints : Array[String]
   falsification_metric : String
-} derive(Debug, Eq, ToJson, FromJson)
+}
 
 ///|
 fn contains_any(text : String, terms : ArrayView[String]) -> Array[String] {
@@ -66,7 +67,7 @@ pub fn score_paper(paper : @research.PaperRecord) -> @research.PaperRecord {
   for term in matched {
     reasons.push("matched: " + term)
   }
-  { ..paper, relevance_score: score, relevance_reasons: reasons }
+  { ..paper, relevance_score: score, relevance_reasons: reasons, }
 }
 
 ///|

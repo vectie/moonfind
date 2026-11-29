@@ -10,7 +10,7 @@ fn tool(
   output : String,
   authority : @pack.AuthorityClass,
   evidence : Array[String],
-  review_required? : Bool = false,
+  review_required~ : Bool = false,
 ) -> @pack.ToolDeclaration {
   @pack.tool_declaration(
     id,
@@ -32,6 +32,7 @@ pub fn manifest() -> @pack.MoonPackManifest {
     display_name: "Moonfind Research Jobs",
     product_id: "moonfind",
     kind: DomainPack,
+    app_runtime_identity: None,
     required_runtime_extensions: ["moonclaw"],
     book_templates: [
       @pack.contract_ref(

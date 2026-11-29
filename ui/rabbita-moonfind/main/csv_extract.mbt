@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, Eq)
 struct CsvExtract {
   columns : Array[String]
   rows : Array[CsvRow]
-} derive(Debug, Eq)
+}
 
 ///|
 // Project in source order, irrespective of selection click order. This never

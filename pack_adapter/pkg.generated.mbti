@@ -15,18 +15,21 @@ pub async fn submit(AdapterConfig, PackToolExecutionRequest) -> PackToolExecutio
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct AdapterConfig {
   workspace : String
-} derive(@debug.Debug)
+}
 pub fn AdapterConfig::new(String) -> Self
 
-type PackToolAttemptRecord derive(ToJson, @debug.Debug, @json.FromJson)
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
+type PackToolAttemptRecord
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PackToolExecutionRequest {
   binding : ToolBinding
-  config : Json
-  initial_input : Json?
-  outputs : Map[String, Json]
+  config : @json.Json
+  initial_input : @json.Json?
+  outputs : Map[String, @json.Json]
   request_id : String
   attempt_id : String
   idempotency_key : String
@@ -34,27 +37,30 @@ pub(all) struct PackToolExecutionRequest {
   run_id : String
   step_id : String
   evidence_path : String
-  attempt : Int
-  estimated_cost_micros : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  attempt : Int32
+  estimated_cost_micros : Int32
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PackToolExecutionResult {
   status : String
-  output : Json
+  output : @json.Json
   summary : String?
-  metrics : Json
+  metrics : @json.Json
   logs : Array[String]
   output_artifacts : Array[String]
   external_job_id : String
   compensable : Bool
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct PackToolReconciliation {
   status : String
   result : PackToolExecutionResult?
   error_kind : String
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct ToolBinding {
   pack_id : String
   product_id : String
@@ -65,9 +71,8 @@ pub(all) struct ToolBinding {
   idempotent : Bool
   evidence_outputs : Array[String]
   review_required : Bool
-} derive(ToJson, @debug.Debug, @json.FromJson)
+}
 
 // Type aliases
 
 // Traits
-

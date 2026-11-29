@@ -1,37 +1,41 @@
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidencePairValue {
   kind : String
   display : String
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidencePairRow {
-  record_number : Int
-  source_line : Int
+  record_number : Int32
+  source_line : Int32
   record_pointer : String
   values : Array[JsonEvidenceLensRow]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidencePairGroup {
-  pair_number : Int
+  pair_number : Int32
   first : JsonEvidencePairValue
   second : JsonEvidencePairValue
   scalar : Bool
-  count : Int
-  records : Array[Int]
+  count : Int32
+  records : Array[Int32]
   rows : Array[JsonEvidencePairRow]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
+#derive(Debug, Eq, FromJson)
 struct JsonEvidencePairs {
   first_pointer : String
   second_pointer : String
-  total : Int
-  scalar_count : Int
-  gap_count : Int
+  total : Int32
+  scalar_count : Int32
+  gap_count : Int32
   groups : Array[JsonEvidencePairGroup]
-} derive(Debug, Eq, FromJson)
+}
 
 ///|
 // Count observed pairs from two projections of the SAME lossless intake.
@@ -87,7 +91,7 @@ fn json_evidence_pairs(state : JsonEvidenceView) -> JsonEvidencePairs raise {
       pointer,
     )
   })
-  match @json.parse(json_evidence_pairs_text(responses.to_json().stringify())) {
+  match @json.parse(json_evidence_pairs_text(Json(responses).stringify())) {
     { "error": String(message), .. } => fail(message)
     { "pairs": pairs, .. } => @json.from_json(pairs)
     _ => fail("Two-field JSON breakdown is unavailable.")
@@ -97,8 +101,8 @@ fn json_evidence_pairs(state : JsonEvidenceView) -> JsonEvidencePairs raise {
 ///|
 fn json_evidence_pair_selection(
   pairs : JsonEvidencePairs,
-  number : Int,
-) -> Array[Int] raise {
+  number : Int32,
+) -> Array[Int32] raise {
   for group in pairs.groups {
     if group.pair_number == number {
       return group.records.copy()

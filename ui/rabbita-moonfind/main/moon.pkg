@@ -11,3 +11,11 @@ import {
 supported_targets = "js"
 
 pkgtype(kind: "executable")
+
+import {
+  "moonbit-community/rabbita/js",
+} for "wbtest"
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
