@@ -1,5 +1,7 @@
 # MoonFind
 
+[中文文档](README_CN.md)
+
 > **General research domain pack · evidence-backed delivery alpha.** Read the
 > [product contract](docs/PRODUCT_CONTRACT.md) for provider licensing,
 > hostile-document isolation, the closed loop and release gates.
