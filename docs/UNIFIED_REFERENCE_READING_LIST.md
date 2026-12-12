@@ -32,7 +32,7 @@ explorer. The existing import/save actions still use the local MoonFind host.
    Search is a trimmed, case-insensitive literal substring. It neither interprets
    regular expressions nor normalizes Unicode.
 4. Turn on **Same-DOI candidates only** to review potentially overlapping records.
-   Click **Inspect N same-DOI candidates** to open that exact DOI group; this
+   Click **Inspect N same-DOI candidates** to open that exact DOI group. This
    clears the previous text search and publication-year filters/order. Further searches narrow that group. The group
    is visible above the cards. **Clear reading-list filters** returns to all
    references in original source order. Toggling the candidates-only button clears an exact-group filter, keeping any publication-year window.
@@ -46,7 +46,7 @@ explorer. The existing import/save actions still use the local MoonFind host.
    for another local tool or collaborator without copying full source bodies.
 7. Save the brief and retain its dossier when you need the original bytes and
    host manifests. Downloading the reading list does not save the brief. An
-   unchanged prepared revision contributes its revision ID; a draft exports null.
+   unchanged prepared revision contributes its revision ID. A draft exports null.
 
 ## DOI candidates, not publication identity
 
@@ -74,14 +74,14 @@ The export contract is `moonfind.reference-reading-list.v1`. It preserves the
 selection capture's source slot, original filename/digest, format and original
 record number on every reference. Original CSL ID text and type are retained,
 including numeric IDs larger than JavaScript's safe integer range. Missing fields
-stay empty; absent abstracts are `metadata-only`. RIS fields not retained by the
-existing importer are not reconstructed. Source slots refer to the current brief;
-removing a capture updates the projection and slots immediately.
+stay empty. Absent abstracts are `metadata-only`. RIS fields not retained by the
+existing importer are not reconstructed. Source slots refer to the current brief.
+Removing a capture updates the projection and slots immediately.
 
 Digests are copied from retained selection metadata, not reverified by this UI.
 The JSON is a reading artifact, not a restorable dossier or a CSL/citation-style
 export. It contains matching metadata, supplied abstracts and contributing
-capture origins; review those before sharing. No original capture bodies,
+capture origins. Review those before sharing. No original capture bodies,
 unmatched reference cards or unrelated source descriptors are exported. This is
 not a claim that exported metadata is free of private information.
 
@@ -93,8 +93,8 @@ ordinary captures and are not guessed to be bibliographies. Each recognized
 capture retains the existing 32 KiB input bound. The eight-source/128 KiB brief
 limits remain unchanged. There is no additional top-N truncation.
 
-Filters are temporary UI state and survive source edits/reopening until cleared;
-the contents are recomputed from the current brief every time. **New blank brief**
+Filters are temporary UI state and survive source edits/reopening until cleared.
+The contents are recomputed from the current brief every time. **New blank brief**
 clears filters and sources. Pending host operations block reading-list actions.
 Links and markup are escaped text and are never opened, fetched or executed.
 No provider execution, full-text reading, scientific truth, research completion

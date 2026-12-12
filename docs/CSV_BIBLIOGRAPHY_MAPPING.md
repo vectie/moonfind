@@ -14,7 +14,7 @@ node scripts/csv_bibliography.mjs inspect --csv fixtures/csv-bibliography.csv
 ```
 
 Inspect prints exact header names and logical source record numbers. Header is
-record 1; the first data row is record 2. A quoted multiline cell is one record.
+record 1. The first data row is record 2. A quoted multiline cell is one record.
 Use `fixtures/csv-bibliography-plan.json` as an example and create your own plan:
 
 ```json
@@ -46,7 +46,7 @@ use JSON `null` to omit it. An absent column is an error, never an automatic gue
 One column cannot supply two mapped fields. `record_numbers` must explicitly list
 unique data records. The output follows original source order even if selection
 order differs. Source attribution, capture time and restrictions are supplied by
-the researcher; the CLI does not verify them or infer a retrieval history.
+the researcher. The CLI does not verify them or infer a retrieval history.
 
 ```sh
 node scripts/csv_bibliography.mjs preview \
@@ -62,11 +62,11 @@ node scripts/csv_bibliography.mjs convert \
 Read the preview before converting. It contains every selected reference, the
 original and CSL record numbers, missing/unmapped fields, availability labels,
 unselected source record numbers, unmapped columns and output sizes. The example
-selects source records 2 and 3; they become CSL records 1 and 2. The second record
+selects source records 2 and 3. They become CSL records 1 and 2. The second record
 has no abstract and is labelled `metadata-only`. Its 16-digit ID stays a string.
 
 Use a new output directory each time. Existing files, directories and symlinks
-are refused; there is no overwrite switch. All conversion validation happens
+are refused. There is no overwrite switch. All conversion validation happens
 before creating it. If a filesystem failure interrupts writing, retain the
 partial directory for inspection and retry into a different new directory.
 Only a final `manifest.json` marks a fully written bundle. The CLI never cleans
@@ -78,10 +78,10 @@ up previous output or edits either input file.
   columns and unselected rows. Its original filename is in provenance.
 - `references.csl.json`: an ordinary nonempty array of CSL reference objects.
 - `provenance.json`: source filename, origin, supplied capture time, restrictions,
-  SHA-256 digest, byte count, full header list and source data-record count;
-  explicit field-to-header/one-based-column mapping; requested selection order;
-  each output reference's CSL record, original CSV record, string ID,
-  availability and omission reasons; unselected records/unmapped columns; and
+  SHA-256 digest, byte count, full header list and source data-record count.
+  Explicit field-to-header/one-based-column mapping. Requested selection order.
+  Each output reference's CSL record, original CSV record, string ID,
+  availability and omission reasons. Unselected records/unmapped columns, and
   the derived CSL file's digest and byte count.
 - `manifest.json`: sizes and SHA-256 digests of those three files, plus limits
   on what this local conversion establishes. The manifest does not assert
@@ -89,7 +89,7 @@ up previous output or edits either input file.
 
 The complete original stays with the derived references. Projection is not
 redaction. Unselected rows, private curator notes and other unmapped cells are
-still in `source.csv`; review the complete bundle before sharing it. Spreadsheet
+still in `source.csv`. Review the complete bundle before sharing it. Spreadsheet
 formulas, markup, DOI values and URLs remain literal data and are never executed
 or fetched by the converter. Digest identity detects byte changes, not truth.
 
@@ -109,7 +109,7 @@ or fetched by the converter. Digest identity detects byte changes, not truth.
 
 No author is split into family/given names and no date/year is parsed or guessed.
 Nonblank optional values are preserved unchanged. Blank optional cells are
-omitted with a recorded `blank-cell` reason; explicit null mappings use `unmapped`.
+omitted with a recorded `blank-cell` reason. Explicit null mappings use `unmapped`.
 Abstract presence means `metadata-and-abstract`, never full text read or verified.
 
 Supported exact type values are `article`, `article-journal`, `book`, `chapter`,
@@ -127,13 +127,13 @@ collisions, are ambiguous and refused. Header lookup is otherwise exact.
 All source IDs, including unselected rows, must be nonblank, have no surrounding
 whitespace, and be unique after Unicode-NFC comparison. Original values are
 never normalized in output. Case-distinct IDs remain distinct. Missing or
-ambiguous IDs block the whole conversion; there is no row-number ID fallback.
-Plans must be UTF-8 JSON up to 16 KiB with exactly the documented keys; duplicate
+ambiguous IDs block the whole conversion. There is no row-number ID fallback.
+Plans must be UTF-8 JSON up to 16 KiB with exactly the documented keys. Duplicate
 JSON keys (including escaped spellings) are refused.
 
 Each derived CSL/provenance capture must fit 32 KiB. Select fewer records if an
 output exceeds that limit. Native CSL selection creates another capture with
-its own 32 KiB limit; a compact source can still expand into excessive card
+its own 32 KiB limit. A compact source can still expand into excessive card
 metadata. Existing eight-source and 128 KiB total brief limits continue to apply.
 
 ## Use the result in the existing MoonFind brief workflow
@@ -145,7 +145,7 @@ brief**. This adds the derived CSL file and the native `csl-selection.json`.
 Use **Choose local files** to add `source.csv` and `provenance.json` alongside
 those cards, and carry the supplied restrictions into the brief. These four
 captures retain both source and mapping provenance. Keep the local manifest for
-verification; importing it is optional and uses another source slot.
+verification. Importing it is optional and uses another source slot.
 
 The CLI does not call a native endpoint or save a brief. Only importing the CSL
 file would lose the original CSV/mapping trail from the saved dossier, so retain

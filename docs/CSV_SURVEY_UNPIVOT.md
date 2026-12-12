@@ -4,7 +4,7 @@ A local survey or experiment export often stores one respondent/trial per row
 and one question/measurement per column. Reshape explicitly chosen cells into
 an ordinary long-form CSV, so MoonFind's existing CSV explorer can search,
 compare and select answers across questions without manually copying cells.
-This dependency-free Node 20+ CLI runs offline. It prepares supplied data; it
+This dependency-free Node 20+ CLI runs offline. It prepares supplied data. It
 does not assess research quality, customer demand or statistical significance.
 
 ## Inspect, choose, preview, convert
@@ -39,21 +39,21 @@ Create your own plan using `fixtures/survey-unpivot-plan.json`:
 ```
 
 Each choice is explicit. Use exact header names and unique logical data record
-numbers. Header is record 1; quoted multiline fields do not increment the record
+numbers. Header is record 1. Quoted multiline fields do not increment the record
 number. Context may be empty. At least one question and one data record are
-required; context/question selections cannot overlap. Missing columns, duplicate
+required. Context/question selections cannot overlap. Missing columns, duplicate
 selections, unknown keys/contract versions and duplicate JSON keys fail closed.
-Source access must explicitly be `permitted`; denied or unavailable input is
-rejected, and supplied restrictions are preserved rather than inferred.
+Source access must explicitly be `permitted`. Denied or unavailable input is
+rejected, and supplied restrictions are preserved instead of being inferred.
 
 The fixture selects records 2 and 3, each with two questions, producing four
-rows. Both respondents have label `001`; they remain separate observations
+rows. Both respondents have label `001`. They remain separate observations
 because source record and question-column position identify the cell. The
 blank `handoff_minutes` response remains blank. The quoted multilingual note
 retains its embedded newline, comma and quotes. No formula is evaluated.
 
 The plan may list records/columns in any order. Output always follows original
-record order, then original question-column order; context columns likewise
+record order, then original question-column order. Context columns likewise
 follow source order. The preview displays every output row, omitted empty cells,
 unselected records, unused columns, restrictions and byte sizes.
 
@@ -80,7 +80,7 @@ unselected records, unused columns, restrictions and byte sizes.
 Only importing `answers.csv` would omit the original and mapping trail from the
 saved dossier. Companion files are not automatically attached by this CLI. The
 existing native pipeline has eight source slots, 32 KiB per capture and 128 KiB
-total. Native selection JSON has its own size bound; select fewer rows if needed.
+total. Native selection JSON has its own size bound. Select fewer rows if needed.
 The CLI itself does not call native endpoints, save a brief or claim UI delivery.
 See [CSV evidence tables](CSV_EVIDENCE_TABLES.md),
 [numeric category comparisons](CSV_CATEGORY_COMPARISONS.md) and the existing
@@ -95,25 +95,25 @@ See [CSV evidence tables](CSV_EVIDENCE_TABLES.md),
   Context values and answer strings are copied exactly. Question is the exact
   original header. Logical source locators are decimal one-based positions.
 - `provenance.json`: source origin, capture time, restrictions, supplied access,
-  digest/size/header list; exact validated plan; source-to-context header mapping;
-  digest/size/columns for the derived CSV; and compact row-map tuples. The
+  digest/size/header list. Exact validated plan. Source-to-context header mapping.
+  Digest/size/columns for the derived CSV, and compact row-map tuples. The
   `row_map_columns` array labels each tuple as output record, source record,
   source question column. Explicit arrays record omitted empty cells, unselected
   source records and unused source columns.
 - `manifest.json`: exact sizes and SHA-256 identities of the three files above.
-  It is written last; `complete` describes local bundle construction only.
+  It is written last. `complete` describes local bundle construction only.
 
 `keep` retains every chosen cell, including exactly empty and whitespace-only
 answers. `omit-empty` removes only the exact empty string and records its source
-cell position; spaces, tabs, newlines and literal `0` remain. Missing/ragged cells
+cell position. Spaces, tabs, newlines and literal `0` remain. Missing/ragged cells
 are rejected, never filled. An entirely empty result is rejected with advice to
 retain empties or choose other cells. No answer splitting, ID uniqueness rule,
 normalization, imputation, scoring, date/number conversion or inference occurs.
 Blank and repeated respondent labels are allowed because they are not identities.
 
-The original includes all hidden/private cells; this bundle is not redaction.
+The original includes all hidden/private cells. This bundle is not redaction.
 Formulas, HTML and URLs are inert text here. Spreadsheet software may execute
-formula-looking text on opening a CSV; import all columns as text when using
+formula-looking text on opening a CSV. Import all columns as text when using
 other tools. No URL, API, provider, gateway or remote source is contacted.
 Metadata and byte identity do not prove access rights, authenticity or truth.
 
@@ -128,15 +128,15 @@ than renamed or merged. Input bytes are never edited. Plans are at most 16 KiB.
 Selected records × selected question columns must be at most 512, even when
 omitting empty cells would produce fewer rows. The expanded column count
 (context plus four) must be at most 32. Expanded CSV UTF-8 size is counted before
-allocating the output table/string; each generated capture must fit 32 KiB.
+allocating the output table/string. Each generated capture must fit 32 KiB.
 Reduce the selected records, questions or repeated context fields if over limit.
 
 Conversion validates all input/output bounds before creating a new private
-output directory. Existing files/directories/symlinks are refused; no overwrite
+output directory. Existing files/directories/symlinks are refused. No overwrite
 or cleanup option exists. If writing is interrupted, keep the partial directory
 for inspection and retry into a different new directory. Missing final manifest
-means incomplete output. A manifest is not a filesystem durability guarantee;
-verify file digests after transferring/copying the bundle.
+means incomplete output. A manifest is not a filesystem durability guarantee.
+Verify file digests after transferring/copying the bundle.
 
 ## Verification boundary
 

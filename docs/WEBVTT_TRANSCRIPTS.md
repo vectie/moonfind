@@ -2,7 +2,7 @@
 
 Use the brief studio’s **Time-coded interview quotations** panel to turn a
 local caption/transcript export into readable, source-anchored quotations for a
-bounded research question. This is local text preparation; no model, media file,
+bounded research question. This is local text preparation. No model, media file,
 remote fetch, audio transcription, speaker identification or factual verification
 runs. The synthetic example is `fixtures/interview-transcript.vtt`.
 
@@ -28,31 +28,31 @@ runs. The synthetic example is `fixtures/interview-transcript.vtt`.
 6. Complete the existing brief fields and use **Save prepared brief**. On reopen,
    select the retained `.vtt.txt` in **Reopen a loaded transcript** to inspect it
    again. The saved Markdown remains an ordinary source. Search/selection itself
-   is temporary; it is not a separate notebook or a saved research finding.
+   is temporary. It is not a separate notebook or a saved research finding.
 
 The report is readable Markdown with indented, literal quotation blocks. Each
 quotation has one-based source cue and timing-line locators, integer start/end
 milliseconds, the original timing line (including settings), cue identifier and
 speaker annotation. It includes the brief/source slot, name, supplied origin and
 capture time. A matching unchanged prepared host snapshot contributes its
-recorded digest and revision; otherwise both are explicitly null. No digest is
+recorded digest and revision. Otherwise, both are explicitly null. No digest is
 invented or treated as proof that the words were spoken.
 
-The original contains all supplied material; the report contains only chosen
+The original contains all supplied material. The report contains only chosen
 cues. Choosing quotations is not redaction of the source dossier. Review private
 interview material before sharing either file. Source text is never inserted as
 HTML: tags, entities, embedded instructions and non-voice markup stay literal.
-Only the first leading WebVTT `<v Speaker>` annotation is used as a speaker label;
-additional speaker markup remains visible in the original cue payload.
+Only the first leading WebVTT `<v Speaker>` annotation is used as a speaker label.
+Additional speaker markup remains visible in the original cue payload.
 
 ## Supported text subset and limits
 
 - A WEBVTT header, optional header metadata, and a blank separator are required.
 - Cue identifiers are optional. Timing uses `mm:ss.mmm` or `hh:mm:ss.mmm`, with
   up to 99 hours and minute/second fields from 00 to 59. End must follow start.
-- Cue start times must be nondecreasing; overlapping intervals are supported.
+- Cue start times must be nondecreasing. Overlapping intervals are supported.
 - Multiline cue payload is supported and displayed literally. Parsing normalizes
-  line endings for display only; stored source bytes are untouched.
+  line endings for display only. Stored source bytes are untouched.
 - NOTE, STYLE and REGION blocks are counted and skipped from quotations. Their
   complete bytes remain in the original. This is not a subtitle renderer.
 - `X-TIMESTAMP-MAP` in the header is rejected. Locators are local transcript times,
@@ -61,7 +61,7 @@ additional speaker markup remains visible in the original cue payload.
 - Each source is at most 32 KiB and the transcript has at most 512 cues. Existing
   dossier bounds remain eight sources and 128 KiB total. Source filenames remain
   safe, at most 160 characters after the explicit `.txt` mapping.
-- Import requires one available slot; adding a report requires another slot and
+- Import requires one available slot. Adding a report requires another slot and
   the report must itself fit 32 KiB. If it is too large, select fewer cues or
   download the report separately. The original/selection remains intact on error.
 
@@ -83,6 +83,6 @@ quotes and line/time locators back to the exact original bytes. Focused prior
 brief, JSON and reading-note regressions are separate recorded checks.
 
 No native host persistence or actual browser disk-save was executed in this
-round; host replies are synthetic fixtures. No graphical browser, audio/video,
+round. Host replies are synthetic fixtures. No graphical browser, audio/video,
 provider, scientific validation or cumulative runtime acceptance is claimed.
 Cumulative qualification remains R50.

@@ -10,7 +10,7 @@
   aliases, DOI/URL, and multiline abstract parsed. `GARCÍA` returned records 1
   and 3 in both UI filtering and the HTTP intake API.
 - Selection, save, reopen and dossier download: passed. Exported original RIS
-  matched the fixture byte for byte; the selection JSON contained only 1 and 3.
+  matched the fixture byte for byte. The selection JSON contained only 1 and 3.
 - `moon fmt`, regenerated public interfaces, and `git diff --check`: completed.
 
 The UI test supplies file-picker completion to the real compiled reducer and
@@ -19,5 +19,5 @@ session, whole-suite test claim, remote citation provider, live research or
 paid API is included. Existing compiler deprecation warnings remain.
 
 See [usage and reproduction](RIS_BIBLIOGRAPHIES.md). The two small `.mbtx`
-helpers package the built UI and exercise the host; they do not alter providers
+helpers package the built UI and exercise the host. They do not alter providers
 or repository dependencies.

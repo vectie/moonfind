@@ -21,13 +21,13 @@ JSON Pointer and can inspect paths absent from every record.
 3. Choose **Replace selection: missing · 1 / 5**. Source record 4 is now the
    entire selection. Any prior selection is replaced and the search is cleared,
    making the selected row visible again. Inspect its original `/observations/3`
-   locator. `null` selects record 1; `empty-string` selects record 2. The string
+   locator. `null` selects record 1. `empty-string` selects record 2. The string
    category selects both `unknown` and a single space, without trimming them.
 4. Use **Preview selected JSON extract** and its existing download action to
    retain source provenance, or **Add selected JSON records to brief** to create
    a derived source using the existing save/reopen path. The original capture
    remains untouched. All fields of selected records are included.
-5. For a mixed-type check, open `count`. Number selects records 1 and 2; string
+5. For a mixed-type check, open `count`. Number selects records 1 and 2. String
    selects record 3. Existing **Preview selected raw NDJSON records** preserves
    the exact integer `9007199254740993`. No float conversion occurs in coverage.
 6. The same controls work after **Explore loaded JSONL lines** or **Import JSONL /
@@ -38,20 +38,20 @@ JSON Pointer and can inspect paths absent from every record.
 
 - The denominator is every record in the explored array or JSONL capture,
   irrespective of search and selection. Nested objects/arrays remain single
-  top-level values; nested fields are not inspected recursively.
+  top-level values. Nested fields are not inspected recursively.
 - Each field partitions the source records into exactly eight disjoint groups:
   missing, null, empty-string, string (nonempty), number, boolean, array, object.
-  Zero and negative zero are numbers; false is boolean; `[]` and `{}` are present
+  Zero and negative zero are numbers. False is boolean. `[]` and `{}` are present
   containers. A whitespace-only string is nonempty. No truthiness coercion occurs.
 - Field names retain first-seen order. Empty names and names containing `/`, `~`,
   Unicode or prototype-like words are literal labels. Record ordering is original
   source order, and repeated identical source objects remain separate records.
 - A zero-count category deliberately clears selection. Search is also cleared.
-  Existing **Select matching JSON records** still adds to selection instead;
-  category buttons explicitly say **Replace selection** to distinguish them.
+  Existing **Select matching JSON records** still adds to selection instead.
+  Category buttons explicitly say **Replace selection** to distinguish them.
 - Coverage and selections are temporary. Switching source/pointer or replacing
   the loaded source resets exploration through the existing guards. Saving or
-  reopening does not persist a coverage selection; add an extract and save it
+  reopening does not persist a coverage selection. Add an extract and save it
   when the selected evidence needs to be retained.
 - The existing 32 KiB source, 512-record, 32-field and 32-level nesting limits
   apply. Empty arrays or records with no fields do not invent fields/categories.
@@ -79,8 +79,8 @@ MoonBit files: lossless JSON/JSONL intake, field grouping and selection, existin
 NDJSON output and reimport. They cover the documented fixture, every category,
 source denominators, literal field names, source locators, hidden selections,
 empty data, nonmutation, lossless numeric spellings and the maximum shape.
-Separately named source-wiring checks inspect the UI and reducer connections;
-they do not execute MoonBit wrappers, reducers or rendering.
+Separately named source-wiring checks inspect the UI and reducer connections.
+They do not execute MoonBit wrappers, reducers or rendering.
 
 MoonBit compilation, a graphical browser, the file picker, real disk downloads,
 native host save/reopen and provider/full-product execution were not run here.

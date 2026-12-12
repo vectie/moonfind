@@ -2,7 +2,7 @@
 
 MoonFind follows the MoonSuite product implementation standard v2 as a
 **general evidence-backed research domain pack**. Specializations and curated series
-remain domain-owned; MoonClaw and MoonFlow are referenced through typed ports,
+remain domain-owned. MoonClaw and MoonFlow are referenced through typed ports,
 not reimplemented.
 
 | Standard responsibility | MoonFind path | Boundary |
@@ -19,7 +19,7 @@ not reimplemented.
 The Rabbita package separates the goal journey (`journey.mbt`), series catalog
 (`series_views.mbt`) and semantic line icons (`ui_icons.mbt`) from the detailed
 research workbenches. The selector consumes the host-published
-`moonsuite.series-use-case.v1` catalog; choosing a template never executes its
+`moonsuite.series-use-case.v1` catalog. Choosing a template never executes its
 desired graph. MoonDesk must create a run-bound handoff before MoonFlow may
 consider it executable.
 

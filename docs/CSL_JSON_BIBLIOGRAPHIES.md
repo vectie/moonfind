@@ -32,7 +32,7 @@ unrun qualification gate for that development slice.
    an option's strongest local capture. Cite its key or item ID in your notes,
    record unknowns and the next experiment, and export Markdown/restorable JSON.
    Both exports retain the exact source basis. An abstract is a lead for further
-   review; it does not establish a verified result or a read full text.
+   review. It does not establish a verified result or a read full text.
 
 The sample supports a user-authored comparison of contact sensing and tactile
 mapping. It contains invented references and is not scientific evidence.
@@ -46,28 +46,28 @@ Each item needs a nonblank string or numeric `id` and a nonblank `type`.
 
 Cards read:
 
-- `citation-key` (optional; the ID is its display fallback), `title`, `type`
+- `citation-key` (optional, the ID is its display fallback), `title`, `type`
 - `author` and `editor` arrays, with literal organization names or family/given
   names, name particles and suffixes
 - `issued.date-parts` with one date or a two-date range, each with 1–3 string or
-  numeric parts; otherwise `issued.literal` or `issued.raw`
+  numeric parts. Otherwise, `issued.literal` or `issued.raw`
 - `container-title` (falling back to `publisher`), `keyword`, `DOI`, `URL`, `abstract`
 
 The field mapping follows the [CSL input data schema](https://raw.githubusercontent.com/citation-style-language/schema/master/schemas/input/csl-data.json).
 This importer is a useful subset, not a complete CSL schema validator or citation
 style processor. Formatting markup is shown as source text in the cards. Unknown
 fields, other contributor roles, attachments, date season/circa flags and all
-original values stay in the unchanged source; they are not expanded into cards.
+original values stay in the unchanged source. They are not expanded into cards.
 It never fetches the links or imports attachment contents. Generic JSON captures
 remain available through the existing local-source chooser.
 
 The selection stores one-based original record positions and lossless ID text
 plus `item_id_kind` (`string` or `number`). This avoids JavaScript rounding of
 large numeric IDs while preserving the original type. Citation keys need not be
-unique; record positions identify the selection. Exact duplicate IDs, malformed
+unique. Record positions identify the selection. Exact duplicate IDs, malformed
 known-field shapes and incomplete JSON produce an error instead of partial cards.
 Missing titles use an explicit untitled fallback. Missing abstracts are labelled
-`metadata-only`; present abstracts are `metadata-and-abstract`.
+`metadata-only`. Present abstracts are `metadata-and-abstract`.
 
 Existing brief limits apply: eight source slots, 32 KiB per capture, 128 KiB total.
 A bibliography uses two slots. If the normalized selection exceeds 32 KiB, select

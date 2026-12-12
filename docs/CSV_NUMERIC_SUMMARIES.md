@@ -11,7 +11,7 @@ guessed, and the supplied observations are not validated by summarizing them.
    search-column selector. Selected scope includes selected records hidden by
    search. Projected output columns do not affect this summary.
 2. Inspect the scoped, numeric, blank and invalid counts. Minimum, maximum, sum
-   and mean describe only numeric cells; a blank or invalid cell is never zero.
+   and mean describe only numeric cells. A blank or invalid cell is never zero.
 3. Use **Inspect contributing or excluded source records** to show numeric,
    blank, invalid, minimum or maximum records. All ties are shown. The table
    retains every original column and logical source-record number. Excluded
@@ -23,7 +23,7 @@ guessed, and the supplied observations are not validated by summarizing them.
    `moonfind.csv-numeric-summary.v1` file contains scope/search settings, the
    selected column, every scoped record and original cell string, parsed values,
    reasons for exclusions, statistics and the complete original source capture.
-   It includes hidden/unselected data too. Review before sharing; it is not
+   It includes hidden/unselected data too. Review before sharing. It is not
    redaction. A requested browser download does not prove the file was saved.
 
 Try [the synthetic measurement table](../fixtures/numeric-measurements.csv).
@@ -39,25 +39,25 @@ Accepted tokens are ASCII decimal numbers with an optional sign, a decimal
 point and an optional e/E exponent with an optional sign. At least one mantissa
 digit is required, and an exponent needs digits. Examples: `+12`, `.5`, `1.`,
 `-0.25`, `0010.00`, `1e3`. Outer ASCII space, tab, CR and LF padding is ignored
-for parsing; exact original text is retained. All other characters are rejected.
+for parsing. Exact original text is retained. All other characters are rejected.
 
 - `1,000`, `1,5`, `12%`, `$12`, `12ms`, hex, digit separators, Unicode digits,
   non-ASCII minus signs, nonbreaking spaces, NaN and Infinity are not numbers.
 - Empty and ASCII-whitespace-only cells are `blank`. Invalid grammar is
-  `not_decimal`; overflow or parse-range failure is `out_of_range`; a nonzero
+  `not_decimal`. Overflow or parse-range failure is `out_of_range`. A nonzero
   mantissa rounded all the way to zero is `underflow_to_zero`.
 - Finite values use IEEE-754 binary64. Decimal fractions, very large integers
   and very small numbers may round. This is approximate exploratory arithmetic,
   not exact decimal accounting. No unit conversion, units inference, weighting,
   scientific precision, financial correctness or locale coercion is promised.
-- Sum uses Neumaier compensated addition in source order; mean is that sum
+- Sum uses Neumaier compensated addition in source order. Mean is that sum
   divided by the numeric count. If the running sum/correction overflows, sum and
   mean are unavailable, even if later cancellation could make an exact sum
   finite. Min/max remain available. Min/max ties compare parsed binary64 values.
 - With no numeric cells, all statistics are unavailable (`null` in JSON), never
-  invented zeroes. Every statistic key is present; blank/invalid cells also retain
+  invented zeroes. Every statistic key is present. Blank/invalid cells also retain
   an explicit `value: null`. Real zero values produce zero statistics normally. Arithmetic
-  on representable values can still round or underflow; compensation is not a
+  on representable values can still round or underflow. Compensation is not a
   proof of exactness.
 
 Record 1 is the header. Quoted multiline cells occupy one logical record. The
@@ -67,14 +67,14 @@ truncating the summary. Blank and invalid values remain visible in every scope.
 ## Retention and qualification
 
 The numeric summary is session-only. A new import resets the chosen numeric
-column, scope and drill-down; adding a selection to the brief clears intake as
+column, scope and drill-down. Adding a selection to the brief clears intake as
 before. A new blank brief clears it. Saving the brief does not retain numeric
 exploration state or silently add the summary as a source. Download first if
 you want to keep the result. Pending host actions block numeric actions, and
 old import replies cannot populate a newer brief.
 
 The summary preserves exact imported bytes as `content_hex` and supplied
-metadata; it does not freshly verify a digest or establish authenticity. It is
+metadata. It does not freshly verify a digest or establish authenticity. It is
 a reading artifact, not a retained native revision, representative sample,
 statistical-significance claim, source-rights approval or research completion.
 No provider, additional endpoint, dependency or remote service is involved.

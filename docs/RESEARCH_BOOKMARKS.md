@@ -18,7 +18,7 @@ metadata, not evidence that its destination was read or that a claim is true.
 3. Search `clinic`, then **Select matching records**. Alternatively, open
    **Select a JSON evidence cohort**, set the first field to `/folder_path/1`,
    the exact scalar value to `"Clinic / pilots"`, preview, then replace selection
-   with matching records. The slash is part of a folder title; path arrays retain
+   with matching records. The slash is part of a folder title. Path arrays retain
    it without inventing another folder level.
 4. Preview or download selected CSV. Its default columns contain title, URL,
    full folder-path array, supplied add date and description, together with field
@@ -26,10 +26,10 @@ metadata, not evidence that its destination was read or that a claim is true.
    the existing CSV exporter. Change field pointers if you need tags or dates.
 5. Download the complete selected JSON records, or **Add selected JSON records
    to brief**. Both retain exact individual bookmark and folder identities. The
-   latter adds a third ordinary source; it does not remove unselected originals.
+   latter adds a third ordinary source. It does not remove unselected originals.
 6. Reopen the browser-local draft normally. With the existing native save/open
    workflow, select the retained `.bookmarks.json` source and `/bookmarks` again.
-   The focused tests simulate native protocol replies; they do not newly qualify
+   The focused tests simulate native protocol replies. They do not newly qualify
    native persistence or provider execution.
 
 You can explore `/folders` separately to inspect folder descriptions and exact
@@ -49,7 +49,7 @@ Duplicate URLs and equal-named folders are never deduplicated or merged.
   `TAGS`, description, source ordinal and HTML line. Folder titles, descriptions,
   add/modified dates and locators are retained separately.
 - Dates remain strings, including unknown, nonnumeric or very large values.
-  Missing values are `null`; empty supplied strings remain empty. No date or
+  Missing values are `null`. Empty supplied strings remain empty. No date or
   time-zone inference, URL normalization, destination validation or identity
   attestation occurs. Source lines count CRLF, CR and LF as one delimiter.
 - Entity decoding supports amp, lt, gt, quot, apos, nbsp and valid numeric
@@ -57,7 +57,7 @@ Duplicate URLs and equal-named folders are never deduplicated or merged.
   removes a final description newline plus trailing indentation from the export.
   The original retains all markup, comments, whitespace and other attributes.
 - Unprojected attribute names are listed. Icon data, toolbar flags, custom
-  attributes and other values remain only in the original; no icon is rendered.
+  attributes and other values remain only in the original. No icon is rendered.
 
 This is deliberately not a general HTML parser. Arbitrary pages, scripts,
 styles, embedded elements inside titles/descriptions, arbitrary declarations,
@@ -67,9 +67,9 @@ Firefox JSON/JSONLZ4 backups, browser databases, live browser access and URL
 fetching are not part of this importer. Rejected files remain on the user's disk.
 
 Mozilla documents its [HTML bookmark export](https://support.mozilla.org/en-US/kb/export-firefox-bookmarks-to-backup-or-transfer).
-That describes obtaining a file; it is not a claim that every browser version or
+That describes obtaining a file. It is not a claim that every browser version or
 every variant of bookmark HTML has been qualified here. Use a small permitted
-export; larger files or unsupported variants need preparation outside this tool.
+export. Larger files or unsupported variants need preparation outside this tool.
 
 ## Boundaries, recovery and privacy
 
@@ -86,7 +86,7 @@ addresses. Nothing is opened, fetched, subscribed to or executed. Selection and
 CSV projection do not remove private fields from the original: titles, URLs,
 query strings, bookmark descriptions and full original metadata may be sensitive.
 Review files before sharing. A successful download request does not prove the
-browser saved it to disk; failed downloads leave the source and choices intact.
+browser saved it to disk. Failed downloads leave the source and choices intact.
 
 This is a local intake/exploration slice of **MOONFIND-UC02/B02** and openable
 selected-file preparation under **UC04/B04**. It does not qualify licensed access,

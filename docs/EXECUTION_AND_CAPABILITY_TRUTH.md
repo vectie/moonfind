@@ -21,7 +21,7 @@ The Rabbita operator path is intentionally two-part:
    `.moonsuite/products/moonfind/runs/<run-id>/run.json`. Its digest uses
    MoonClaw's exact byte convention: SHA-256 each persisted file, render
    `<ref>|<sha256:digest>`, join identities with a newline, then SHA-256 the
-   aggregate. JSON is parsed from those same bytes; it is never re-serialized
+   aggregate. JSON is parsed from those same bytes. It is never re-serialized
    to invent the invocation digest.
 3. Before submission, the host appends the `prepared` and `submitting`
    revisions to
@@ -35,9 +35,9 @@ The Rabbita operator path is intentionally two-part:
    `moonclaw.mooncode.v1` command. Rabbita creates/configures a MoonClaw Cowork
    session and submits that command through the existing `/messages` path.
 7. The returned Cowork session and run IDs are appended before polling.
-   Restart recovery reloads those IDs; it does not create a replacement run.
+   Restart recovery reloads those IDs. It does not create a replacement run.
    The browser posts only a
-   `moonfind.moonclaw-session-checkpoint-request.v1`; the trusted host appends
+   `moonfind.moonclaw-session-checkpoint-request.v1`. The trusted host appends
    the session immediately, reads the runtime receipt when a run appears, adds
    its own observation time and durable result reference, and appends the typed
    run observation.
@@ -103,7 +103,7 @@ Before writing command evidence, the adapter persists the complete immutable
 request and planned output below
 `.moonsuite/products/moonfind/pack-tool-attempts/<idempotency-digest>/`.
 Submission replay returns the stored result. Reconciliation never creates a
-missing attempt; it either resumes the same deterministic local materialization
+missing attempt. It either resumes the same deterministic local materialization
 or returns `unknown`. Evidence is restricted to the exact
 `records/moonclaw-commands/<idempotency-digest>.json` path and symbolic-link
 escapes are rejected.
@@ -142,22 +142,22 @@ production/edit/review/delivery chain.
 `moonflow.capability-catalog.v1`. Its gap suggestions come only from catalog
 operations for the requested product. `importable_graph` is `None` unless all
 stages match exact product, version, schema, authority, required-claim ceiling,
-and health identities; `require_importable_graph` fails closed on any gap. A
+and health identities. `require_importable_graph` fails closed on any gap. A
 single missing or expired operation produces diagnostics but no partial
 MoonFlow work model.
 
 MoonBook supplies wiki functionality, so `understand-needs` is not a phantom
-MoonWiki product. MoonClaw supplies the only agent runtime; both the wiki check
+MoonWiki product. MoonClaw supplies the only agent runtime. Both the wiki check
 and software construction use its exact generic goal operation, with roles
-`wiki` and `mooncode`, rather than phantom runtimes.
+`wiki` and `mooncode`, instead of phantom runtimes.
 
 MoonFlow is the execution engine. MoonGate supplies policy/catalog support and
-MoonLib supplies shared contracts; neither is a domain work item. MoonEdit and
+MoonLib supplies shared contracts. Neither is a domain work item. MoonEdit and
 MoonLeaf are libraries. MoonFish is intentionally excluded from this robotics
 book. The graph issues no physical command and no publication request. Its
 terminal boundary is MoonRobo readiness observation plus MoonMoon simulation,
 immutable MoonCast build/client/final evidence, and a named MoonChat authority
-decision; only then may MoonBook Bookkeeper close the outcome.
+decision. Only then may MoonBook Bookkeeper close the outcome.
 
 The template `source_digest` is the SHA-256 of the canonical desired graph with
 that self-referential field omitted. `publish-robotics-graph` parses the current
@@ -178,11 +178,11 @@ the whole publication before the target `flow/` directory is created.
 
 Publication also requires an explicit compiled capability catalog and canonical
 evaluation timestamp. The bound v2 intent is preserved as
-`flow/desired-graph.json`; `flow/work-graph.json` is the projected
+`flow/desired-graph.json`. `flow/work-graph.json` is the projected
 `moonsuite.work-model.v1` (`items`, not desired `stages`). Missing, expired,
 authority-drifted, schema-drifted, or claim-exceeding operations therefore fail
 before any target file is created. The publisher also snapshots the exact
-catalog used for projection at `flow/capability-catalog.json`; MoonDesk passes
+catalog used for projection at `flow/capability-catalog.json`. MoonDesk passes
 that snapshot and a new server-generated evaluation timestamp back to
 MoonFlow's conformant validator before import. A synthetic or expired snapshot
 remains non-production evidence and fails according to its own health window.
@@ -201,7 +201,7 @@ physical readiness.
 
 MoonCast's two `external-effect` stages are bounded provider-generation calls
 (`asset-factory.generate` and `production-coordinator.run-pending`). Each
-requires an explicit provider grant and records `publication: false`; neither
+requires an explicit provider grant and records `publication: false`. Neither
 authorizes distribution or a physical effect.
 
 ## Installation health

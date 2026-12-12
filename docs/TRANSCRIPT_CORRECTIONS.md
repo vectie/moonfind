@@ -14,7 +14,7 @@ transcript. No media is loaded and no correction is asserted to match speech.
    `Five minutes.` with `Fifteen minutes.`. This is a synthetic user correction,
    not a verified finding. Leave the other text as supplied.
 3. Choose **Apply cue correction**. Expand **Compare changed cue 3** to inspect
-   both versions. **Cancel cue edit** abandons only current typing; previously
+   both versions. **Cancel cue edit** abandons only current typing. Previously
    applied corrections stay. **Restore original cue 3** removes that correction.
 4. **Download revised VTT / SRT** requests a complete reusable caption file.
    It includes unselected cues and all original non-cue content, with only the
@@ -43,10 +43,10 @@ Changing one cue numbered `42` does not alter another cue also numbered `42`.
   original payload delimiter is used between the new lines (or the timing-line
   delimiter when the original last line was unterminated). The final payload
   delimiter retains its original spelling or absence. New line counts can move
-  subsequent physical line locators; revised quotations use the reparsed lines.
+  subsequent physical line locators. Revised quotations use the reparsed lines.
 - Nonempty text is required. Blank/whitespace-only lines, timing arrows and
   binary controls are refused because they can break the supported cue syntax.
-  Unsupported or oversized changes remain in the editor for repair; no partial
+  Unsupported or oversized changes remain in the editor for repair. No partial
   source is added.
 - WebVTT speaker annotations can be edited as literal text. Search and the
   supplied speaker label update after retaining the revised capture. No identity
@@ -60,16 +60,16 @@ starting a new brief or opening another saved brief clears the correction editor
 Same-draft Save replies, including incomplete or failed saves and retries, keep
 the current applied corrections and uncommitted typing in this session. An
 incomplete Open also keeps them until a saved brief is successfully opened.
-The transcript source picker refuses to replace an active correction session;
-retain or explicitly discard changes first. Apply or cancel current typing
+The transcript source picker refuses to replace an active correction session.
+Retain or explicitly discard changes first. Apply or cancel current typing
 before downloading, retaining, restoring a cue or editing another cue.
 
 A revised source must stay within the existing 32 KiB input limit. Retaining
 uses one of eight source slots and the dossier must remain within 128 KiB.
 If there is no room, the editor remains available for a separate download.
 The retained origin includes the prior attribution and must fit the existing
-2,000-character origin limit; otherwise download remains available.
-Retaining opens a fresh correction session on the new capture; it does not reuse
+2,000-character origin limit. Otherwise, download remains available.
+Retaining opens a fresh correction session on the new capture. It does not reuse
 an earlier host digest or claim the revised wording was in the original source.
 Repeated downloads do not append sources. A failed download leaves edits and
 selection available for retry. A successful request alone does not prove a
@@ -83,7 +83,7 @@ reports identify the revised source and its user-edited attribution.
 
 A complete revised transcript preserves private unselected text and original
 non-cue blocks. A selected quotation report is not redaction of the dossier.
-MoonFind displays supplied markup literally; an external caption player may
+MoonFind displays supplied markup literally. An external caption player may
 interpret caption markup. Review files before sharing or opening in other apps.
 This tool does not publish files, contact providers, run media transcription,
 verify speech, grant review authority or complete a research delivery.

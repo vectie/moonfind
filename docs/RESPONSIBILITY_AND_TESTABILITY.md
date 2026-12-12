@@ -31,7 +31,7 @@ activation, or experiment execution.
   stages.
 - `ResearchExecutionRecordV1` is an append-only projection across capability
   submission and the subsequent Cowork run. A successful capability receipt
-  is only `command-ready`; only the persisted Cowork result can become
+  is only `command-ready`. Only the persisted Cowork result can become
   `needs-review`.
 - `project_desired_graph` produces catalog-derived gaps and no importable
   MoonFlow graph until every desired stage has an exact healthy binding.

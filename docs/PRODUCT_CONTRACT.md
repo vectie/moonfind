@@ -18,7 +18,7 @@ review candidate alone is not a completed delivery. The general
 the brief and the required delivery evidence. The first runtime slice saves
 jobs, plans and runs them through MoonClaw, and exposes real output files. The host can
 issue a manifest after checking actual bytes, file references, and submitted
-criterion receipts. That is ready for researcher review; the host does not
+criterion receipts. That marks the bundle ready for researcher review. The host does not
 assert that the research claims themselves are true.
 
 ## Ownership
@@ -70,7 +70,7 @@ job brief → permitted evidence → MoonClaw work → cited draft
 → MoonBook outcome binding → optional Bookkeeper Three-Gap learning
 ```
 
-Every transition uses a versioned portable receipt; no sibling source checkout
+Every transition uses a versioned portable receipt. No sibling source checkout
 is an integration contract.
 
 ## Verification
@@ -87,8 +87,8 @@ recovery and evidence-location quality.
 
 The robotics composition stops at a named digital-deliverable authority
 decision. It deliberately excludes physical robot commands, publication, and
-the MoonFish finance domain. MoonFlow executes; MoonGate and MoonLib support;
-MoonEdit and MoonLeaf remain libraries.
+the MoonFish finance domain. MoonFlow executes, MoonGate and MoonLib support it,
+and MoonEdit and MoonLeaf remain libraries.
 
 ## Release gates and next milestones
 
@@ -98,7 +98,7 @@ MoonEdit and MoonLeaf remain libraries.
 2. Complete a general job through MoonClaw in a real workspace, persist
    its session, proposal and run identities, and reconcile after restart.
 3. Complete the exact requested files, evidence links and acceptance-check
-   receipts in live jobs; inspect the host-issued SHA-256 manifest and open path.
+   receipts in live jobs. Inspect the host-issued SHA-256 manifest and open path.
 4. Continue live qualification on additional real research briefs. The four
    job shapes pass the shared multi-file delivery test. Live literature,
    local-corpus, comparison, and humanoid jobs have produced multi-file
@@ -118,7 +118,7 @@ The brief studio imports a bounded saved RSS 2.0 file into an unchanged XML text
 capture and structured items that open directly in the existing JSON explorer.
 Researchers can search, compare supplied fields, select items, project a CSV and
 append an extract to the brief. Dates, author strings and URLs remain unverified
-supplied metadata; descriptions remain literal text. No article, enclosure,
+supplied metadata. Descriptions remain literal text. No article, enclosure,
 stylesheet, external entity or feed is fetched. See
 [Local RSS research feeds](LOCAL_RSS_RESEARCH.md) for the exact supported subset,
 limits, extension gaps and recovery behavior. This is source preparation, not a
@@ -136,7 +136,7 @@ The supported subset is UTF-8/US-ASCII `text/plain`, including 7bit, 8bit,
 base64 and quoted-printable transfer encodings, plus mixed/alternative MIME
 containers (32 parts, four nested levels). Common UTF-8 encoded subject and
 address words are decoded. Each email and each resulting capture must fit
-32 KiB; importing consumes two of eight brief source slots. The existing
+32 KiB. Importing consumes two of eight brief source slots. The existing
 128 KiB total dossier limit also applies when saving. Malformed, encrypted,
 unsupported-charset and HTML-only messages fail without adding partial sources.
 
@@ -145,7 +145,7 @@ not extracted or opened. Their bytes, private headers (including Bcc), and
 encoded content remain in the original capture and any complete dossier.
 This is not redaction. Review both captures before saving or sharing.
 Email headers are supplied evidence, not authenticated sender/date assertions.
-Links and embedded instructions are literal inert text; no remote image loading.
+Links and embedded instructions are literal inert text, with no remote image loading.
 
 Focused decoder/picker tests: `node --test scripts/test_email_source.mjs`.
 Compiled UI/controller tests: `moon test --target js --filter "*email*"` in
@@ -156,7 +156,7 @@ Compiled UI/controller tests: `moon test --target js --filter "*email*"` in
 The CSV explorer can pin two complete parsed tables and create an ordinary
 inner/left joined CSV with explicit exact-text keys and selected appended right
 fields. Right nonempty keys must be
-unique; empty keys never match; repeated left rows stay distinct. Match,
+unique, empty keys never match, and repeated left rows stay distinct. Match,
 unmatched, empty and duplicate counts are visible before adoption through the
 existing CSV intake. Selected evidence retains both originals, readable lineage,
 joined CSV and normal selection companion within existing source limits. See
@@ -168,8 +168,8 @@ composition, not verification, provider research, fuzzy matching or a new schema
 Dossier search and arbitrary loaded captures can feed a browser-local collection
 of exact line-range quotations. Researchers label supporting/conflicting/context
 passages or open questions and write interpretations without changing source text.
-An openable Markdown memo includes every collected quote and source locator;
-complete collection JSON retains original capture bytes. Source replacement keeps
+An openable Markdown memo includes every collected quote and source locator.
+Complete collection JSON retains original capture bytes. Source replacement keeps
 historical quotations separate. See [Evidence passage memo](EVIDENCE_PASSAGE_MEMO.md).
 This is local research assembly, not provider synthesis, native manifest delivery,
 scientific acceptance, market validation or cross-product authority.
@@ -182,14 +182,14 @@ folder identity, title paths, source lines, duplicate URLs, supplied timestamps
 and descriptions connect to existing JSON exploration, exact folder cohorts,
 selected JSON/CSV output and dossier persistence. See
 [Research bookmarks](RESEARCH_BOOKMARKS.md) for the supported subset and bounds.
-Only bookmark metadata was supplied; destinations have not been fetched or read.
+Only bookmark metadata was supplied. Destinations have not been fetched or read.
 No browser account, existing bookmark store, review authority or provider is used.
 
 ### Transcript correction working copies
 
 The existing WebVTT/SRT quotation panel supports user-edited cue text with
 original/revised comparison, complete revised caption-file download and retention
-as a new ordinary source. Cue identity and timing stay unchanged; the original
+as a new ordinary source. Cue identity and timing stay unchanged, and the original
 capture and non-cue content are preserved. Revised sources feed ordinary search
 and timecoded quotation output, clearly attributed as user-edited text. See
 [Transcript corrections](TRANSCRIPT_CORRECTIONS.md) for the session-only editor,

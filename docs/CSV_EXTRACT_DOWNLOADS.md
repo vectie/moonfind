@@ -3,7 +3,7 @@
 The local-corpus explorer can download a table containing only the rows and
 columns you choose. Use it for a spreadsheet, a follow-up analysis, or a small
 evidence table without manually copying cells out of the brief's selection JSON.
-This is a local file output; it does not call a model or submit a research job.
+This is a local file output. It does not call a model or submit a research job.
 
 ## Try the synthetic research table
 
@@ -16,7 +16,7 @@ This is a local file output; it does not call a model or submit a research job.
 4. Under **Download a reusable CSV extract**, leave **Rows in CSV download**
    at **Selected rows, including hidden selections**. The preview shows two
    data rows and two output columns.
-5. Change the search to `library`. The main table now shows record 5; the CSV
+5. Change the search to `library`. The main table now shows record 5. The CSV
    preview still shows your selected records 2 and 4.
 6. Click **Download CSV extract**. Open `moonfind-csv-extract.csv` with a text
    editor, or import it into a spreadsheet with every column set to text.
@@ -32,7 +32,7 @@ not establish customer demand or scientific truth. No link in it is fetched.
 ## File semantics
 
 - UTF-8 CSV, comma-delimited, no BOM, CRLF record separators, final CRLF.
-- Every header and field is double-quoted; every embedded quote is doubled.
+- Every header and field is double-quoted. Every embedded quote is doubled.
 - Cell strings are preserved, including leading zeroes, spaces, empty cells,
   Unicode, and CR/LF line breaks inside cells. There is no numeric/date inference.
 - Original row and column order is preserved, regardless of selection order.
@@ -45,7 +45,7 @@ not establish customer demand or scientific truth. No link in it is fetched.
   selected, clears row selection, and chooses all output columns.
 - Preview source record numbers are inspection aids, not extra CSV columns.
 - Import limits remain 32 KiB, 32 columns and 512 data rows. Quoting every field
-  may make output larger than its input; reimport still requires meeting the
+  may make output larger than its input. Reimport still requires meeting the
   existing 32 KiB intake limit.
 
 CSV quoting does not stop spreadsheet formula execution or automatic type
@@ -64,7 +64,7 @@ The explorer and download scope are session-only. Downloading neither adds the
 extract to a brief nor saves the brief, and a browser click is not proof that a
 file was saved to disk. On a download failure, the table, search, selections and
 brief remain available for retry. Actions are ignored while intake/save is
-pending; stale import replies cannot change a newer brief.
+pending. Stale import replies cannot change a newer brief.
 
 **Add selected evidence rows to brief** remains a separate operation: it adds
 the selection JSON and the complete original source, including unselected cells.

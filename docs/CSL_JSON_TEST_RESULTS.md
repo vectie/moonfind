@@ -21,7 +21,7 @@ private frozen dependency copies.
   was compared byte for byte with the fixture. The comparison remains editable
   and source-bound after a JSON round-trip.
 - Native host and release JS UI builds passed. The staged UI entry was served by
-  the native loopback host. Interfaces were regenerated; focused formatting and
+  the native loopback host. Interfaces were regenerated. Focused formatting and
   Git whitespace checks passed.
 
 This is compiled UI/controller/render and local HTTP qualification, not a

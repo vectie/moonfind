@@ -15,7 +15,7 @@ challenge bridges across paper-books, and routes reviewed outcomes to MoonBook
 Bookkeeper for Three-Gap learning. See the [reprioritized implementation
 plan](docs/IMPLEMENTATION_PLAN.md).
 
-The first specialization is humanoid robotics model research over arXiv. Domain semantics stay in `humanoid/`; general job and delivery contracts stay in `research/`. The implementation is MoonBit-native and the application UI is Rabbita. There is no Python runtime or secondary agent runtime. The [ClawsGO comparison](docs/CLAWSGO_COMPARISON.md) explains the new priorities.
+The first specialization is humanoid robotics model research over arXiv. Domain semantics stay in `humanoid/`, while general job and delivery contracts stay in `research/`. The implementation is MoonBit-native and the application UI is Rabbita. There is no Python runtime or secondary agent runtime. The [ClawsGO comparison](docs/CLAWSGO_COMPARISON.md) explains the new priorities.
 
 For repeated measurements or responses, [expand nested JSON arrays or keyed child maps into individual CSV observations](docs/JSON_CHILD_OBSERVATIONS.md) with explicit parent/key/value fields, exact original tokens and source-bound lineage, then filter/select them in the ordinary CSV explorer.
 
@@ -56,8 +56,8 @@ and export the complete user-authored worksheet and history as Markdown or JSON.
 In the research studio, [exact-result review drafts](docs/REVIEW_DRAFTS.md)
 autosave selected synthesis IDs, rationale and Three-Gap fields in this browser.
 Reload resumes only the same trusted Book, run and source digest. Backup,
-restore, clear and storage-error controls are available beside the form;
-restoring a draft never submits a review or restores approval authority.
+restore, clear and storage-error controls are available beside the form.
+Restoring a draft never submits a review or restores approval authority.
 
 ## Start a general research job
 
@@ -67,8 +67,8 @@ moon run cmd/ui_host --target native -- --workspace "$HOME/Research" --port 4313
 ```
 
 Open `http://127.0.0.1:4313/apps/moonfind/jobs`. Set
-`MOONCLAW_GATEWAY_BASE` or pass `--moonclaw-gateway` to run a saved brief;
-if the gateway requires authentication, also set `MOONCLAW_GATEWAY_TOKEN`.
+`MOONCLAW_GATEWAY_BASE` or pass `--moonclaw-gateway` to run a saved brief.
+If the gateway requires authentication, also set `MOONCLAW_GATEWAY_TOKEN`.
 Each job lives below `.moonsuite/products/moonfind/jobs/<job-id>/`. Add pasted
 text/CSV/JSON/BibTeX, fetch arXiv metadata and abstracts, capture a public
 HTTPS page or PDF, or put local files in its `input/` directory before starting.
@@ -76,15 +76,15 @@ Captured URLs include a retrieval record and digest. MoonClaw plans the brief, r
 separate workspace with the brief and inputs mounted, and writes final files
 to its `outputs/`. Refreshing a completed job collects those files into the
 MoonFind job's `outputs/` directory. The UI shows actual files, sizes, digests,
-and missing requested filenames. Text files have inline previews; images can
-be previewed in the job screen; PDFs open in the browser. The **Download
+and missing requested filenames. Text files preview inline, images preview in
+the job screen, and PDFs open in the browser. The **Download
 complete ZIP bundle** action includes the brief, source snapshots, final
 files, evidence files, revision record, and delivery records when present.
 The **Revise** action creates a child job with the prior file and original
 sources in `input/`, preserving the old version. MoonFind saves the Cowork session before
 planning and records the proposal and run IDs for reconnection. If MoonClaw
 pauses for missing information, the job screen shows its reason and accepts a
-response through **Resume run**; the same run continues.
+response through **Resume run** so the same run continues.
 Success criteria can be shared across outputs or prefixed with
 `filename => criterion` to target one requested file.
 
@@ -117,11 +117,11 @@ describes the input contract.
 
 The general path is deliberately open to new job types and output formats.
 Researchers can explore and keep intermediate work in the MoonClaw run
-workspace; final files go in `outputs/`. The specialized arXiv and robotics workflows remain
+workspace, while final files go in `outputs/`. The specialized arXiv and robotics workflows remain
 available for governed evidence and review.
 
 arXiv intake here contains metadata and abstracts, not article full text.
-Plain arXiv topics become quoted phrase searches; advanced field queries are
+Plain arXiv topics become quoted phrase searches, and advanced field queries are
 accepted as entered. See the [arXiv API query guide](https://info.arxiv.org/help/api/user-manual.html#51-details-of-query-construction).
 Captured public URLs are snapshots supplied for the job, not a license grant
 or a claim that their contents were independently verified. Researchers should
@@ -173,7 +173,7 @@ Moonfind never installs a capability or approves its own output. Model ideas are
 
 MoonFind also exposes an optional [public listing search adapter](docs/PUBLIC_LISTING_SEARCH_ADAPTER.md)
 for MoonTown's exact sanitized `moonsuite.public-listing.v1` cards. It performs
-deterministic, explainable organic retrieval only; Town continues to own
+deterministic, explainable organic retrieval only. Town continues to own
 publication, recommendations, sponsorship, notifications and messaging.
 
 See [Responsibility and testability](docs/RESPONSIBILITY_AND_TESTABILITY.md)
@@ -191,14 +191,14 @@ moon run cmd/main -- export-ui /tmp/moonfind-workspace humanoid-cross-paper-demo
 
 The run is written below `.moonsuite/products/moonfind/runs/<run-id>/` with:
 
-- the normalized and ranked paper set;
-- a MoonClaw command bound to `gpt-5.6-sol` and `moonfind.humanoid.synthesis`;
-- the validated analysis and human-review state;
-- a Moontown `research-salon` scenario;
-- a versioned Moontown handoff bound to the Moonfind run;
-- a MoonBook Bookkeeper deliverable candidate, ready for its own durable review before outcome binding;
-- a MoonFlow capability observation;
-- a Rabbita workspace projection.
+- the normalized and ranked paper set
+- a MoonClaw command bound to `gpt-5.6-sol` and `moonfind.humanoid.synthesis`
+- the validated analysis and human-review state
+- a Moontown `research-salon` scenario
+- a versioned Moontown handoff bound to the Moonfind run
+- a MoonBook Bookkeeper deliverable candidate, ready for its own durable review before outcome binding
+- a MoonFlow capability observation
+- a Rabbita workspace projection
 
 For UI-to-UI qualification, stop before the legacy fixture applies its direct
 terminal review:
@@ -257,7 +257,7 @@ moon run cmd/main -- validate-provider provider-policy.json use-request.json
 
 ## Run the current Moontown handoff
 
-Moonfind and Moontown remain separate products. Moonfind writes a versioned handoff; Moontown consumes it through its existing civic runtime and writes a machine-readable receipt. MoonDesk now exposes the generic MoonFlow composition canvas and can invoke authority-bound actions published by MoonFlow. Moonfind still does not call a model provider directly: the installed MoonClaw host remains the only agent runtime. The equivalent operator path is:
+Moonfind and Moontown remain separate products. Moonfind writes a versioned handoff, and Moontown consumes it through its existing civic runtime and writes a machine-readable receipt. MoonDesk now exposes the generic MoonFlow composition canvas and can invoke authority-bound actions published by MoonFlow. Moonfind still does not call a model provider directly: the installed MoonClaw host remains the only agent runtime. The equivalent operator path is:
 
 ```bash
 RUN_DIR="$HOME/Research/.moonsuite/products/moonfind/runs/moonfind-2026-07-20"
@@ -273,7 +273,7 @@ moon run cmd/main -- ingest-moontown \
   "$HOME/Research/.moontown/books/wenyu-social-square/raw/bootstrap/civic-communication-results.json"
 ```
 
-The production route uses Moontown's existing MoonClaw reducer. `pattern-handoff-fixture` exists only for deterministic integration testing. The normal `moonfind review` command refuses to proceed until both the run-bound receipt and typed reducer output have been ingested. A completed receipt must still say `review_status: pending`; Bookkeeper/human review is a separate authority gate. The self-contained `run-fixture` command bypasses the cross-repository prerequisite only as a pack-local fixture.
+The production route uses Moontown's existing MoonClaw reducer. `pattern-handoff-fixture` exists only for deterministic integration testing. The normal `moonfind review` command refuses to proceed until both the run-bound receipt and typed reducer output have been ingested. A completed receipt must still say `review_status: pending`, because Bookkeeper and human review are a separate authority gate. The self-contained `run-fixture` command bypasses the cross-repository prerequisite only as a pack-local fixture.
 
 ## Compose a cross-suite robotics job
 
@@ -290,18 +290,18 @@ moon run cmd/main -- publish-robotics-graph \
 
 The JSON is a 63-stage exact desired graph, never a runnable graph. Every stage
 uses a canonical operation, schema, authority, and claim class. MoonBook owns
-wiki requirements and Bookkeeper closure; MoonClaw is the only runtime and
+wiki requirements and Bookkeeper closure. MoonClaw is the only runtime and
 runs the `wiki` and `mooncode` roles with `gpt-5.6-sol`. MoonChat owns the
 owner, stakeholder, and final authority decisions. The MoonCast tail is a
 complete staged production and cut-editor flow through immutable delivery,
-client decision, and final evidence—not a monolithic video or publication
+client decision, and final evidence, not a monolithic video or publication
 call.
 
 `project_desired_graph` shows catalog-derived suggestions for every gap and
 emits no `moonsuite.work-model.v1` object unless the entire selected graph is
 exactly conformant, healthy, and within its claim ceiling. One missing or
-expired operation blocks the entire import. MoonFlow executes; MoonGate and
-MoonLib are support-only; MoonEdit and MoonLeaf remain libraries. MoonFish is
+expired operation blocks the entire import. MoonFlow executes, MoonGate and
+MoonLib provide support only, and MoonEdit and MoonLeaf remain libraries. MoonFish is
 outside the robotics book. There is no physical command and no publication
 stage.
 
@@ -310,7 +310,7 @@ fixture-only data. It is deliberately marked synthetic and is not packaged as
 production health evidence.
 
 Publication is fail-closed on request materialization. Every one of the 63
-stages has exactly one first, pack-owned typed request; MoonFlow appends
+stages has exactly one first, pack-owned typed request, and MoonFlow appends
 dependency outputs later. The publisher requires a complete
 `moonfind.robotics-request-materialization.v1` ledger, checks exact
 stage/schema/path coverage, payload digests, required top-level fields, and
@@ -337,8 +337,8 @@ desired composition JSON is not itself proof of those external facts.
 ## Rabbita UI
 
 The offline brief studio at `/apps/moonfind/briefs` accepts local BibTeX
-bibliographies as citation-keyed cards. Search by title, key, author, year, venue
-or keyword; select references; save/reopen the brief; and export the original
+bibliographies as citation-keyed cards. Search by title, key, author, year, venue,
+or keyword, select references, save and reopen the brief, and export the original
 bibliography plus selected metadata and a readable reference section. Continue
 into an offline comparison to record uncertainties and the next research step.
 See [BibTeX bibliography workflow](docs/BIBTEX_BIBLIOGRAPHIES.md) and the synthetic
@@ -358,8 +358,8 @@ Papers, bridges, counter-hypotheses, falsifiers, open evidence gaps, and the
 Bookkeeper state remain visible together.
 
 The same offline studio also accepts **CSL JSON** reference-manager exports.
-Search item IDs, citation keys, authors/editors, dates or DOI; choose references;
-and continue through the saved brief, dossier and editable comparison. Original
+Search item IDs, citation keys, authors/editors, dates, or DOI, choose references,
+and continue through the saved brief, dossier, and editable comparison. Original
 bytes, exact IDs and metadata/abstract availability stay visible. See the
 [CSL JSON guide](docs/CSL_JSON_BIBLIOGRAPHIES.md) and
 [synthetic library](fixtures/local-bibliography.csl.json).

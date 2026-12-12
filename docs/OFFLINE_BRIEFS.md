@@ -17,7 +17,7 @@ workflow. With no run selected, the host prints the offline studio URL:
 
 The existing `/apps/moonfind/research` path and its research, choices,
 experiments, delivery and review workflows retain their original run semantics.
-The offline studio initializes only the brief catalog; it does not initialize
+The offline studio initializes only the brief catalog. It does not initialize
 Cowork, capability submission, remote search or model discovery.
 
 ## Capture and reopen
@@ -26,7 +26,7 @@ Cowork, capability submission, remote search or model discovery.
    restrictions, requested output filenames and acceptance criteria
 2. Paste text with a filename and attribution, or choose local files
 3. Inspect the selected captures and click **Save prepared brief**
-4. Reopen any saved revision from the catalog; refresh reloads the native store
+4. Reopen any saved revision from the catalog. Refresh reloads the native store
 5. Edit a reopened complete revision to create a new immutable child revision
 
 Pasted text is encoded as UTF-8. Local files retain their exact selected bytes,
@@ -46,17 +46,17 @@ time, capture kind, retained availability, byte count and SHA-256 digest. Browse
 file selection provides a filename, not a trustworthy absolute local path.
 Origins are descriptive text and never trigger a fetch or filesystem read.
 Duplicate names and duplicate content are retained in separate numbered slots
-with their own provenance. Captures are snapshots; later changes to the original
+with their own provenance. Captures are snapshots. Later changes to the original
 file do not update them. Remove and recapture to prepare a new basis.
 
 The editor attempts a browser-local draft save after changes so an interrupted
 request can be retried with the exact original content. Only the native-host
 prepared confirmation proves durable retention. Browser storage failures are
-visible. “New blank brief” starts a new identity; it never deletes saved briefs.
+visible. “New blank brief” starts a new identity. It never deletes saved briefs.
 An unreadable or corrupt browser draft is never overwritten by editing a blank
 fallback. Its key remains untouched until the explicit “New blank brief” choice.
 After restoring a browser copy, the studio asks you to reopen a saved native
-revision before revising it; an interrupted save can instead be retried unchanged.
+revision before revising it. An interrupted save can instead be retried unchanged.
 No data is transmitted beyond the same-origin local native host by this workflow.
 
 ## Immutable retention and recovery
@@ -71,8 +71,8 @@ Writes use a workspace lock, synced temporary files and atomic final renames.
 Repeating the same save returns the same revision. An interrupted uncommitted
 save can fill missing files or replace only its incomplete staging files.
 Conflicting final bytes and committed snapshots are never overwritten. A new
-initial request with an already-used brief ID but different content is rejected;
-reopen a valid parent or start a new brief instead.
+initial request with an already-used brief ID but different content is rejected.
+Reopen a valid parent or start a new brief instead.
 
 Missing or changed committed files show **incomplete**. Complete export is
 withheld, and retry does not silently repair corrupted committed history.
@@ -122,7 +122,7 @@ no implementation in the R35 source tree. Regenerating the interface with the
 pinned compiler removes those stale declarations and adds the implemented brief
 contracts. No implementation of those historical declarations was removed.
 This release closes the offline preparation gap described in
-`BASELINE_GATEWAY_RECONCILIATION.md`; it does not claim to restore general-job
+`BASELINE_GATEWAY_RECONCILIATION.md`. It does not claim to restore general-job
 execution or deliver research outputs.
 
 For a reference manager's CSL JSON array, use **Import CSL JSON bibliography**

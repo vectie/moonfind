@@ -26,7 +26,7 @@ The creation claim is written with exclusive creation and full sync before
 dispatch. The acknowledgement is fully synced to a temporary file and then
 published without replacement. A complete temporary acknowledgement can be
 read after a failed rename. A later click with a known key reads that exact
-session; it does not create a replacement.
+session. It does not create a replacement.
 
 ## Workspace projection and reload
 
@@ -41,7 +41,7 @@ The existing `qa_cowork_session_key` and `qa_agent_status` fields now publish:
 
 Reload only reads workspace and session state. It does not create a session,
 configure a model, or send a message. A retained configured session can answer
-an explicit question; every question includes the current run projection.
+an explicit question. Every question includes the current run projection.
 An unconfigured session requires explicit preparation. Historical messages do
 not become evidence for the current projection merely because they reloaded.
 
@@ -57,7 +57,7 @@ key could be saved, MoonFind cannot prove which session was created through
 the current narrow relay contract. It keeps the attempt uncertain, offers
 readback, and refuses implicit duplicate creation. It does not invent a key or
 guess by session title. An operator must reconcile the original attempt if no
-acknowledgement becomes readable; deleting the claim is not an automatic
+acknowledgement becomes readable. Deleting the claim is not an automatic
 recovery action.
 
 An acknowledgement saved before generic relay registration or HTTP response
@@ -72,4 +72,4 @@ workspace response shapes are still understood by the client.
 
 Retention does not claim that grounding was verified, accept a MoonBook
 candidate, alter named review, or trigger learning. Tests use temporary local
-workspaces and injected transports; they do not execute a provider.
+workspaces and injected transports. They do not execute a provider.

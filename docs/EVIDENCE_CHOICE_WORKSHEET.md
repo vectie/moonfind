@@ -18,19 +18,19 @@ outgoing worksheet in history, adopts the current same-run evidence into the
 source menus, and preserves user criteria, assessments, chosen option, reasoning
 and next action. These remain user preferences, not revalidated findings.
 Changed/removed or already-unresolved references become Unknown in the active
-worksheet; exact earlier source/claim receipts and original IDs remain clearly
+worksheet. Exact earlier source/claim receipts and original IDs remain clearly
 historical. Selecting a new citation is a subsequent user edit.
 
 JSON backups contain all retained versions. Each earlier version also has its
 own JSON and Markdown download. History is limited to 20 versions and the
 portable formatted backup to two million characters. Continuing stops before
-either limit; no original is silently dropped. Download the existing complete
+either limit. No original is silently dropped. Download the existing complete
 backup at the limit. Restoring an older backup remains an explicit replacement
 of the current browser-local draft, so first download the outgoing draft.
 
 The unchanged v1 decision envelope and status strings remain importable by
 MoonProj. The paired continuation-aware consumer retains optional historical
-context; older consumers ignore those additive fields, so keep the complete
+context. Older consumers ignore those additive fields, so keep the complete
 MoonFind JSON backup when using an older MoonProj version. No provider request,
 company decision or evidence acceptance is created by continuation.
 
@@ -48,7 +48,7 @@ option, record a MoonProj decision, or establish that a customer will buy.
    host provides them. Absent dates stay **Unknown**.
 2. Name two to four alternatives and one to six shared criteria. Write each
    option's assessment against the same criteria. Empty assessments remain
-   **Unknown / not recorded**; they are never converted into favorable scores.
+   **Unknown / not recorded**. They are never converted into favorable scores.
 3. Open **Sources, uncertainty and experiment** on an option. Select a strongest
    retained source and, optionally, an attributed analysis claim. Inspect the
    source link, dates, exact version/digest, claim location and counterevidence.
@@ -61,7 +61,7 @@ option, record a MoonProj decision, or establish that a customer will buy.
    The files contain the question, audience, all criteria/assessments, option
    identities, selected direction, rationale, next action, retained evidence
    and limitations. An optional MoonProj commitment reference is portable text
-   for attaching manually to existing work; no peer API is invoked.
+   for attaching manually to existing work. No peer API is invoked.
 
 ## Local continuity and evidence freshness
 
@@ -82,7 +82,7 @@ Restore accepts this feature's own exported envelope, requires the same run and
 bounded option/criterion shape, and does not alter research or review state.
 
 Source changes do not silently replace the worksheet's source basis. Changed,
-removed or unavailable source context produces a historical warning; retained
+removed or unavailable source context produces a historical warning. Retained
 citations and direction remain inspectable and exportable with that warning.
 This first slice does not automatically merge new research into an old brief.
 Equality to a loaded projection is a continuity check, not an independent
@@ -117,6 +117,6 @@ changes to existing fixture files and package metadata were discarded.
 Live browser interaction, physical download behavior, visual layout and screen
 reader behavior remain unqualified. A prepared synthetic Chromium harness is
 retained in the round-two verification deliverable for the user's testing.
-It was not executed successfully; its browser launch was blocked, and no
+It was not executed successfully. Its browser launch was blocked, and no
 alternative browser route was used. No native or provider behavior changed in
 this slice.

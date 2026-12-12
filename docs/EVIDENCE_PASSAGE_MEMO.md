@@ -23,11 +23,11 @@ loaded captures, with separate interpretations and a readable output file.
 4. Search `Contradiction:` and select its hit from the second capture. Extend the
    range to lines 2–3, choose `contradiction`, and write why the different access
    frequency matters. Collect it. Both passages remain separate in collection
-   order. A question/context passage is equally valid; an empty interpretation is
+   order. A question/context passage is equally valid. An empty interpretation is
    explicitly unassessed.
 5. Edit either passage's label or interpretation if needed. These edits preserve
    the original quotation and source snapshot. **Remove passage from memo** is
-   an explicit removal from this collection; it does not remove a brief source.
+   an explicit removal from this collection. It does not remove a brief source.
 6. Open **Preview evidence memo Markdown**, then **Download evidence memo
    Markdown**. Open `moonfind-evidence-passage-memo.md` in a text/Markdown viewer.
    It contains the question, every quote, user label, interpretation, source name,
@@ -41,7 +41,7 @@ The source dropdown also works without search. Choose any loaded capture and an
 explicit line range. Changing the source or selecting a new search hit resets the
 composer's role to `question` and clears its interpretation so a previous source's
 assessment is not reused accidentally. Search itself retains its existing literal
-matching and clipped-preview semantics; the collected quote uses the full source
+matching and clipped-preview semantics. The collected quote uses the full source
 range, never the clipped hit text.
 
 ## Persistence and output scope
@@ -51,7 +51,7 @@ range, never the clipped hit text.
   question is independent of later changes to the research brief's question.
 - Storage is scoped by browser origin and brief ID. It is not native workspace
   storage. Two workspaces on the same origin with the same brief ID share that
-  local collection; use distinct IDs for independent work. Switching briefs in
+  local collection. Use distinct IDs for independent work. Switching briefs in
   the same visit also retains unsaved collections in memory.
 - **Native brief Save does not include this collection.** It does not become a
   MoonClaw run, accepted review, choice worksheet, MoonBook memory or MoonProj
@@ -66,8 +66,8 @@ range, never the clipped hit text.
   retaining the original evidence outside browser storage.
 - Browser storage failures keep accepted edits in memory and show **NOT VERIFIED
   SAVED**. Retry Save or download before leaving. A compare-before-write conflict
-  preserves the other tab's stored bytes. Unreadable storage is not overwritten;
-  the raw bytes and a retry-read action are shown.
+  preserves the other tab's stored bytes. Unreadable storage is not overwritten.
+  The raw bytes and a retry-read action are shown.
 - A successful download request is not proof of a browser disk save. Failed
   create/click attempts retain the complete collection for another try.
 
@@ -82,8 +82,8 @@ time, verify a native digest, or make denied/unavailable material available.
 Only captures already loaded in the brief can be selected.
 
 A collection holds up to 24 passages and 1 MiB of serialized UTF-8 JSON, including
-full source copies. Each question/interpretation is at most 10,000 UTF-16 units;
-each original source retains the existing 32 KiB bound. Repeated citations retain
+full source copies. Each question/interpretation is at most 10,000 UTF-16 units.
+Each original source retains the existing 32 KiB bound. Repeated citations retain
 separate snapshots, so the byte limit can be reached before 24 passages. Over-limit
 edits preserve the previous collection. No automatic trimming or eviction occurs.
 The Markdown file has its own 1 MiB bound because literal fences can expand text.
@@ -94,7 +94,7 @@ pending host operations cannot add or change passages.
 
 The primary anchor is **MOONFIND-R02 / MOONFIND-F02**: make the evidence and
 contradictions behind a decision inspectable without scoring missing evidence as
-favorable. This is a bounded local evidence-assembly step; it does not fulfill the
+favorable. This is a bounded local evidence-assembly step. It does not fulfill the
 entire side-by-side option/experiment workflow. **MOONFIND-UC02 / B02** and
 **MOONFIND-UC04 / B04** supply the existing intake and openable-file context. This
 change does not close native source-provenance, complete ZIP/manifest, independent

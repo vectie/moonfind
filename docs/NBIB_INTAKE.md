@@ -27,16 +27,16 @@ and a readable selected-citation section. The shortlist is session-only.
   lines fold into the preceding value with one space. PMID cannot continue.
 - Each record needs nonempty metadata beyond PMID. A missing title receives an
   explicit untitled label. The complete input must parse before anything is added.
-- `TI`/`BTI` supplies title; ordered `FAU`/`AU` pairs prefer the full author name
-  while unpaired `AU` names remain; `CN` retains group authors and `FED` editors.
+- `TI`/`BTI` supplies title. Ordered `FAU`/`AU` pairs prefer the full author name
+  while unpaired `AU` names remain. `CN` retains group authors and `FED` editors.
 - `DP` supplies the publication date. A simple leading year is projected for
-  existing year controls; range/uncertain dates remain literal and unclassified.
-  `JT`/`TA`/`BTI` supplies venue; `OT` and `MH` supply keyword text; `AB` supplies
+  existing year controls. Range/uncertain dates remain literal and unclassified.
+  `JT`/`TA`/`BTI` supplies venue. `OT` and `MH` supply keyword text. `AB` supplies
   abstract text. Every supplied field, including repeated/unknown tags, is kept.
 - The first `AID` ending in ` [doi]`, then `LID`, supplies DOI text. Other
   identifier kinds are retained without being mistaken for DOIs. `PT` supplies
   type, preferring Journal Article when present. Recognized journal/book/chapter
-  types use existing export mappings; other types use the existing generic fallback.
+  types use existing export mappings. Other types use the existing generic fallback.
 - The displayed PubMed record URL is derived from the supplied PMID and remains
   unopened. A source digest attests captured bytes, not citation correctness.
 
@@ -48,13 +48,13 @@ claim to support every historical MEDLINE, XML, or vendor-specific export.
 ## Limits and evidence boundary
 
 The existing limits apply: 32 KiB per capture, eight source slots, 128 KiB total
-saved dossier. An addition uses two slots; selected structured metadata must
+saved dossier. An addition uses two slots. Selected structured metadata must
 also fit 32 KiB. Select fewer records when the companion is too large.
 
 Selecting citations is not redaction: the complete original includes unselected
 citations, affiliations, identifiers and other supplied fields. Review both
-captures before sharing. Reading-list downloads contain the citation projection;
-the original plus companion in the dossier preserve the complete supplied fields.
+captures before sharing. Reading-list downloads contain the citation projection.
+The original plus companion in the dossier preserve the complete supplied fields.
 
 This is local citation preparation for MOONFIND-B02 and MOONFIND-UC02. It does not
 fetch PubMed, open links, acquire full text, validate biomedical claims, start

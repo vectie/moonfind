@@ -18,34 +18,34 @@ failure. It does not save a brief revision or fetch URLs.
 ## Portable fields and fidelity
 
 Records have `TY`/`ER` boundaries and CRLF lines. `ID` is a positional identity
-like `moonfind-slot-4-record-1`, unique within the exported list; it is not a
+like `moonfind-slot-4-record-1`, unique within the exported list. It is not a
 globally stable publication ID and can change when sources are removed.
 
-- `TI`: title; `AU`: one field per retained author; `ED`: one per retained editor
+- `TI`: title. `AU`: one field per retained author. `ED`: one per retained editor
 - `PY`: leading four-digit year when followed by end, whitespace, `-` or `/`
-- `T2`: retained venue; `KW`: retained keyword string as one field, not split
-- `DO`: recognized DOI text with one DOI label/resolver prefix removed; original
+- `T2`: retained venue. `KW`: retained keyword string as one field, not split
+- `DO`: recognized DOI text with one DOI label/resolver prefix removed. Original
   case is retained. Invalid or missing DOI text is omitted from this field.
-- `UR`: only a non-whitespace HTTP(S) URL-shaped string; not fetched or verified
+- `UR`: only a non-whitespace HTTP(S) URL-shaped string. Not fetched or verified
 - `AB`: the supplied abstract, never inferred or labeled as full text
 - `N1`: one compact JSON provenance note containing the complete original typed
   reference, original type/date/IDs, source slot/name/digest and capture origin
   and time. Digests are copied source claims and are not reverified here.
 
 Empty citation fields are omitted. Citation-field C0, DEL/C1 controls and Unicode
-line/paragraph separators become individual spaces; leading/trailing whitespace
+line/paragraph separators become individual spaces. Leading/trailing whitespace
 is removed. Notes JSON-escape these values and retain them exactly when decoded.
 An embedded `ER` or `TY` line cannot synthesize extra fields or records. These
 are data transformations for RIS exchange, not changes to the saved source.
-Notes may include supplied abstracts and potentially sensitive source origins;
-review before sharing. Original source-file bodies are not exported.
+Notes may include supplied abstracts and potentially sensitive source origins.
+Review before sharing. Original source-file bodies are not exported.
 
-BibTeX article and CSL article-journal map to JOUR; book to BOOK; inbook,
-incollection and chapter to CHAP; inproceedings, conference and paper-conference
-to CPAPER; proceedings to CONF; theses to THES; technical reports to RPRT;
+BibTeX article and CSL article-journal map to JOUR. Book to BOOK. Inbook,
+incollection and chapter to CHAP. Inproceedings, conference and paper-conference
+to CPAPER. Proceedings to CONF. Theses to THES. Technical reports to RPRT.
 CSL webpage/post-weblog to ELEC. Existing RIS types JOUR, BOOK, CHAP, CPAPER,
 CONF, THES, RPRT, ELEC, GEN, NEWS, MGZN, DATA and UNPB are retained.
-Unmapped types become GEN; their originals remain in the note. This deliberately
+Unmapped types become GEN. Their originals remain in the note. This deliberately
 limited mapping does not invent missing pages, volume, issue, publisher or dates.
 
 ## Limits and verification
@@ -55,7 +55,7 @@ Names are the original importers' rendered name strings, not reconstructed CSL
 person objects. All original supplied fields in the typed reading-list card
 remain in the provenance note, but fields never projected by the original
 importer cannot be recovered here. Keep the dossier and JSON reading-list export
-for provenance review; this RIS file is not a restorable MoonFind dossier.
+for provenance review. This RIS file is not a restorable MoonFind dossier.
 
 Consumers differ in handling GEN, ED, Unicode, notes, dates and duplicate records.
 No external reference manager or native re-import is qualified by this feature.

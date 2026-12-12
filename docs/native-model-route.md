@@ -21,7 +21,7 @@ reads, config, and messages. It uses the one configured upstream service and
 persists session keys under the current MoonFind run. Other sessions, roots,
 endpoints, and empty model assignments are rejected. The host-bound workspace
 is displayed with the native route. Editing the folder cannot borrow another
-workspace's default; restore the bound folder or explicitly reconfigure the
+workspace's default. Restore the bound folder or explicitly reconfigure the
 trusted host for a different workspace.
 
 Automatic selection uses only the exact configured native default verified in
@@ -29,7 +29,7 @@ the current live catalog. Explicit native selections may use an available
 catalog member even when no default is configured. Saved session overrides and
 typed selections take precedence over later discovery. An unavailable selection
 stays visible and is not replaced. Deliberately selected legacy model selectors
-remain supported; they are identified as explicit legacy routes.
+remain supported. They are identified as explicit legacy routes.
 
 New prepared command packets leave their model field unassigned. Submission
 must first configure an exact session model and confirm the returned workspace

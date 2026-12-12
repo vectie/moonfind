@@ -36,7 +36,7 @@ provider, network request or native build is required.
    The preview identifies all member source records, every differing non-key
    column and its exact values, the chosen source record, the new output record,
    and omitted source records. Check `can_convert` and `blockers`. A blocked
-   policy preview still returns its groups successfully; it is not a converted
+   policy preview still returns its groups successfully. It is not a converted
    bundle. Capacity-blocked previews retain the proposed selection and counts
    so the operator can understand the intended result, but `can_convert` is false.
 
@@ -55,7 +55,7 @@ provider, network request or native build is required.
 
 The example has six input rows and four output rows. Group order is the order
 each key first appears. The chosen input records, in output order, are 4, 6, 5,
-7; original records 2 and 3 remain available in the original file and lineage.
+7. Original records 2 and 3 remain available in the original file and lineage.
 Participant `001` at `followup` remains separate from their `baseline` group.
 The multiline note belongs to one logical source record. The complete expected
 output is `fixtures/record-consolidation-expected.csv`.
@@ -71,7 +71,7 @@ output is `fixtures/record-consolidation-expected.csv`.
   accuracy or authority. `error` blocks any repeated key, including entirely
   identical rows. To inspect those groups, use preview with `error`.
 - `empty_keys` is required: `error` blocks any row having an empty-string key
-  component; `keep-separate` preserves each such row as its own group. An empty
+  component. `keep-separate` preserves each such row as its own group. An empty
   key never matches another empty key. Whitespace alone is nonempty exact text.
 - All differing non-key columns appear as conflicts, including supplied
   `source_id` or `source_record` columns. A conflict is simply unequal cell text,
@@ -92,17 +92,17 @@ The new private directory contains:
   group memberships, conflicting values, chosen and omitted source records,
   output record links, derived digest and explicit policies
 - `manifest.json`: byte counts and SHA-256 digests for those three files, written
-  last; a missing manifest indicates an incomplete write
+  last. A missing manifest indicates an incomplete write
 
 The original header is logical record 1 and data starts at 2. Source record
-numbers are scoped to the original digest in the sidecar; they are not global
+numbers are scoped to the original digest in the sidecar. They are not global
 IDs. The output CSV has its own record numbers. Keep the source and sidecar with
 the derived file, including when sharing an extract. Ordinary CSV intake does
 not automatically consume the sidecar or preserve it alongside a selected CSV.
 The added source-record column does survive ordinary CSV extraction.
 
 For mapped-append inputs, existing `source_id` and `source_record` columns are
-ordinary preserved cells; no meaning is guessed from their names. The added
+ordinary preserved cells. No meaning is guessed from their names. The added
 column points to the appended input row. Keep the earlier append bundle too if
 you need to follow those supplied IDs back to the original per-wave files.
 
@@ -123,7 +123,7 @@ Plans are at most 16 KiB and must contain exactly the demonstrated fields.
 Unknown fields, missing permissions, malformed CSV, ambiguous headers and
 duplicate JSON keys are refused. Each derived CSV and provenance file must fit
 32 KiB independently. Therefore some inputs below the row and input-byte limits
-still need to be split into smaller datasets; preview reports those capacity
+still need to be split into smaller datasets. Preview reports those capacity
 blockers before conversion. The same key spread across separate batches will
 not be consolidated across those batches.
 

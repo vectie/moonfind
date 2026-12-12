@@ -2,8 +2,8 @@
 
 The existing JSON/JSONL explorer can now produce a plain NDJSON file from
 selected evidence records. Use it when a downstream tool expects one original
-JSON object per line rather than MoonFind's provenance-wrapped extract format.
-This is a new output from the existing source/selection workflow; it does not
+JSON object per line instead of MoonFind's provenance-wrapped extract format.
+This is a new output from the existing source/selection workflow. It does not
 fetch anything, execute research, or add an alternative evidence parser.
 
 ## Use the synthetic example
@@ -20,7 +20,7 @@ fetch anything, execute research, or add an alternative evidence parser.
    The filename is `moonfind-selected-records.ndjson`.
 5. Import that file with the existing **Import JSONL / NDJSON file** action when
    you need to inspect the result again. The two output objects become records
-   1 and 2 at physical lines 1 and 2; the old locators are not reconstructed.
+   1 and 2 at physical lines 1 and 2. The old locators are not reconstructed.
 6. Retain the original brief dossier or separately download **selected JSON
    extract** if source names, origins, original locators and host-recorded
    revision/digest provenance are needed.
@@ -34,22 +34,22 @@ download leaves it available for retry.
 
 - UTF-8, one object per LF-delimited line, a final LF, and no BOM.
 - Every field of each selected original object is included. Hidden selections
-  are included; unselected records are excluded. There is no field redaction.
+  are included. Unselected records are excluded. There is no field redaction.
 - Original record order is retained even if clicked out of order. Repeated
-  selection IDs do not duplicate a row; identical objects at distinct source
+  selection IDs do not duplicate a row. Identical objects at distinct source
   positions remain distinct rows.
 - Only space, tab, CR and LF outside JSON strings are removed. Whitespace and
   escape spelling inside strings, huge integers, `-0`, exponent tokens and
   decimal trailing zeroes remain exact. Nested objects/arrays remain nested.
 - The conversion uses JSON parsing for validity checks only, never to rewrite
-  record values. Other applications may still round/overflow numeric values;
-  use a lossless reader where this distinction matters.
+  record values. Other applications may still round/overflow numeric values.
+  Use a lossless reader where this distinction matters.
 - No wrapper, provenance fields, source body or digest is added. A field that
   already exists inside the chosen record is retained verbatim, regardless of
   its name. This output cannot replace the canonical original dossier.
 - Select at least one current record. Empty, out-of-range or stale selections
   produce a repairable error and no file. The existing source/record limits
-  remain 32 KiB and 512 records; nothing is silently truncated.
+  remain 32 KiB and 512 records. Nothing is silently truncated.
 
 For example, an original selected record spanning several physical lines:
 
@@ -89,6 +89,6 @@ named source-wiring check inspects the MoonBit reducer/preview connections.
 
 The MoonBit wrappers/reducers were not compiled or executed in R453. No
 graphical browser, real file picker/disk-save, native host, provider or full
-product suite was run. Product dependencies are unavailable; no dependency
+product suite was run. Product dependencies are unavailable. No dependency
 install or substitution was attempted. This focused source-JavaScript evidence
 does not advance cumulative R50 qualification or the separate R51–55 tracks.

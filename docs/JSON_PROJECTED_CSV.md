@@ -46,12 +46,12 @@ The first columns are `source_record`, `source_line`, `source_pointer`.
 the original record and `source_line` is empty. For JSONL, `source_line` is the
 one-based physical line and `source_pointer` is empty. All selected rows are
 included in original order, including selections hidden by search. Repeated
-identical source records remain separate; the original source is never edited.
+identical source records remain separate. The original source is never edited.
 
 Every requested pointer adds three columns in the specified order:
 
-- `<pointer> value`: decoded text for strings; the exact original JSON token for
-  number, boolean, null, array or object; empty text for absent or blocked paths
+- `<pointer> value`: decoded text for strings. The exact original JSON token for
+  number, boolean, null, array or object. Empty text for absent or blocked paths
 - `<pointer> kind`: `missing`, `blocked`, `null`, `empty-string`, `string`,
   `number`, `boolean`, `array` or `object`
 - `<pointer> encoding`: `literal` or `apostrophe-prefix`
@@ -60,7 +60,7 @@ A missing path, blocked traversal, explicit null and empty string cannot be
 conflated when the kind column is retained. Empty objects and arrays are present
 values. No coercion, inferred units, flattening or statistical calculation occurs.
 Strings lose their original JSON escape spelling because CSV contains their
-decoded text; nested container cells retain original inner JSON tokens and
+decoded text. Nested container cells retain original inner JSON tokens and
 whitespace, including large numbers and string escapes.
 
 CSV bytes are UTF-8 without a BOM. Every cell is double-quoted, embedded double
@@ -75,24 +75,24 @@ when another application needs exact source tokens.
 A value beginning with `=`, `+`, `-`, `@` or an apostrophe, including after ASCII
 spaces/control characters, gets one leading apostrophe. A value beginning with
 an ASCII/C1 control character also gets one. Its encoding column says
-`apostrophe-prefix`; other values say `literal`. Negative numeric tokens therefore
+`apostrophe-prefix`. Other values say `literal`. Negative numeric tokens therefore
 also receive a prefix. This avoids silently changing which source value was
 exported: a programmatic consumer can remove exactly one first apostrophe only
 when the encoding column says so. A naturally leading apostrophe is preserved
 behind the added one.
 
 Removing the prefix can restore an active spreadsheet formula. Do not remove
-prefixes and then open untrusted values as formulas. Spreadsheet behavior varies;
-this bounded mitigation is not qualification of Excel, Numbers or Google Sheets,
+prefixes and then open untrusted values as formulas. Spreadsheet behavior varies.
+This bounded mitigation is not qualification of Excel, Numbers or Google Sheets,
 or a universal formula-execution guarantee. Quoting alone is insufficient. The
-preview is inert text; source strings and URLs are never followed or executed.
+preview is inert text. Source strings and URLs are never followed or executed.
 
 ## Scope, limits and retention
 
 Choose one to eight distinct nonempty JSON Pointers as a JSON array, not one
 pointer per line. This permits literal whitespace/newline field names using JSON
-escapes. `/` selects an empty member name; `~1` encodes `/`, and `~0` encodes `~`.
-Pointers are relative to each record; the empty root pointer is excluded to avoid
+escapes. `/` selects an empty member name. `~1` encodes `/`, and `~0` encodes `~`.
+Pointers are relative to each record. The empty root pointer is excluded to avoid
 implicitly exporting the entire record. Field order is explicit. Arrays use
 normal shared-lens index rules and are not exploded into additional rows.
 
@@ -103,7 +103,7 @@ source projections return a repairable error without partial CSV. The generated
 file is limited to 1 MiB with no sampling or truncation. Eight fields produce
 27 columns, including the three locators and eight value/kind/encoding triples.
 
-Selection and source changes update the preview directly; no old preview can be
+Selection and source changes update the preview directly. No old preview can be
 downloaded. Editing field settings preserves selection. Switching source,
 reopening/saving a brief or starting a new brief resets temporary settings through
 the existing explorer lifecycle. Re-exploring the same source or changing the
@@ -112,8 +112,8 @@ block edits/downloads. A browser download request does not prove a disk save.
 
 Only chosen fields appear in this file, but selecting a container includes **all
 its descendants**, including private fields. Locators and chosen text can also be
-sensitive. The complete original source remains in the brief and its dossier;
-projection is not redaction of that dossier. Review the preview and actual file
+sensitive. The complete original source remains in the brief and its dossier.
+Projection is not redaction of that dossier. Review the preview and actual file
 before sharing. This does not establish source rights, scientific truth, accepted
 research, native persistence or customer demand.
 
@@ -138,10 +138,10 @@ save/reopen, the graphical browser and file picker, actual browser disk download
 spreadsheet application import, configured provider execution and full-product
 acceptance remain unqualified. No dependency install/substitution, network,
 Chromium retry or Moon command was attempted. R50 remains the last fully verified
-cumulative checkpoint; R51–55 remain separate.
+cumulative checkpoint. R51–55 remain separate.
 
 PRD rationale: the actual `MoonFind_PRD.docx` UC02/B02 calls for inspectable local
-JSON evidence and provenance; UC04/B04 calls for openable files. This bounded
+JSON evidence and provenance. UC04/B04 calls for openable files. This bounded
 output connects selected nested source values to a useful spreadsheet workflow,
 with explicit unavailable-value kinds and source locators. It neither completes
 the broader delivery-manifest acceptance gate nor claims a provider research run.

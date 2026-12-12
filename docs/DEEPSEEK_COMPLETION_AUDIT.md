@@ -7,7 +7,7 @@ Research run: `run-20260724-011206-e43d09`
 Retained Q&A session: `cowork:e61c6c50-2385-4181-8eae-95075ce94f10`
 
 This audit tests the original handoff requirements against current artifacts
-and runtime state. A passing item has direct evidence; absence of a known
+and runtime state. A passing item has direct evidence. Absence of a known
 problem is not treated as proof.
 
 ## Requirement evidence
@@ -35,7 +35,7 @@ problem is not treated as proof.
   `moonfind.read-only-qa-grounding.v1`.
 - Citation domains are complete: `C01–C20`, `L01–L123`, `P1–P10`, `S1`, and
   `MC01–MC16`.
-- Moonfind root tests pass 15/15 before the final UI slice; the final UI package
+- Moonfind root tests pass 15/15 before the final UI slice. The final UI package
   tests pass 8/8.
 - MoonClaw root package tests pass 5/5, including the read-only Cowork tool
   boundary.
@@ -65,6 +65,6 @@ No decision was fabricated during the audit.
 ## Completion judgment
 
 Every original implementation and handoff requirement has direct evidence and
-passes. The optional next action is the workspace owner's MoonBook decision;
-it changes review status but is not required for the report and verified Q&A
+passes. The optional next action is the workspace owner's MoonBook decision.
+It changes review status but is not required for the report and verified Q&A
 handoff to exist.

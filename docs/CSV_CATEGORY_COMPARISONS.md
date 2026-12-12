@@ -2,13 +2,13 @@
 
 Import a CSV in **Explore a local CSV corpus**. This is useful when an observation
 table has a numeric measure and a segment, method, source type or other category.
-The comparison describes supplied records; it does not validate observations.
+The comparison describes supplied records. It does not validate observations.
 
 1. In **Numeric column summary and source records**, explicitly choose the numeric
    column and **All imported rows**, **Current matching rows**, or **Selected rows,
    including hidden rows**. These controls are shared with the comparison.
 2. Open **Compare numeric values by category** and explicitly choose the comparison
-   category column. Both columns are identified in the controls; neither is inferred.
+   category column. Both columns are identified in the controls. Neither is inferred.
    The same column may be used for both if that is the comparison you intend.
 3. Inspect each category's row/numeric/blank/invalid counts, minimum, maximum, sum
    and mean side by side. The Group number is presentation order, not a source
@@ -22,8 +22,8 @@ The comparison describes supplied records; it does not validate observations.
    text and record numbers, statistics, and complete original bytes as content_hex.
 
 For `fixtures/numeric-measurements.csv`, choose numeric `value`, category `group`
-and all rows. `keep` has 5 rows: 3 numeric, 1 blank, 1 invalid; sum 8 and mean 8/3.
-`omit` has 4 rows: 2 numeric and 2 invalid; sum 30.5 and mean 15.25. Searching
+and all rows. `keep` has 5 rows: 3 numeric, 1 blank, 1 invalid. Sum 8 and mean 8/3.
+`omit` has 4 rows: 2 numeric and 2 invalid. Sum 30.5 and mean 15.25. Searching
 `keep` in `group` then selecting matching scope shows only `keep`. Selecting a
 hidden `omit` record and using selected scope still includes that record.
 
@@ -36,9 +36,9 @@ or sampling occurs within existing intake bounds (32 KiB, 32 columns, 512 rows).
 
 Numeric grammar, exclusions and approximate compensated binary64 arithmetic are
 exactly those in [numeric summaries](CSV_NUMERIC_SUMMARIES.md). Each group is
-calculated independently; overflow makes only that group's sum/mean unavailable.
+calculated independently. Overflow makes only that group's sum/mean unavailable.
 No numeric cells means all statistics unavailable. JSON includes explicit null
-keys for unavailable statistics and excluded values; actual zero remains zero.
+keys for unavailable statistics and excluded values. Actual zero remains zero.
 Unequal group sizes are visible. There is no ranking, unit conversion, weighting,
 normalization, statistical inference, significance or causal claim.
 
