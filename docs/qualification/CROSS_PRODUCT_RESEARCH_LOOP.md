@@ -47,9 +47,9 @@ MoonBook  http://127.0.0.1:4321/apps/moonbook/
 
 Pass criteria:
 
-- MoonTown used its existing civic runtime and MoonClaw reducer;
-- MoonFind received a completed receipt plus typed non-empty reducer output;
-- the synthesis is still pending review;
+- MoonTown used its existing civic runtime and MoonClaw reducer
+- MoonFind received a completed receipt plus typed non-empty reducer output
+- the synthesis is still pending review
 - retry/reconcile reuses the same attempt.
 
 ## 3. MoonFind → MoonChat
@@ -64,7 +64,7 @@ pack route with two opaque correlation values:
 The MoonFlow receiver panel must show the exact work item, declaration,
 operation, requested authority, contracts, evidence, review requirement, and
 acceptance criterion before the operator continues. The token is correlation,
-not authority; never copy one between runs or construct one manually.
+not authority. Never copy one between runs or construct one manually.
 
 1. In MoonFind, enter the named reviewer, bounded decision, exact ids,
    rationale, and explicit Three-Gap observations.
@@ -73,7 +73,7 @@ not authority; never copy one between runs or construct one manually.
 4. For a MoonDesk-launched work item, click **Return reviewed bundle to
    Flow**, confirm the immutable receiver receipt, then use **Return to Flow**.
 5. Confirm MoonFlow accepted the MoonFind work item and exposed the declared
-   MoonChat work item; it must not show MoonBook acceptance.
+   MoonChat work item. It must not show MoonBook acceptance.
 
 The receiver receipt contains the local-workspace authority, review, and
 output evidence plus the aggregate bundle digest. It proves only that the exact
@@ -162,9 +162,9 @@ Reload MoonFind.
 
 Pass criteria:
 
-- state is `ready-for-bookkeeper`;
-- the accepted MoonChat record has exact byte/digest identity;
-- `bookkeeper-outcome-submission.json` exists;
+- state is `ready-for-bookkeeper`
+- the accepted MoonChat record has exact byte/digest identity
+- `bookkeeper-outcome-submission.json` exists
 - a pending or rejected MoonChat record does not produce that submission.
 
 ## 4. MoonFind/MoonChat → MoonBook
@@ -187,10 +187,10 @@ In MoonBook:
 
 Pass criteria:
 
-- external MoonChat acceptance is evidence, not MoonBook authority;
-- every accepted stage has an exact named-human MoonBook receipt;
-- `activation_authorized` and `external_side_effects_applied` remain false;
-- repeated submissions reconcile rather than duplicate records.
+- external MoonChat acceptance is evidence, not MoonBook authority
+- every accepted stage has an exact named-human MoonBook receipt
+- `activation_authorized` and `external_side_effects_applied` remain false
+- repeated submissions reconcile instead of duplicating records.
 
 ## 5. Consolidated negative path
 

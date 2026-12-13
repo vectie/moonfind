@@ -13,25 +13,25 @@ with Unicode, repeated authors and a multiline abstract.
    `ris-selection.json` metadata for only the chosen records, the readable brief,
    snapshot and manifest. Selected cards appear again when reopening.
 
-Importing previews metadata; adding selected cards captures the selection into
+Importing previews metadata. Adding selected cards captures the selection into
 the draft. Saving confirms native-host retention. A selection uses two of the
 existing eight source slots. Original and selection each have the existing
-32 KiB bound; the complete dossier remains bounded at 128 KiB of source bytes.
+32 KiB bound. The complete dossier remains bounded at 128 KiB of source bytes.
 The raw original includes unselected records, while the structured selection
 and readable brief list only the selected references. Removing a capture is an
-explicit draft edit; earlier saved revisions stay unchanged.
+explicit draft edit. Earlier saved revisions stay unchanged.
 
 ## Supported RIS fields
 
 - Records begin with `TY  -` and end with `ER  -`
 - Title: `TI`, then `T1`, then `CT`
 - Authors: every `AU` and `A1`, in source order, including repeated names
-- Year: first four digits of `PY`, `Y1` or `DA`; non-year values stay as text
-- DOI: `DO`; URL: `UR`, falling back to `L1`
-- Abstract: `AB`, falling back to `N2`; continuation lines become newlines
+- Year: first four digits of `PY`, `Y1` or `DA`. Non-year values stay as text
+- DOI: `DO`. URL: `UR`, falling back to `L1`
+- Abstract: `AB`, falling back to `N2`. Continuation lines become newlines
 
 UTF-8 BOMs and CRLF input are accepted. Unknown fields remain in the original
-file. Missing metadata is shown blank; an absent title gets a numbered label.
+file. Missing metadata is shown blank. An absent title gets a numbered label.
 An unfinished record is reported so the user can fix the local file. This is
 metadata extraction, not citation verification, source analysis or research.
 DOIs and URLs are displayed as text. No provider, remote lookup, or remote fetch
@@ -72,7 +72,7 @@ The native UI test requires `MOONFIND_BRIEF_NATIVE_URL` pointing to the running
 localhost host and `MOONFIND_RIS_FIXTURE` pointing to the absolute fixture path.
 It executes the real compiled reducer, rendered HTML and Rabbita HTTP commands
 through import, author filtering, selection, save, reopen and ZIP download.
-The chooser completion is supplied by the test; it does not claim a manual
+The chooser completion is supplied by the test. It does not claim a manual
 browser or OS file-picker test. Without the native URL that single integration
 test skips its body, so set it for the full proof. The native storage test also
 unzips the dossier and compares original bytes and selected metadata exactly.

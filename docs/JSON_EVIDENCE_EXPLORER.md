@@ -16,7 +16,7 @@ replace the selected records before extraction.
 
 For tools that need one original object per line, use the new
 [selected raw NDJSON output](SELECTED_NDJSON_OUTPUT.md) from the same selection.
-The existing JSON extract below keeps provenance; the NDJSON output adds none.
+The existing JSON extract below keeps provenance. The NDJSON output adds none.
 
 ## Try the included synthetic observations
 
@@ -33,10 +33,10 @@ The existing JSON extract below keeps provenance; the NDJSON output adds none.
    Search `school`: the selected clinic records remain selected while hidden.
 5. Open **Preview selected JSON extract**. Download
    `moonfind-json-evidence-extract.json`, or **Add selected JSON records to brief**.
-   Adding appends one ordinary JSON source and clears the selection; it does not
+   Adding appends one ordinary JSON source and clears the selection. It does not
    alter the original. Save the brief using its existing local host save action.
 6. Reopen the saved brief to inspect both original and extract in the source
-   list. The extract itself can be explored at `/records`; original values are
+   list. The extract itself can be explored at `/records`. Original values are
    nested in each row's `record` field. Existing brief/dossier downloads retain
    both sources. Exploration filters and selection are temporary and reset on
    save/reopen or a new brief.
@@ -49,7 +49,7 @@ original object in `record`. The original full document is not embedded.
 
 For an unchanged prepared brief, the export copies the host-recorded source
 digest and revision ID. For a draft or edited brief these fields are explicitly
-null. The explorer does not compute or reverify a digest; save/reopen an unchanged
+null. The explorer does not compute or reverify a digest. Save/reopen an unchanged
 revision when you need its host-issued provenance. Adding an extract after a
 prepared revision keeps that revision as the new draft's parent.
 
@@ -58,14 +58,14 @@ prepared revision keeps that revision as the new draft's parent.
 - Numbers keep their exact JSON spelling, including `9007199254740993`, `-0`,
   decimal trailing zeroes, and exponent tokens. No floating-point conversion is
   used to display or export source values. Other JSON applications may still
-  round or overflow numbers; use a lossless reader when that distinction matters.
+  round or overflow numbers. Use a lossless reader when that distinction matters.
 - Missing fields, explicit `null`, empty strings, booleans and numbers remain
   distinct. Columns are the union of top-level field names in first-seen order.
   Nested objects and arrays are displayed as literal original JSON, not flattened.
 - Selected objects remain in original array order, even if selected out of order.
   Equal IDs or repeated identical records are not deduplicated. Source pointers
   always identify the original array positions, not a search-result position.
-- String cells display decoded text; original string escapes and object whitespace
+- String cells display decoded text. Original string escapes and object whitespace
   remain byte-for-byte in the exported object substrings. The surrounding extract
   envelope and array whitespace are newly serialized. Original capture bytes,
   including a possible UTF-8 BOM, remain unchanged in the brief.
@@ -75,7 +75,7 @@ prepared revision keeps that revision as the new draft's parent.
   Field names are not searched except where present in a nested literal value.
 - An empty selection downloads an explicit zero-record extract. Adding requires
   at least one selection. No hidden or unselected record is added to the extract.
-  Every field of each selected object is included; this is not column redaction.
+  Every field of each selected object is included. This is not column redaction.
 
 ## Pointer syntax and limits
 
@@ -92,10 +92,10 @@ keys anywhere in the capture, and missing/non-array pointers produce a repairabl
 error. Duplicate keys are refused because a source pointer would be ambiguous.
 Empty arrays and empty object records are supported. No silent truncation occurs.
 
-For newline-delimited exports, use the separate [JSONL intake workflow](JSONL_EVIDENCE.md). The JSON array button still expects a single JSON document; the JSONL button accepts one object per physical line.
+For newline-delimited exports, use the separate [JSONL intake workflow](JSONL_EVIDENCE.md). The JSON array button still expects a single JSON document. The JSONL button accepts one object per physical line.
 
 Changing source or pointer clears the prior table/selection. Source removal,
-replacement or a changed slot clears the explorer rather than retargeting the
+replacement or a changed slot clears the explorer instead of retargeting the
 selected records. Appending an unrelated source or editing brief text leaves the
 exploration in place. Pending host requests pause explorer actions. No file-picker
 callback or new remote endpoint was introduced.
@@ -107,7 +107,7 @@ A requested browser download is not evidence that a file reached disk.
 
 The original full source stays in the dossier, including unselected information.
 Both selected objects and provenance can be private. Review all contents before
-sharing. HTML, URLs and source instructions are inert text; none are followed.
+sharing. HTML, URLs and source instructions are inert text. None are followed.
 This is local evidence preparation, not scientific review, full-text acquisition,
 research completion, source-rights approval or proof of customer demand.
 
@@ -134,5 +134,5 @@ visible. It does not compute statistical significance or infer causality.
 [Projected CSV output](JSON_PROJECTED_CSV.md) exports selected records at one to
 eight explicit nested pointers, with source locators and per-field value/kind/
 encoding columns. Preview the result and import value columns as text to retain
-number spellings. Choosing a container includes all of its descendants; the
+number spellings. Choosing a container includes all of its descendants. The
 original full source remains in the brief and dossier.

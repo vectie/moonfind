@@ -14,7 +14,7 @@ omits credentials and keeps the raw local corpus private.
 - MoonClaw proposal:
   `20260724-002435-create-and-execute-a-durable-f727f6`
 - Required runtime model: `codex/gpt-5.6-sol`
-- Review state: not yet reviewed; no acceptance claim is authorized
+- Review state: not yet reviewed. No acceptance claim is authorized
 
 ## 2026-07-23 — Corpus and suite audit
 
@@ -108,10 +108,10 @@ then generated a misleading single-step fallback proposal.
 MoonGate was started and verified through its UI as healthy on
 `127.0.0.1:15721`, with Codex OAuth and `gpt-5.6-sol` available. MoonClaw was
 restarted against the configured global home, where the primary model is
-`codex/gpt-5.6-sol`; its gateway then reported the MoonGate statistics bridge
+`codex/gpt-5.6-sol`. Its gateway then reported the MoonGate statistics bridge
 enabled.
 
-A new UI conversation generated an eight-step plan rather than the fallback:
+A new UI conversation generated an eight-step plan instead of the fallback:
 
 1. preflight ownership and UI paths
 2. local corpus accounting
@@ -132,10 +132,10 @@ model and MoonClaw tool turns, then failed with
 `vectie/moonclaw/internal/openai.HttpError.HttpError`. MoonGate recorded the
 failed request as HTTP 400 with `upstream_error`, but its operator detail did
 not expose a more specific safe explanation. MoonClaw automatically started
-attempt 2; the UI now preserves the retry and branch-failure lineage.
+attempt 2. The UI now preserves the retry and branch-failure lineage.
 
 This remains under investigation. A successful retry must still write the
-preflight receipt; an exhausted retry must block later steps rather than being
+preflight receipt. An exhausted retry must block later steps instead of being
 reported as success.
 
 ## 2026-07-24 — Generic local-input accounting added to Moonfind
@@ -218,7 +218,7 @@ wrapper for non-Cowork callers.
 - `moon test job/application_wbtest.mbt --target native`: 9 passed, including
   a new assertion that caller-selected workspace reaches the job definition
 - `moon test gateway/server --target native`: 50 passed
-- a broad `moon test job` run passed 267 of 268 tests; the sole failure was an
+- a broad `moon test job` run passed 267 of 268 tests. The sole failure was an
   unrelated timing-sensitive timeout-policy test and is retained as a separate
   verification warning
 
@@ -234,7 +234,7 @@ surface or raw control path was used to bypass that policy.
 ## 2026-07-24 — Three research iterations and draft book
 
 All 17 available pages were inspected at original resolution. The research
-output uses page-level analytic extraction rather than pretending an OCR
+output uses page-level analytic extraction instead of pretending an OCR
 transcript exists. Every source image has an exact SHA-256, byte count, media
 type, sequence number, extraction artifact, and evidence anchor in
 `/Users/kq/Workspace/deepseek-research-book/state/local-input-coverage.json`.
@@ -260,7 +260,7 @@ The resulting draft MoonBook workspace contains:
 - `state/local-input-coverage.json`
 - `state/review-status.json`
 
-The report does not merely concatenate the source. Its central synthesis is
+The report does more than concatenate the source. Its central synthesis is
 that DeepSeek is attempting to turn compute scarcity into a repeatable
 efficiency rate, then use openness and restrained economics as distribution and
 legitimacy mechanisms. It separately analyzes the failure modes of this
@@ -269,7 +269,7 @@ self-iteration.
 
 Validation completed:
 
-- JSON ledgers parse; all 17 inputs are unique and marked Used
+- JSON ledgers parse. All 17 inputs are unique and marked Used
 - source map contains exactly 17 page sections
 - `moon check --target native`: zero errors
 - `moon test research`: 4 passed
@@ -288,7 +288,7 @@ misreported as MoonBook acceptance or a ready agent.
 - OCR/extraction for all 17 Chinese JPEGs is not yet proven.
 - The corpus's authenticity and license remain unverified.
 - The original durable run used the wrong workspace and was interrupted during
-  retry; it has produced no acceptable MoonBook research artifact.
+  retry. It has produced no acceptable MoonBook research artifact.
 - A replacement run still must be created and confirmed through an allowed UI
   surface to prove the workspace/model fix end to end.
 - The MoonDesk-to-MoonTown dispatch bridge and selected-entry propagation are
@@ -322,7 +322,7 @@ This entry covers job
   copying private images or treating mutable paths alone as identity.
 - **Remaining limitation:** a path-plus-hash manifest does not make the source
   artifacts physically immutable. Any changed file must fail integrity
-  validation and be re-candidated; no content-addressed object store was
+  validation and be re-candidated. No content-addressed object store was
   introduced.
 
 ### Problem 2 — The pack exposes no dedicated Q&A-grounding schema
@@ -331,13 +331,13 @@ This entry covers job
   no schema specifically for a read-only Q&A grounding manifest.
 - **Fix:** retained the implemented MoonBit `prepare_book_qa_command` behavior
   and the existing Q&A contract as authoritative, and used an explicit
-  `moonfind.read-only-qa-grounding.v1` packet contract rather than mislabeling
+  `moonfind.read-only-qa-grounding.v1` packet contract instead of mislabeling
   the manifest as another pack schema. The final `result.json` uses the
   applicable `moonfind.bookkeeper-deliverable-candidate.v1` shape: contract
   version `moonbook.bookkeeper.store.v1`, stage `DeliverableAcceptance`, human
   review required, and no side effects applied.
 - **Test:** inspected `pack.json`, `agent/packet.mbt`,
-  `agent/packet_test.mbt`, and the relevant JSON Schemas; validation checks the
+  `agent/packet_test.mbt`, and the relevant JSON Schemas. Validation checks the
   manifest’s required policy and state fields directly.
 - **Outcome:** the handover stays compatible with the current MoonBit contract
   without claiming an undeclared pack schema exists.
@@ -351,8 +351,8 @@ This entry covers job
   citation precedence.
 - **Fix:** recorded citation and classification rules for `C01–C20`,
   `L01–L123`, `local:p2–local:p18`, `P1–P10`, `S1`, and `MC01–MC16`. Local
-  claims require an `Lxx` locator plus page/region anchor; public claims require
-  `Pxx` plus a direct URL; secondary and adversarial records must remain
+  claims require an `Lxx` locator plus page/region anchor. Public claims require
+  `Pxx` plus a direct URL. Secondary and adversarial records must remain
   explicitly labeled. Page 1 has zero records and zero reconstruction.
 - **Test:** deterministic identifier counts found 20 canonical claims, 123
   local records, 17 available page anchors, 10 primary records, one secondary
@@ -370,9 +370,9 @@ This entry covers job
   public fact to private attribution or silently merge contradictory dates and
   values.
 - **Fix:** required claim-specific `high`, `moderate`, `low`, or `not
-  estimable` confidence; split mixed claims; cite both sides of conflicts;
-  prefer primary evidence only for the bounded public proposition; retain local
-  statements as attributed; never fabricate midpoint values; and add “What
+  estimable` confidence. Split mixed claims. Cite both sides of conflicts.
+  Prefer primary evidence only for the bounded public proposition. Retain local
+  statements as attributed. Never fabricate midpoint values, and add “What
   would change this answer?” for disputed forecasts.
 - **Test:** packet policy checks require confidence levels, contradiction rules,
   separate later-web labeling, and pending-review answer labels.
@@ -388,9 +388,9 @@ This entry covers job
   filenames contain a personal handle. A future Q&A runtime could otherwise
   expose paths, upload source material, or overquote local text.
 - **Fix:** prohibited copying, embedding, uploading, publishing, or returning
-  images; prohibited sending private OCR/transcript material or handle-bearing
-  filenames to web services; required book-relative anchors and digests;
-  limited private quotation; and retained market-sensitive claims as
+  images. Prohibited sending private OCR/transcript material or handle-bearing
+  filenames to web services. Required book-relative anchors and digests.
+  Limited private quotation, and retained market-sensitive claims as
   unverified.
 - **Test:** workspace scans verify no source image is present in the book packet
   and no Python file was added. The private source directory was not opened or
@@ -398,7 +398,7 @@ This entry covers job
 - **Outcome:** the grounding packet is pointer-only and can be reviewed without
   moving private source data.
 - **Remaining limitation:** policy text cannot itself prevent a later operator
-  from violating the restriction; the Cowork session must enforce the same
+  from violating the restriction. The Cowork session must enforce the same
   boundary operationally.
 
 ### Problem 6 — MoonBook projection remains unsafe for pending material
@@ -435,7 +435,7 @@ This entry covers job
 ### Review and acceptance outcome
 
 The handover stops at the named-human gate. `kq (workspace owner)` remains the
-only decision authority. The candidate and packet remain pending review;
+only decision authority. The candidate and packet remain pending review.
 `accepted` is false, durable-memory promotion is `not_promoted`, and the
 approved queue remains empty. No answering agent was launched or hosted.
 
@@ -450,7 +450,7 @@ approved queue remains empty. No answering agent was launched or hosted.
   discovery despite not exposing a conventional manifest at the inspected
   paths.
 - **Fix:** ran the documented commands from `/Users/kq/Workspace/moonfind`
-  rather than treating the manifest inspection as decisive.
+  instead of treating the manifest inspection as decisive.
 - **Test/outcome:** `moon check --target native`, all four targeted suites, and
   `moon info --target native` exited zero. The tests passed 4/4 research, 3/3
   agent, 4/4 moontown, and 1/1 suitepack.
@@ -470,7 +470,7 @@ approved queue remains empty. No answering agent was launched or hosted.
   pipe delimiter for the hash stream.
 - **Test/outcome:** all ten manifest hashes matched and all local Markdown links
   resolved. The failed attempts changed no workspace files.
-- **Remaining limitation:** these were ad hoc deterministic checks rather than
+- **Remaining limitation:** these were ad hoc deterministic checks instead of
   a committed reusable validator.
 
 #### Dependency-cache and Markdown-hard-break false positives
@@ -486,7 +486,7 @@ approved queue remains empty. No answering agent was launched or hosted.
 - **Test/outcome:** zero Python files in Moonfind/book source, zero source images
   in the book, and zero non-hard-break trailing-whitespace findings.
 - **Remaining limitation:** dependency caches can contain Python even though no
-  Python was added to product or book source; the no-Python result is correctly
+  Python was added to product or book source. The no-Python result is correctly
   scoped to authored source.
 
 #### Pre-existing MoonBit warning
@@ -495,10 +495,10 @@ approved queue remains empty. No answering agent was launched or hosted.
   `research/types.mbt:59` because field name `method` is reserved for possible
   future use.
 - **Cause:** pre-existing Moonfind API naming, unrelated to the grounding
-  packet; no MoonBit source was changed in this handover.
+  packet. No MoonBit source was changed in this handover.
 - **Fix:** none applied to avoid an unrelated public-API change and generated
   interface churn.
-- **Test/outcome:** all commands exited zero and all targeted tests passed;
+- **Test/outcome:** all commands exited zero and all targeted tests passed.
   `git diff --check` also passed.
 - **Remaining limitation:** the warning remains and should be addressed in a
   separately scoped MoonBit compatibility change.
@@ -538,7 +538,7 @@ changing the pending human-review decision.
   positive timestamp.
 - **Outcome:** the earlier statement that MoonBook projection remained unsafe
   is superseded by a tested fail-closed implementation.
-- **Remaining limitation:** the full MoonBook `wiki` suite passes 182/183; the
+- **Remaining limitation:** the full MoonBook `wiki` suite passes 182/183. The
   independently reproducible remaining failure is the unrelated pre-existing
   `moonclaw jobs include role runtime metadata` test.
 
@@ -555,9 +555,9 @@ changing the pending human-review decision.
   JSON Schema. Moonfind formatting, checking, all 15 tests, and `moon info`
   pass.
 - **Outcome:** the retained Q&A handoff is now discoverable and enforceable as
-  a Moonfind DomainPack capability rather than an undeclared convention.
-- **Remaining limitation:** JSON Schema validates structure and policy flags;
-  artifact digest matching remains a separate deterministic integrity check.
+  a Moonfind DomainPack capability instead of an undeclared convention.
+- **Remaining limitation:** JSON Schema validates structure and policy flags.
+  Artifact digest matching remains a separate deterministic integrity check.
 
 ### Problem 3 — Cowork messages were installed as system prompts
 
@@ -567,7 +567,7 @@ changing the pending human-review decision.
   answer.
 - **Fix:** incoming content is now an actual `user_message`. Cowork receives
   only the read-only `list_files`, `read_file`, and `search_files` tools for
-  workspace grounding; shell, write, patch, and web tools are absent.
+  workspace grounding. Shell, write, patch, and web tools are absent.
 - **Test:** MoonClaw checks and `moon info` pass, and the focused root package
   suite passes 5/5 including a new exact read-only-tool test. Gateway logs for
   the UI turn show a `UserMessage`, six requested book reads, no mutation
@@ -582,7 +582,7 @@ changing the pending human-review decision.
 ### Problem 4 — The file-only Q&A packet was not a running, verified agent
 
 - **Cause:** the handover packet intentionally stopped at
-  `specified_not_started`; runtime flags and review state still required a UI
+  `specified_not_started`. Runtime flags and review state still required a UI
   activation receipt.
 - **Fix:** the rebuilt Moonfind browser UI created Cowork session
   `cowork:e61c6c50-2385-4181-8eae-95075ce94f10` on
@@ -643,7 +643,7 @@ MoonClaw and Moonfind cannot exercise the named human’s MoonBook authority.
   merely existing in gateway storage.
 - **Remaining limitation:** recovery depends on the local MoonClaw gateway and
   its persisted session being available. A missing gateway fails visibly
-  rather than silently creating a replacement.
+  instead of silently creating a replacement.
 
 ### Problem 3 — The two-column shell compressed the decision surface on narrow screens
 
@@ -652,12 +652,12 @@ MoonClaw and Moonfind cannot exercise the named human’s MoonBook authority.
 - **Fix:** replaced it with an auto-fit grid that stacks when a usable
   520-pixel content track cannot fit.
 - **Test:** production build and rendered inspection show no overlap or clipped
-  fields; controls retain a minimum 44-pixel action height and visible
+  fields. Controls retain a minimum 44-pixel action height and visible
   labels/focus.
 - **Outcome:** review and Q&A remain usable as complete vertical surfaces at
   narrow widths while preserving the established visual system.
 - **Remaining limitation:** physical-device screen-reader testing was not
-  performed; the controls use native labels, select, inputs, textareas, and
+  performed. The controls use native labels, select, inputs, textareas, and
   buttons to retain platform semantics.
 
 The requirement-by-requirement proof is recorded in

@@ -4,7 +4,7 @@ Reviewed 2026-09-26 against the public [ClawsGO China site](https://clawsgo.cn/)
 and [English site](https://clawsgo.ai/), this MoonFind checkout, and the latest
 local MoonDesk checkout (`fd80e8ea`, plus uncommitted work). ClawsGO's site is
 a product presentation, so examples of hours-long runs, full-text screening,
-model accuracy, and host reliability are claims rather than independently
+model accuracy, and host reliability are claims instead of independently
 verified operating evidence. This comparison concerns ClawsGO Science, not the
 unrelated similarly named OpenClaw device.
 
@@ -21,7 +21,7 @@ and [English feature overview](https://clawsgo.ai/).
 MoonFind's previous visible journey was narrower: arXiv and local evidence
 intake, humanoid research synthesis, MoonTown challenge, named review, MoonBook
 learning, and capability activation. Those are valuable research controls,
-but a general researcher could not simply request a report or figure and
+but a general researcher could not directly request a report or figure and
 retrieve it from the primary UI. The new job path closes the first part of
 that gap while keeping the specialized path available.
 
@@ -44,17 +44,17 @@ that gap while keeping the specialized path available.
 
 1. **Truth about evidence and completion.** A task run, file presence, source
    admission, scientific acceptance, and named review are different states.
-   MoonFind can show these clearly rather than imply a finished paper from an
-   agent success response. The new file list checks the bytes; the delivery
-   manifest is host-issued from actual bytes and submitted check receipts;
-   scientific truth still needs researcher review.
+   MoonFind can show these clearly instead of implying a finished paper from an
+   agent success response. The new file list checks the bytes. The delivery
+   manifest is host-issued from actual bytes and submitted check receipts.
+   Scientific truth still needs researcher review.
 2. **Domain depth without a domain lock.** `research/` defines general jobs,
    `arxiv/` handles that transport, and `humanoid/` retains its own semantics.
    A cited literature review, data analysis, comparison memo, or experiment
    plan should share the same intake and delivery path.
 3. **A workspace-first result.** Files sit in a clear MoonSuite job directory,
    where MoonDesk can inspect and edit them. The agent may try new approaches,
-   create scratch files, and add useful outputs; only the requested results and
+   create scratch files, and add useful outputs. Only the requested results and
    their checks control the delivery claim.
 4. **Portable authority boundaries.** MoonClaw runs agents, MoonFlow owns
    activation, and MoonBook owns durable reviewed learning. MoonFind can keep
@@ -65,7 +65,7 @@ that gap while keeping the specialized path available.
 The latest local MoonDesk has a generic pack-app binding, so MoonFind can
 expose `/apps/moonfind/jobs` through `pack.json` without domain code in
 MoonDesk. MoonDesk's [template system](../../moondesk/docs/TEMPLATE_SYSTEM.md)
-currently opens a pinned owner preview; it explicitly does not create a
+currently opens a pinned owner preview. It explicitly does not create a
 MoonFind template instance or launch its workflow. The current catalog entry
 is the specialized Lunar Habitat Decision Series, which is blocked on named
 cross-product seams. Therefore the immediate general-job route should be a
@@ -74,17 +74,17 @@ let MoonFind persist its instance after owner confirmation.
 
 MoonDesk's recent work also emphasizes the workspace as a place to inspect
 and revise files. MoonFind should hand back a job directory and finished
-artifacts that MoonDesk can open, rather than duplicate MoonDesk's editor.
+artifacts that MoonDesk can open, instead of duplicating MoonDesk's editor.
 The app entrypoint and job root are now present. An installed-pack MoonDesk
 proxy smoke test opened the UI and served a Markdown output with its original
-content type; a richer file handoff remains open.
+content type. A richer file handoff remains open.
 
 ## Reprioritized sequence
 
 **Now:** Local question-to-files journeys have completed through MoonClaw,
 including a fresh brief, source input, Markdown report, CSV table, evidence
 receipt and host-issued multi-file manifest. The session, proposal and run
-IDs persist; the UI shows progress and missing outputs. Keep arbitrary
+IDs persist. The UI shows progress and missing outputs. Keep arbitrary
 research objectives and file formats.
 
 **Next:** Add artifact preview/export, stronger citation provenance, and

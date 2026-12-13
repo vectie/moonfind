@@ -16,7 +16,7 @@ moon -C ui/rabbita-moonfind run converters -- append convert --csv fixtures/appe
 Inspect both inputs first. The plan lists output column names and one source
 entry per `--csv` argument, in exactly that order. Each source's `mapping` is an
 array of exact original header names, aligned with the output column array.
-Every output column must be mapped explicitly for every source; there is no
+Every output column must be mapped explicitly for every source. There is no
 inferred match, missing-column padding, duplicate mapping or implicit coercion.
 The IDs must be unique. Supply actual origin, capture time, restrictions and
 `access: "permitted"` only when authorized. These declarations are not verified.
@@ -40,7 +40,7 @@ files with the brief when distributing derived evidence: importing appended.csv
 alone does not automatically import or enforce this sidecar provenance.
 
 The full original files retain unused columns and private data. This is not a
-redaction tool. CSV quoting does not neutralize formulas in spreadsheet apps;
+redaction tool. CSV quoting does not neutralize formulas in spreadsheet apps.
 MoonFind treats cells as text. Do not open untrusted CSV in a formula-executing
 spreadsheet without its own safe-import controls. Conversion refuses an existing
 output directory or symlink and does not modify the input files.
@@ -48,10 +48,10 @@ output directory or symlink and does not modify the input files.
 ## Bounds and qualification
 
 - 2–8 datasets, each 1–32,768 bytes of strict UTF-8 CSV, 1–32 source columns,
-  at most 512 source data records; duplicate/blank/normalized-ambiguous headers
+  at most 512 source data records. Duplicate/blank/normalized-ambiguous headers
   and ragged rows are refused by the shared parser.
-- Plan up to 16,384 bytes; 1–30 mapped columns plus two reserved provenance
-  columns; 512 combined output records; appended CSV and provenance each at
+- Plan up to 16,384 bytes. 1–30 mapped columns plus two reserved provenance
+  columns. 512 combined output records. Appended CSV and provenance each at
   most 32,768 bytes. A no-data result refuses. Output expansion refuses rather
   than truncates. Reduce source datasets explicitly if a bound is reached.
 - Input basename <=512 characters, source ID/capture text <=80, origin and

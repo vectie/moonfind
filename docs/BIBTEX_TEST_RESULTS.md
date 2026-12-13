@@ -11,8 +11,8 @@ remote citation lookups, publication or user-computer access.
 - Four compiled UI tests passed through the real local native HTTP host: BibTeX
   import/search/select/save/reopen/export, its interrupted-import check, and the
   corresponding two existing RIS tests
-- The BibTeX UI proof searches by Unicode author, citation key, year and keyword;
-  preserves selection across filters; and reopens two selected cards from three
+- The BibTeX UI proof searches by Unicode author, citation key, year and keyword.
+  Preserves selection across filters, and reopens two selected cards from three
   original records. Exported `.bib` bytes match the input exactly
 - The saved selection is used as the strongest local capture in an editable
   offline comparison. Markdown and restorable JSON contain the cited keys,
@@ -20,7 +20,7 @@ remote citation lookups, publication or user-computer access.
 
 The native API proof also checks case-insensitive filtering independently of the
 UI, while the dossier contains the original `.bib`, structured selection, readable
-brief and manifest. Relevant source files were formatted; unrelated baseline
+brief and manifest. Relevant source files were formatted. Unrelated baseline
 format/interface noise was restored. Private dependency inventories remain
 unchanged.
 

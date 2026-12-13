@@ -2,7 +2,7 @@
 
 Date: 2026-07-31
 Case: `SERIES-UI-001`
-Result: **scenario UX PASS; full execution EXPECTED BLOCKED**
+Result: **scenario UX PASS. Full execution EXPECTED BLOCKED**
 
 ## Tested build and fixture
 

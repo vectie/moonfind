@@ -27,7 +27,7 @@ reproduced 23 errors, including a stale one-argument `CapabilitySubmitted` test.
 The orphaned block spans lines 129–433 of the preserved gateway. Its intent is
 retained here for a later complete general-research-job feature. Implementing
 that feature requires the typed brief/job/preview contracts, corresponding
-model and reducer, visible UI and durable host routes; inventing no-op messages
+model and reducer, visible UI and durable host routes. Inventing no-op messages
 or fictional endpoints solely to compile would not restore that workflow.
 
 ## Narrow active repair

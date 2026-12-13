@@ -19,4 +19,4 @@ The composite catalog/template identity and source digest are separate pins.
 
 MoonDesk does not interpret the series payload or its research/robotics
 semantics. Opening the preview does not create a template instance or start the
-38-stage graph; the currently blocked template remains inspection-only.
+38-stage graph. The currently blocked template remains inspection-only.

@@ -14,7 +14,7 @@ moon -C ui/rabbita-moonfind run converters -- correct convert --csv fixtures/cel
 ```
 
 1. Inspect the source. Copy the displayed `source_digest` into a new plan and
-   choose logical record numbers from `rows`. Header is record 1; data starts at
+   choose logical record numbers from `rows`. Header is record 1. Data starts at
    record 2. A quoted multiline field is one cell, not multiple records.
 2. Copy the sample plan. Supply `record_number`, exact `column`, `expected_old`
    and `replacement` for each intended change. Empty strings are allowed. Values
@@ -24,19 +24,19 @@ moon -C ui/rabbita-moonfind run converters -- correct convert --csv fixtures/cel
 3. Preview all changes and the resulting table. The preview includes old/new
    values, one-based column positions, source and derived logical records and
    output digest. Review the whole table before conversion. A stale source digest
-   or mismatched old value refuses both preview and conversion; inspect and
-   explicitly review a revised plan rather than discarding the guard.
+   or mismatched old value refuses both preview and conversion. Inspect and
+   explicitly review a revised plan instead of discarding the guard.
 4. Convert into a new directory. An existing destination is refused. The source
-   file is never overwritten; output is `corrected.csv`, plus exact `source.csv`,
+   file is never overwritten. Output is `corrected.csv`, plus exact `source.csv`,
    `provenance.json` and a final digest `manifest.json`.
 5. In the existing brief studio, choose **Import CSV table** and import
    `correction-bundle/corrected.csv`. Search the `segment` column for `clinic`,
    select matching records, then use the existing selected-row CSV extract.
-   The fixture selects records 2 and 5; record 4 deliberately keeps `clinc`.
+   The fixture selects records 2 and 5. Record 4 deliberately keeps `clinc`.
    The multiline observation at record 3 and empty confidence at record 5 are
    also explicitly corrected. Leading-zero IDs and all other strings remain.
 
-The preview is read-only. Conversion validates the complete plan again; it does
+The preview is read-only. Conversion validates the complete plan again. It does
 not persist a preview session or grant permission to change a different source.
 Replacing the input bytes, even just adding a BOM, requires a new reviewed digest.
 
@@ -55,16 +55,16 @@ coordinates. Every unlisted cell has identity lineage: the same logical record
 and column, with the unchanged string. `plan_digest` identifies the retained
 plan serialized as two-space-indented JSON plus a newline, not original plan
 file bytes. Changes are listed in source order and preserve their original
-`plan_correction_number`. Corrections are simultaneous; duplicate cell targets
+`plan_correction_number`. Corrections are simultaneous. Duplicate cell targets
 are refused, so one correction cannot depend on another correction's output.
 
 Keep the provenance companion with the working copy. Existing CSV intake and
 extract do not automatically load this sidecar or claim that corrected data was
 present in the original source. Formula-like strings, HTML and links remain
-text here; spreadsheet applications may interpret formulas when opening CSV.
+text here. Spreadsheet applications may interpret formulas when opening CSV.
 
-Limits: input, corrected CSV and provenance each at most 32 KiB; plan at most
-16 KiB; at most 512 data rows, 32 columns and 512 explicit corrections. Oversized
+Limits: input, corrected CSV and provenance each at most 32 KiB. Plan at most
+16 KiB. At most 512 data rows, 32 columns and 512 explicit corrections. Oversized
 results refuse without truncation. Input must be valid UTF-8 comma CSV with
 unique nonblank headers. Replacement strings must contain valid Unicode.
 Unknown plan fields, header edits, out-of-range records, nonexistent columns,

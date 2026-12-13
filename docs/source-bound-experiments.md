@@ -21,7 +21,7 @@ MoonBook review, or approve a MoonProj commitment.
    card to change the plan or run the test again.
 6. Download the readable plan and perform the test outside MoonFind. Return to
    record your own observations. Choose **unknown**, **incomplete**, or
-   **measured**; enter measurements and units where available, and describe gaps
+   **measured**. Enter measurements and units where available, and describe gaps
    or limitations. Choose **Record my reported observations** explicitly.
 7. Review the original snapshot and current alternatives. Propose a current
    option or Undecided, explain remaining uncertainty, and give a next action.
@@ -43,7 +43,7 @@ MoonBook review, or approve a MoonProj commitment.
   A second test card has its own plan and observations.
 - No history is silently evicted. Limits are 12 test cards, 20 retained worksheet
   versions, 10,000 characters per experiment entry and a 2-million-character JSON
-  backup. At a limit, download the complete existing backup; the blocked action
+  backup. At a limit, download the complete existing backup. The blocked action
   leaves prior work intact.
 - Browser save failure leaves edits in the current session and displays a
   warning. Download a backup or retry Save. Unreadable stored bytes are preserved

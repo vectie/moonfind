@@ -49,7 +49,7 @@ The policy intentionally prefers explicit reselection over guessing continuity.
 Identity binds the capture's complete stored value, original record projection
 and source-list generation. A DOI, citation key, filename or slot alone cannot
 retarget a choice. Unreadable bibliography captures block selected exports.
-Pending brief operations disable shortlist changes/downloads; **New blank
+Pending brief operations disable shortlist changes/downloads. **New blank
 brief** retains the established ability to abandon a pending operation.
 
 ## Qualification boundary

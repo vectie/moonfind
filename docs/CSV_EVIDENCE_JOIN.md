@@ -2,7 +2,7 @@
 
 A researcher can connect interview observations to a second lookup table without
 retyping evidence or losing the originals. This extends the existing CSV corpus
-explorer; local email and Slack intake from R571/R584 remain unchanged.
+explorer. Local email and Slack intake from R571/R584 remain unchanged.
 
 1. Import the first CSV using **Import CSV table**. Open **Join two local evidence
    tables** and **Pin current CSV as left**.
@@ -10,7 +10,7 @@ explorer; local email and Slack intake from R571/R584 remain unchanged.
    native parsed snapshot, including rows hidden by a current search. They remain
    independent of subsequent imports. Pinning either side resets that key choice.
 3. Choose each key column explicitly and select the right fields to append.
-   Appended fields retain their original source order; the right key itself need
+   Appended fields retain their original source order. The right key itself need
    not be appended. Unselected wide/private fields remain only in the original.
    Choose **Inner** (matched left rows) or
    **Left** (all left rows). Preview counts and the joined records.
@@ -34,16 +34,16 @@ Repeated left keys keep each source row distinct: this is bounded many-to-one,
 never many-to-many. Duplicate counts count repeated rows beyond the first.
 
 The preview reports matched left rows, unmatched left and right rows, empty-key
-rows and duplicate-key rows. An inner join drops unmatched left rows; a left join
+rows and duplicate-key rows. An inner join drops unmatched left rows. A left join
 retains them with blank right cells. `left_source_record` and
 `right_source_record` distinguish unmatched rows from matched rows with empty
-values. Original record 1 is the header; multiline fields count as one record.
+values. Original record 1 is the header. Multiline fields count as one record.
 All left fields and only selected appended right fields remain exact text, with output headers prefixed by side and column
 position to avoid collisions. The derived CSV retains source order on the left.
 The lineage companion records policy, counts, chosen original key columns,
 metadata, and source-slot locators into the retained dossier. The saved native
 snapshot supplies digests for those slots. Removing or reordering sources makes
-those locators stale; a revision never changes earlier saved bytes.
+those locators stale. A revision never changes earlier saved bytes.
 
 ## Boundaries and recovery
 
@@ -61,7 +61,7 @@ those locators stale; a revision never changes earlier saved bytes.
 - A second join click while pending does not issue another request. Changing a
   join input/key/mode/appended fields, clearing inputs, or making a new CSV selection/import
   cancels the pending join generation. Late replies cannot replace newer state.
-  Held appended-field controls are generation-bound; clearing or re-pinning even
+  Held appended-field controls are generation-bound. Clearing or re-pinning even
   identical sources invalidates them. New blank brief and opening a saved brief
   reset pins and transient join state.
 - Pins and previews are temporary, not saved evidence. A generated table carries
@@ -80,5 +80,5 @@ against lexical, quote/newline, empty/duplicate, shape and size cases. The compi
 `csv_join_wbtest.mbt` suite exercises production reducers, UI rendering, existing
 HTTP commands and browser draft/reopen state. Simulated HTTP tests are explicitly
 not native host integration. Real native intake/select compatibility remains a
-qualification requirement when an exact executable is available; no native host
+qualification requirement when an exact executable is available. No native host
 or provider success follows from the simulated tests.

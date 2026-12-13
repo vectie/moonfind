@@ -24,10 +24,10 @@ selectable result. Artifact validation does not establish scientific validity.
 Human acceptance continues through the existing review workflow and Bookkeeper.
 
 The UI shows all returned content, exact IDs, the artifact reference, and the
-exact-byte digest used by `host/review.mbt`. Ten ideas appear per page; paging
+exact-byte digest used by `host/review.mbt`. Ten ideas appear per page. Paging
 retains selection. Clicking an idea only toggles its ID in the existing decision
 scope. It never chooses an outcome, fills a rationale, or submits a decision.
-The existing safe-ID restriction remains unchanged; an unsupported ID can be
+The existing safe-ID restriction remains unchanged. An unsupported ID can be
 read but cannot be selected for the existing review API.
 
 Review preparation includes optional `source_digest`. Old callers may omit it.
@@ -38,14 +38,14 @@ gap requirements, immutable decisions, and acceptance rules are unchanged.
 Drafts are separated by exact Book directory, run ID, and result digest in the
 current browser visit. Unchanged refreshes preserve the draft. Switching context
 saves it in memory and shows an empty or previously retained context-specific
-draft; returning to the exact context restores it with a notice. Drafts are not
+draft. Returning to the exact context restores it with a notice. Drafts are not
 persisted in browser storage. A fresh visit loads current result content and
 durable workflow state without inventing prior input or repeating submission.
 In-flight review replies are bound to both the result context and a monotonically
 increasing preparation request generation. A reply from an earlier A request
 cannot consume a newer request after switching A → B → A, even though its result
 context is identical. Both success and error callbacks leave the newer draft and
-request untouched; repeated preparation clicks do not repeat the POST.
+request untouched. Repeated preparation clicks do not repeat the POST.
 
 All tests use local fixtures, temporary filesystem workspaces, mocked HTTP, or
 SSR. No live model, MoonTown service, listener, deployment, or user computer is

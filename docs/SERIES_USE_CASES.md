@@ -27,18 +27,18 @@ The response contract is `moonsuite.series-use-case.v1`, registered as
 `moonfind/series-use-case@1.0.0`. A series remains non-executable until every
 desired stage resolves against one current `moonflow.capability-catalog.v1`.
 The graph's `source_digest` binds
-`workflows/lunar-habitat-decision-series-source.v1.json`; it is not a freehand
+`workflows/lunar-habitat-decision-series-source.v1.json`. It is not a freehand
 digest copied from a previous composition.
 
 ## Lunar Habitat Decision Series
 
 The first series turns an owner commission into:
 
-- accepted requirements and explicit unknowns;
-- cited, challenged research evidence;
-- a budgeted project plan;
-- a traceable habitat model, lunar simulation, and observed robot readiness;
-- an evidence-bound three-minute internal animatic;
+- accepted requirements and explicit unknowns
+- cited, challenged research evidence
+- a budgeted project plan
+- a traceable habitat model, lunar simulation, and observed robot readiness
+- an evidence-bound three-minute internal animatic
 - a named review decision and Bookkeeper Three-Gap closure.
 
 The visible phases are **Understand → Research → Plan → Model → Explain →
@@ -52,7 +52,7 @@ rights and IP bible, script and claims ledger and storyboard, three separate
 reusable visual/voice/music asset paths, and animatic plan/render/approval.
 The current creative-decision operation auto-advances ready G0–G2 gates, so the
 series verifies those receipts instead of issuing stale duplicate advances.
-The final owner decision uses MoonChat review rather than a client portal,
+The final owner decision uses MoonChat review instead of a client portal,
 because this series produces an internal animatic and no delivery master.
 
 One desired operation is intentionally unresolved:
@@ -68,7 +68,7 @@ help the stated user outcome. Physical commands, publication, and a commercial
 video-master claim are also excluded. The internal deterministic animatic does
 not stand in for real-provider footage or customer acceptance.
 
-Implementation lives in `series/catalog.mbt`; its validation requires unique,
+Implementation lives in `series/catalog.mbt`. Its validation requires unique,
 ordered stages, exact versioned operations, valid visible-phase coverage, and
 an explicit desired-graph contract. The JSON Schema is
 `schemas/series-use-case.schema.json`.

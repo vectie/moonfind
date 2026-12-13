@@ -13,11 +13,11 @@ cards and obvious paths, credentials, authority or consent material.
 
 Public actions use the shared v1 vocabulary: `follow`, `message`, `try`,
 `visit`, `request_access`, `install`, `invite`, and `share`. Search returns
-those reviewed identifiers as presentation affordances; it never interprets
+those reviewed identifiers as presentation affordances. It never interprets
 them as runtime commands.
 
 The built-in `moonfind.lexical-public-listing.v1` ranker is deterministic. Its
-response always declares `organic_only: true`; sponsored placement is never a
+response always declares `organic_only: true`. Sponsored placement is never a
 ranking feature. `PublicListingRankProviderV1` is the typed seam for a future
 embedding ranker, which receives only the already-sanitized index record and
 must still return visible reasons.
@@ -28,6 +28,6 @@ decides what is public and how results are presented or recommended.
 
 The adapter is declared as a provider port, not an executable pack tool. The
 current installed-pack HTTP adapter implements only MoonFind's governed
-research operation; advertising search there without a Town index transport
+research operation. Advertising search there without a Town index transport
 would create a false capability. Town can use the deterministic library
 directly in a composed host until a typed catalog transport is installed.

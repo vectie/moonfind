@@ -52,24 +52,24 @@ zero-based source record index, such as `/observations/0/interview/outcome`.
 
 - Start a field pointer with `/`. Escape literal `/` in a member name as `~1`
   and literal `~` as `~0`. `/` selects an empty member name. Empty input asks you
-  to provide a field; it does not inspect the whole record. URI-fragment
+  to provide a field. It does not inspect the whole record. URI-fragment
   notation, wildcards, recursive descent, dotted paths and schema inference are
   not supported.
 - An object key is literal, including numeric-looking, empty, Unicode or
   prototype-like names. An array needs a zero-based index with no leading zeroes.
-  Only the named position is inspected; arrays are not expanded into rows.
+  Only the named position is inspected. Arrays are not expanded into rows.
 - **Missing** means an object member or valid array position along the requested
   path is absent. **Blocked** means traversal encountered a scalar/null parent
   or an array segment that is not a readable index, such as `-`, `01` or a word.
   The full requested pointer does not resolve in either category. It is labelled
   as requested, not asserted to be an existing evidence location.
 - A resolved `null`, empty string, nonempty string, number, boolean, array or
-  object is its own category. Whitespace-only strings are nonempty; zero, false,
+  object is its own category. Whitespace-only strings are nonempty. Zero, false,
   `[]` and `{}` are present values. Missing and blocked rows have no source token.
 - Each record appears once in the lens and once in exactly one category. Counts
   cover all explored source records, even when the main table has a search.
   Repeated objects stay separate records in original order. Every category
-  replaces selection; a zero-count category clears it. Individual row buttons
+  replaces selection. A zero-count category clears it. Individual row buttons
   use the same existing record selection as the main table.
 - Original JSON tokens are displayed and exported without floating-point
   rewriting. Other JSON tools may still round large numbers or overflow
@@ -78,7 +78,7 @@ zero-based source record index, such as `/observations/0/interview/outcome`.
 Editing the field pointer clears the old lens while keeping the existing record
 selection. Switching source, changing the array pointer or exploring the source
 again clears the lens through the existing explorer lifecycle. Replacing or
-removing a source invalidates its explorer; pending host requests pause actions.
+removing a source invalidates its explorer. Pending host requests pause actions.
 A malformed pointer is repairable and cannot show a partial lens. Source/array
 selection and original bytes are never changed by inspection.
 
@@ -109,13 +109,13 @@ coverage/NDJSON regressions. Executed code is extracted directly from the
 production JavaScript externs, covering intake, nested projection, disjoint
 categories, exact values/locators, selected-original NDJSON output and reimport.
 Four separately named source-wiring checks across the three files inspect
-MoonBit UI/reducer connections; they do not execute those connections. Existing
+MoonBit UI/reducer connections. They do not execute those connections. Existing
 NDJSON tests exercise Blob bytes and a controlled DOM download boundary.
 
 MoonBit wrappers, reducers and rendering were not compiled or executed. No
 graphical browser, file chooser, real disk download, native host save/reopen,
-provider or full-product qualification was run. Dependencies remain unavailable;
-no install, substitution, network, Chromium retry or Moon command was attempted.
+provider or full-product qualification was run. Dependencies remain unavailable.
+No install, substitution, network, Chromium retry or Moon command was attempted.
 This focused result does not advance cumulative R50 qualification or the
 separate R51–55 tracks.
 

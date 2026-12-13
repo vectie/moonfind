@@ -2,7 +2,7 @@
 
 Use a local observation, interview or comparison table to prepare an evidence
 subset for a research brief. No gateway, model or remote source is required.
-This prepares the supplied evidence; it does not validate the observations or
+This prepares the supplied evidence. It does not validate the observations or
 produce a research answer.
 
 For a bibliography CSV, use the separate
@@ -13,7 +13,7 @@ The CSV evidence table explorer itself does not infer bibliographic fields.
 For a wide survey or experiment export, use the
 [explicit question-answer reshape CLI](CSV_SURVEY_UNPIVOT.md) before importing.
 It emits ordinary CSV with exact source cell locators and retains original bytes
-and a mapping companion; empty answers follow your explicit policy.
+and a mapping companion. Empty answers follow your explicit policy.
 
 ## Try the included synthetic interviews
 
@@ -32,10 +32,10 @@ and a mapping companion; empty answers follow your explicit policy.
    source list contains the complete original CSV and `csv-selection.json`.
 7. Reopen the saved revision. Its selected evidence table is visible. Download
    the brief Markdown or complete dossier ZIP. The Markdown includes the chosen
-   table; the ZIP also includes the byte-exact original and JSON selection.
+   table. The ZIP also includes the byte-exact original and JSON selection.
 
 The synthetic result preserves a reported slow handoff alongside a conflicting
-fast handoff. The next useful research step is a timing experiment; importing
+fast handoff. The next useful research step is a timing experiment. Importing
 these invented rows is not evidence about real customer demand.
 
 ## What is retained
@@ -52,7 +52,7 @@ one field in one logical record, so record numbers are not physical line numbers
 
 The entire original source remains in the dossier, including unselected rows
 and columns. Projection is an editing aid, not redaction. Review the complete
-source set before sharing it. Cell formulas, HTML and URLs remain text; they are
+source set before sharing it. Cell formulas, HTML and URLs remain text. They are
 not evaluated or fetched.
 
 For a separate reusable table containing only chosen cells, use the
@@ -77,10 +77,10 @@ text-category counts are described in [Category counts](CSV_CATEGORY_COUNTS.md).
 
 The importer accepts at most 32 KiB, 32 columns and 512 data rows. Search is a
 case-insensitive, trimmed literal substring in all fields or one column. The
-selected JSON must also fit 32 KiB; select fewer rows or columns if it exceeds
+selected JSON must also fit 32 KiB. Select fewer rows or columns if it exceeds
 that size. Each added table uses two of the existing eight source slots. The
 brief's existing 128 KiB total limit still applies. Pre-add exploration is
-temporary; add the selection and save to retain it for reopening.
+temporary. Add the selection and save to retain it for reopening.
 
 ## Local API
 
@@ -92,4 +92,4 @@ count. Use an empty query to obtain all rows for local exploration.
 `POST /api/v1/briefs/csv/select` accepts the same `source`, `record_numbers` and
 `column_numbers`. It re-parses the original input and returns two ordinary brief
 source inputs. Pass those to the existing brief save endpoint. The selection
-contract is `moonfind.csv-selection.v1`; it makes no evidence-quality claim.
+contract is `moonfind.csv-selection.v1`. It makes no evidence-quality claim.

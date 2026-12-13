@@ -19,7 +19,7 @@ synthesis into inspectable files.
 The package is content-addressed by `delivery-` and the SHA-256 of its canonical
 manifest with an empty `delivery_id`. The original run and synthesis digests
 use the existing `store.digest_text` semantics. The typed exported JSON is a
-projection; it is not claimed to be a byte-for-byte copy of the original run
+projection. It is not claimed to be a byte-for-byte copy of the original run
 or source JSON. Gateway tokens, host configuration, arbitrary `domain_payload`
 objects and unknown metadata fields are not exported. Content in retained
 research fields is still user/source content, not executable instructions.
@@ -36,14 +36,14 @@ never overwritten or silently repaired. GET requests never generate files.
 Each read verifies the file's digest and size. The UI marks missing or changed
 files incomplete, and the ZIP endpoint refuses incomplete packages. A malformed
 or identity-mismatched manifest is unavailable. Revising retained research and
-explicitly preparing produces a new version; the previous version remains
+explicitly preparing produces a new version. The previous version remains
 stored. Historical intact versions are readable even when current research has
 changed or is unavailable. Reload restores the latest pointer and version list.
 
 Named-human review remains the existing digest-bound synthesis-review path.
 Preparing or downloading files neither approves claims nor records a company
-decision. A complete package means the fixed files are intact and current;
-it does not attest source rights, full-text availability, scientific truth,
+decision. A complete package means the fixed files are intact and current.
+It does not attest source rights, full-text availability, scientific truth,
 commercial demand or subjective acceptance criteria.
 
 ## Local API
@@ -57,8 +57,8 @@ commercial demand or subjective acceptance criteria.
 - `GET /api/v1/delivery/<delivery-id>/package.zip`: validated complete ZIP
 
 The host uses its existing trusted localhost origin/write checks. File names
-are fixed; the endpoint is not a general filesystem reader. Reports are served
-as `text/plain` with `nosniff`; the UI's explicit Download anchor supplies the
+are fixed. The endpoint is not a general filesystem reader. Reports are served
+as `text/plain` with `nosniff`. The UI's explicit Download anchor supplies the
 filename. Pack-host URL prefixes are preserved.
 
 ## Bounded acceptance

@@ -1,7 +1,7 @@
 # Select a source-backed JSON evidence cohort
 
 A research question often needs the observations for one site **and** one
-outcome, rather than every record that happens to contain those words. In the
+outcome, instead of every record that happens to contain those words. In the
 brief studio, a cohort preview applies one or two exact scalar conditions to
 nested JSON fields, shows the evidence behind every result and feeds the
 existing record selection. It works with both JSON arrays and JSONL captures.
@@ -34,7 +34,7 @@ with `/interview/outcome = "unresolved"`. The complete source remains unchanged.
 5. To retain the subset in a brief, choose **Add selected JSON records to brief**
    and use the existing save/reopen controls. The original full capture and the
    added provenance extract remain separate sources. Adding consumes a source
-   slot and clears selection; the existing eight-source, 32 KiB per source and
+   slot and clears selection. The existing eight-source, 32 KiB per source and
    128 KiB dossier limits still apply. Temporary cohort controls and preview do
    not persist across save/reopen. The added extract can itself be explored at
    `/records` with condition paths such as `/record/site`.
@@ -42,7 +42,7 @@ with `/interview/outcome = "unresolved"`. The complete source remains unchanged.
    unresolved records (4)**. These are records 4, 5, 7 and 10. Record 4 has no
    outcome member, record 5 has a null interview parent, record 7 lacks a site,
    and record 10 lacks both fields. Their original objects can be exported or
-   added using the same controls; no values are inserted or rewritten.
+   added using the same controls. No values are inserted or rewritten.
 7. Switch to **Any condition may match** and preview again. Eight records
    match, one is no-match, and record 10 is unresolved. A record that definitely
    meets one condition satisfies Any even when the other field is unavailable.
@@ -54,7 +54,7 @@ zero-based indexes such as `/observations/7/interview/outcome`.
 
 ## Exact condition semantics
 
-- One condition is required. The second is optional; leave both second inputs
+- One condition is required. The second is optional. Leave both second inputs
   empty for a single condition. To remove a second condition, clear both inputs.
   A field value with no field pointer is an error, never a silently ignored rule.
 - Each field uses the existing JSON Pointer rules: start with `/`, escape `/`
@@ -83,8 +83,8 @@ zero-based indexes such as `/observations/7/interview/outcome`.
   no-match. For one condition the two modes agree.
 - The three result groups partition all source records once. Counts ignore the
   main search and existing selection. Repeated objects remain separate records
-  in source order. A zero-count replacement deliberately clears selection;
-  unresolved selection is separate from the matching cohort.
+  in source order. A zero-count replacement deliberately clears selection.
+  Unresolved selection is separate from the matching cohort.
 
 Editing either condition or its combination mode clears the preview, while
 preserving the existing selection until explicitly replaced. Changing array
@@ -98,7 +98,7 @@ The cohort criteria and preview are temporary inspection state. They are not
 embedded as a new filter receipt in the existing extract or NDJSON, and saving
 an extract does not save the conditions. Keep a record of your selection method
 when it matters to a later reviewer. The extract retains existing source name,
-origin, capture time and record locators; unchanged prepared revisions can also
+origin, capture time and record locators. Unchanged prepared revisions can also
 supply their existing host-recorded digest/revision identity. Raw NDJSON has no
 provenance envelope.
 
@@ -130,7 +130,7 @@ executed**. Graphical browser interactions, file chooser, native-host
 save/reopen, actual disk download and provider/full-product execution remain
 unqualified. No Moon invocation, dependency install, substitution, network or
 Chromium retry was attempted. R50 remains the last fully verified cumulative
-qualification; R51–55 remain separate.
+qualification. R51–55 remain separate.
 
 PRD rationale: MOONFIND-UC02/B02 calls for inspectable local JSON evidence and
 provenance. MOONFIND-R02 keeps missing evidence unknown instead of favorable.
