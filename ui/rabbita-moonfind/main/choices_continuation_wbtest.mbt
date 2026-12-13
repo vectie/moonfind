@@ -443,8 +443,9 @@ async test "continuation preview binding repeated clicks quota reload and worksp
 }
 
 ///|
-extern "js" fn continuation_fixture_requested() -> Bool =
-  #| () => typeof process !== "undefined" && process.env.MOONFIND_CONTINUATION_FIXTURE === "1"
+fn continuation_fixture_requested() -> Bool {
+  test_env("MOONFIND_CONTINUATION_FIXTURE") == "1"
+}
 
 ///|
 fn refreshed_fixture_workspace() -> DurableResearchWorkspace {

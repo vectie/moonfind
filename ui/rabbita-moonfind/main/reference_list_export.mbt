@@ -76,13 +76,11 @@ fn reference_list_export(view : BriefView) -> String raise {
 }
 
 ///|
-extern "js" fn reference_list_download(content : String) -> String =
-  #|content => {
-  #| let url,link;
-  #| try {
-  #|  url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}));
-  #|  link=document.createElement('a'); link.href=url; link.download='moonfind-reference-reading-list.json';
-  #|  document.body.appendChild(link); link.click(); return '';
-  #| } catch (_) {return 'Reading-list download failed; the current reference list remains available. Try again.';}
-  #| finally {if(link) link.remove(); if(url) setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn reference_list_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-reference-reading-list.json",
+    "application/json",
+    "Reading-list download failed; the current reference list remains available. Try again.",
+  )
+}

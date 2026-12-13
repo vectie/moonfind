@@ -19,37 +19,9 @@ struct DossierResults {
 
 ///|
 // Deliberately literal, not a regular expression. ASCII folding preserves offsets.
-extern "js" fn dossier_search_json(
-  sources : String,
-  query : String,
-  fold : Bool,
-) -> String =
-  #|(sources, query, fold) => {
-  #| const out = {hits:[],matching_lines:0,omitted:0,skipped_slots:[],issue:''};
-  #| if (!query.length) return JSON.stringify(out);
-  #| if (query.length > 256 || /[\r\n]/.test(query)) {out.issue='Use a single-line literal of at most 256 UTF-16 units.'; return JSON.stringify(out);}
-  #| const normalize = s => fold ? s.replace(/[A-Z]/g, c => c.toLowerCase()) : s;
-  #| const needle = normalize(query);
-  #| const inputs = JSON.parse(sources);
-  #| if (inputs.length > 8) {out.issue='At most 8 loaded captures can be searched.'; return JSON.stringify(out);}
-  #| inputs.forEach((source, index) => {
-  #|   let text;
-  #|   try {
-  #|     if (source.content_hex.length > 65536 || !/^(?:[0-9a-fA-F]{2})*$/.test(source.content_hex)) throw new Error('invalid capture');
-  #|     text = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(source.content_hex.match(/../g)||[], x => parseInt(x,16)));
-  #|   } catch (_) {out.skipped_slots.push(index+1); return;}
-  #|   text.split(/\r\n|\r|\n/).forEach((line, lineIndex) => {
-  #|     const at = normalize(line).indexOf(needle); if (at < 0) return;
-  #|     out.matching_lines++;
-  #|     if (out.hits.length >= 200) {out.omitted++; return;}
-  #|     const chars = Array.from(line), before = Array.from(line.slice(0,at)).length;
-  #|     const start = Math.max(0,before-60), end = Math.min(chars.length,start+240);
-  #|     const context = (start ? '…' : '') + chars.slice(start,end).join('') + (end < chars.length ? '…' : '');
-  #|     out.hits.push({slot:index+1,name:source.name,line:lineIndex+1,context});
-  #|   });
-  #| });
-  #| return JSON.stringify(out);
-  #|}
+fn dossier_search_json(sources : String, query : String, fold : Bool) -> String {
+  evidence_result(() => Json(dossier_results(sources, query, fold)))
+}
 
 ///|
 fn dossier_search(view : BriefView) -> DossierResults {
@@ -74,12 +46,15 @@ fn dossier_search(view : BriefView) -> DossierResults {
 }
 
 ///|
-extern "js" fn dossier_capture_section(
+fn dossier_capture_section(
   text : String,
   line : Int32,
   before : Bool,
-) -> String =
-  #|(text,line,before) => {const lines=text.split(/\r\n|\r|\n/); return (before ? lines.slice(0,line-1) : lines.slice(line-1)).join('\n');}
+) -> String {
+  let lines = source_lines(text)
+  let i = (line - 1).max(0).min(lines.length())
+  (if before { lines[:i] } else { lines[i:] }).to_owned().join("\n")
+}
 
 ///|
 fn dossier_export(view : BriefView) -> String raise {
@@ -129,16 +104,14 @@ fn dossier_export(view : BriefView) -> String raise {
 }
 
 ///|
-extern "js" fn dossier_download(content : String) -> String =
-  #|content => {
-  #| let url;
-  #| try {
-  #|   url = URL.createObjectURL(new Blob([content], {type:'application/json;charset=utf-8'}));
-  #|   const link = document.createElement('a'); link.href=url; link.download='moonfind-dossier-search.json';
-  #|   document.body.appendChild(link); link.click(); link.remove(); return '';
-  #| } catch (_) {return 'Search download failed; results remain available. Try again.';}
-  #| finally {if(url) setTimeout(() => URL.revokeObjectURL(url),1000);}
-  #|}
+fn dossier_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-dossier-search.json",
+    "application/json",
+    "Search download failed; results remain available. Try again.",
+  )
+}
 
 ///|
 fn dossier_panel(emit : @rabbita.Emit[Msg], view : BriefView) -> @rabbita.Html {

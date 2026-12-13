@@ -55,6 +55,13 @@ pub fn brief_filename(value : String) -> Bool {
 }
 
 ///|
+fn brief_hex_valid(value : String) -> Bool {
+  value.length() % 2 == 0 &&
+  value.length() <= 65536 &&
+  value.all(ch => (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))
+}
+
+///|
 pub fn brief_issues(brief : ResearchBriefV1) -> Array[String] {
   let issues : Array[String] = []
   if brief.contract_id != "moonfind.research-brief.v1" ||
@@ -110,11 +117,7 @@ pub fn brief_issues(brief : ResearchBriefV1) -> Array[String] {
         "Only UTF-8 text, Markdown, CSV, JSON, BibTeX and RIS are supported; PDF and binary extraction are unavailable",
       )
     }
-    if source.content_hex.length() % 2 != 0 ||
-      source.content_hex.length() > 65536 ||
-      !source.content_hex.all(ch => {
-        (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f')
-      }) {
+    if !brief_hex_valid(source.content_hex) {
       issues.push(
         "Each exact source must be at most 32 KiB and use canonical hexadecimal bytes",
       )

@@ -1,27 +1,17 @@
 ///|
-extern "js" fn review_install_native_transport() -> Bool =
-  #| () => {
-  #|   const base = process.env.MOONFIND_REVIEW_NATIVE_URL;
-  #|   if (!base) return false;
-  #|   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)) throw new Error('localhost fixture required');
-  #|   globalThis.__reviewOldFetch = globalThis.fetch; globalThis.__reviewRequests = [];
-  #|   const chain = (v,e) => ({then(fn){if(e)throw e;try{return fn(v)||chain(null,null);}catch(err){return chain(null,err);}},catch(fn){if(e)fn(e);return chain(null,null);}});
-  #|   globalThis.fetch = async (path, options) => { path=new URL(path,'http://localhost.test/').pathname;
-  #|     try {
-  #|       const method = options?.method || 'GET';
-  #|       if (method !== 'GET' || !['/api/v1/workspace','/api/v1/model-route','/api/v1/delivery'].includes(path)) throw new Error('Mutation or unexpected route forbidden');
-  #|       globalThis.__reviewRequests.push({path,method});
-  #|       const text = process.getBuiltinModule('child_process').execFileSync('curl',['--fail-with-body','--silent','--show-error','--max-time','10',base+path],{encoding:'utf8'});
-  #|       return new Response(text,{status:200});
-  #|     } catch(e) { throw e; }
-  #|   }; return true;
-  #| }
+fn review_install_native_transport() -> Bool {
+  install_native_fixture(false)
+}
 
 ///|
-extern "js" fn review_native_requests() -> String = "() => JSON.stringify(globalThis.__reviewRequests)"
+fn review_native_requests() -> String {
+  Json(native_transport.requests).stringify()
+}
 
 ///|
-extern "js" fn review_restore_native_transport() -> Unit = "() => {globalThis.fetch=globalThis.__reviewOldFetch;}"
+fn review_restore_native_transport() -> Unit {
+  @js.globalThis.set_with_string("fetch", native_transport.old)
+}
 
 ///|
 async test "review draft compiled UI actual native completed result resumes without mutation" {

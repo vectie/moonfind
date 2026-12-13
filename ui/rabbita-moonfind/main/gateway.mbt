@@ -1,14 +1,12 @@
 ///|
-extern "js" fn product_api_url(path : String) -> String =
-  #| (path) => {
-  #|   const route = String(path || "").startsWith("/")
-  #|     ? String(path)
-  #|     : `/${String(path || "")}`;
-  #|   const match = globalThis.location?.pathname?.match(
-  #|     /^\/pack-apps\/([^/]+)\//
-  #|   );
-  #|   return match ? `/pack-apps/${match[1]}${route}` : route;
-  #| }
+fn product_api_url(path : String) -> String {
+  let route = if path.has_prefix("/") { path } else { "/" + path }
+  match web_location("pathname").split("/").collect() {
+    ["", "pack-apps", app, _, ..] if !app.is_empty() =>
+      "/pack-apps/" + app.to_owned() + route
+    _ => route
+  }
+}
 
 ///|
 fn decode_session(

@@ -31,21 +31,18 @@ fn atom_test_model() -> Model {
 }
 
 ///|
-extern "js" fn atom_test_picker(
+async fn atom_test_picker(
   choose : ((String, String, String) -> String, (String) -> Unit) -> Unit,
   capture : (String, String, String) -> String,
   xml : String,
-) -> Unit =
-  #|(choose,capture,xml)=>{
-  #| const previous=globalThis.document;const pending=[];let calls=0;
-  #| const assert=x=>{if(!x)throw Error('Atom picker assertion failed');};
-  #| try{for(const cancel of [false,true]){
-  #|  let resolve;pending.push(new Promise(r=>resolve=r));const listeners={};
-  #|  globalThis.document={createElement(){return {files:[{name:'saved.atom',size:new TextEncoder().encode(xml).length,arrayBuffer:async()=>new TextEncoder().encode(xml).buffer}],addEventListener(e,f){listeners[e]=f;},click(){assert(this.accept==='.atom,.xml'&&!this.multiple);if(cancel){listeners.cancel();listeners.cancel();}else listeners.change();}};}};
-  #|  let count=0;choose(capture,raw=>{try{assert(++count===1);calls++;const result=JSON.parse(raw);assert(result.sources.length===(cancel?0:2));if(!cancel)assert(Buffer.from(result.sources[0].content_hex,'hex').toString('utf8')===xml);}catch(e){console.error(e);process.exitCode=1;}resolve();});
-  #| }}finally{globalThis.document=previous;}
-  #| Promise.all(pending).then(()=>assert(calls===2)).catch(e=>{console.error(e);process.exitCode=1;});
-  #|}
+) -> Unit {
+  exercise_source_picker(
+    done => choose(capture, done),
+    ".atom,.xml",
+    "selected.atom",
+    xml,
+  )
+}
 
 ///|
 async test "Atom actual file picker reads saved feed and cancellation completes once" {

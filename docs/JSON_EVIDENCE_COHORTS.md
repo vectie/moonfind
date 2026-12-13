@@ -114,7 +114,7 @@ requests do not prove that a file reached disk.
 From the repository root:
 
 ```sh
-node --test scripts/test_json_evidence_cohort.mjs scripts/test_json_nested_field.mjs scripts/test_json_field_coverage.mjs scripts/test_json_evidence_ndjson.mjs
+moon -C ui/rabbita-moonfind test --target js
 ```
 
 R500 ran 72 focused Node checks: 12 cohort checks and 60 existing regressions.

@@ -1,6 +1,7 @@
 ///|
-extern "js" fn timeline_evidence(name : String, content : String) -> Unit =
-  #|(name,content)=>{const dir=process.env.MOONFIND_TIMELINE_EVIDENCE;if(dir)process.getBuiltinModule('fs').writeFileSync(dir+'/'+name,content);}
+fn timeline_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_TIMELINE_EVIDENCE", name, content)
+}
 
 ///|
 // The existing fixture exercises all three real selection reducers. Change

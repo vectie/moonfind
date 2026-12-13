@@ -63,8 +63,9 @@ fn empty_endnote_view() -> EndnoteView {
 }
 
 ///|
-extern "js" fn endnote_lower(value : String) -> String =
-  #|value => Array.from(value, ch => ch.toLowerCase()).join('')
+fn endnote_lower(value : String) -> String {
+  search_lower(value)
+}
 
 ///|
 fn endnote_filtered(view : EndnoteView) -> Array[EndnoteReference] {

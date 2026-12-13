@@ -86,22 +86,27 @@ fn empty_passage_memo(draft : BriefDraft) -> PassageMemoState {
 ///|
 // Keep every original newline in the quote, including the last selected line's
 // terminator. A trailing newline exposes a final empty line, as dossier search does.
-extern "js" fn passage_slice_json(
-  hex : String,
-  first : Int32,
-  last : Int32,
-) -> String =
-  #|(hex,first,last) => {
-  #| try {
-  #|  if(hex.length>65536 || !/^(?:[0-9a-fA-F]{2})*$/.test(hex)) throw new Error('Choose a valid UTF-8 capture up to 32 KiB.');
-  #|  const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(hex.match(/../g)||[],v=>parseInt(v,16)));
-  #|  const starts=[0],ends=[]; for(const m of text.matchAll(/\r\n|\r|\n/g)){ends.push(m.index+m[0].length);starts.push(m.index+m[0].length);} ends.push(text.length);
-  #|  if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>starts.length) throw new Error('Choose an inclusive line range within 1–'+starts.length+'.');
-  #|  const quote=text.slice(starts[first-1],ends[last-1]);
-  #|  if(!quote.trim()) throw new Error('Choose a passage containing non-whitespace text.');
-  #|  return JSON.stringify({quote,line_count:starts.length});
-  #| } catch(error){return JSON.stringify({error:String(error)});}
-  #| }
+fn passage_slice_json(hex : String, first : Int32, last : Int32) -> String {
+  evidence_result(() => {
+    guard hex.length() <= 65536 else {
+      fail("Choose a valid UTF-8 capture up to 32 KiB.")
+    }
+    let raw = @utf8.decode(@hex.decode(hex))
+    let lines = source_spans(raw)
+    guard first >= 1 && last >= first && last <= lines.length() else {
+      fail(
+        "Choose an inclusive line range within 1–" +
+        lines.length().to_string() +
+        ".",
+      )
+    }
+    let quote = raw[lines[first - 1].start:lines[last - 1].end].to_owned()
+    guard !web_trim(quote).is_empty() else {
+      fail("Choose a passage containing non-whitespace text.")
+    }
+    { "quote": quote, "line_count": lines.length() }
+  })
+}
 
 ///|
 fn passage_quote(
@@ -360,14 +365,22 @@ fn passage_memo_markdown(view : BriefView) -> String raise {
 }
 
 ///|
-extern "js" fn passage_memo_download(content : String, json : Bool) -> String =
-  #|(content,json) => {
-  #| let url,link; try {
-  #|  url=URL.createObjectURL(new Blob([content],{type:json?'application/json;charset=utf-8':'text/markdown;charset=utf-8'}));
-  #|  link=document.createElement('a'); link.href=url; link.download=json?'moonfind-passage-collection.json':'moonfind-evidence-passage-memo.md'; document.body.appendChild(link); link.click(); return '';
-  #| } catch(_){return 'Passage download failed; the collection remains available. Try again.';}
-  #| finally {if(link)link.remove(); if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #| }
+fn passage_memo_download(content : String, json : Bool) -> String {
+  web_download(
+    web(content),
+    if json {
+      "moonfind-passage-collection.json"
+    } else {
+      "moonfind-evidence-passage-memo.md"
+    },
+    if json {
+      "application/json"
+    } else {
+      "text/markdown"
+    },
+    "Passage download failed; the collection remains available. Try again.",
+  )
+}
 
 ///|
 fn update_passage_memo(

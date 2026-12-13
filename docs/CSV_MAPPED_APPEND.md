@@ -4,13 +4,13 @@ For MoonFind source intake (MOONFIND-UC02), combine separate survey batches into
 one evidence table. This is append, not join or unpivot: each original data row
 appears exactly once, even if respondent IDs and values repeat across sources.
 
-Use Node 20+ with no packages or network access. From the repository root:
+Run from the repository root with MoonBit and Node 22.13 or newer.
 
 ```
-node scripts/csv_append.mjs inspect --csv fixtures/append-east.csv
-node scripts/csv_append.mjs inspect --csv fixtures/append-west.csv
-node scripts/csv_append.mjs preview --csv fixtures/append-east.csv --csv fixtures/append-west.csv --plan fixtures/append-plan.json
-node scripts/csv_append.mjs convert --csv fixtures/append-east.csv --csv fixtures/append-west.csv --plan fixtures/append-plan.json --out-dir /path/to/new-append-bundle
+moon -C ui/rabbita-moonfind run converters -- append inspect --csv fixtures/append-east.csv
+moon -C ui/rabbita-moonfind run converters -- append inspect --csv fixtures/append-west.csv
+moon -C ui/rabbita-moonfind run converters -- append preview --csv fixtures/append-east.csv --csv fixtures/append-west.csv --plan fixtures/append-plan.json
+moon -C ui/rabbita-moonfind run converters -- append convert --csv fixtures/append-east.csv --csv fixtures/append-west.csv --plan fixtures/append-plan.json --out-dir /path/to/new-append-bundle
 ```
 
 Inspect both inputs first. The plan lists output column names and one source
@@ -56,20 +56,11 @@ output directory or symlink and does not modify the input files.
   than truncates. Reduce source datasets explicitly if a bound is reached.
 - Input basename <=512 characters, source ID/capture text <=80, origin and
   restriction text <=2,000, output header <=512. Exact metadata keys required.
-- The retained R704 compiled production explorer reducer imports the supplied
-  intake response, filters source ID, selects matching rows and exports them in
-  focused Node tests. Its browser bootstrap is deliberately not run. The host
-  response is supplied by the test using the shared CSV parser, not a live host.
-- No native input changes/builds, browser interaction, host endpoint, installed
-  save/reopen or full release qualification. Failed/unrun wider gates remain
-  blocking. No external sources or providers are contacted.
 
-Tests require a retained compiled R704 UI and an evidence directory:
+## Verification
 
-```
-MOONFIND_RETAINED_UI=/path/to/r704/build-ui/js/release/build/main/main.js MOONFIND_APPEND_EVIDENCE=/path/to/new-evidence node --test scripts/test_csv_append.mjs
-```
-
-The test pins the retained binary SHA-256. `retained_ui_inputs.json` records the
-unchanged source inputs used by that consumer; review these against the accepted
-R704 baseline. This companion CLI intentionally does not modify the native UI.
+Run `moon -C ui/rabbita-moonfind test --target js` from the repository root.
+The workflow test runs the MoonBit CLI handler, opens the resulting CSV with
+the current compiled explorer, filters and selects records, and checks the
+exported cells. The test supplies the intake response locally. Native intake,
+browser mounting and installed persistence require separate checks.

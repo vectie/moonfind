@@ -98,16 +98,21 @@ fn offline_save(state : OfflineChoiceState) -> OfflineChoiceState {
 }
 
 ///|
-extern "js" fn offline_download(text : String, format : String) -> String =
-  #| (text, format) => {
-  #|   try {
-  #|     if (typeof document === 'undefined' || typeof URL.createObjectURL !== 'function') return 'Download is unavailable here. Exact export text is shown below for copying.';
-  #|     const ext = format === 'json' ? 'json' : 'md';
-  #|     const url = URL.createObjectURL(new Blob([text], {type:ext === 'json' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8'}));
-  #|     const link=document.createElement('a');link.href=url;link.download='moonfind-offline-decision-brief.'+ext;
-  #|     document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return '';
-  #|   } catch (_) { return 'Download failed. Exact export text is shown below; your worksheet is unchanged.'; }
-  #| }
+fn offline_download(text : String, format : String) -> String {
+  let json = format == "json"
+  let ext = if json { "json" } else { "md" }
+  web_download(
+    web(text),
+    "moonfind-offline-decision-brief." + ext,
+    if json {
+      "application/json"
+    } else {
+      "text/plain"
+    },
+    "Download failed. Exact export text is shown below; your worksheet is unchanged.",
+    unavailable="Download is unavailable here. Exact export text is shown below for copying.",
+  )
+}
 
 ///|
 fn offline_export_state(

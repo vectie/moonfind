@@ -150,50 +150,55 @@ enum BriefMsg {
 }
 
 ///|
-extern "js" fn brief_new_id() -> String =
-  #|() => 'brief-' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2))
+fn brief_new_id() -> String {
+  let crypto = web_global("crypto")
+  if web_defined(crypto) && web_defined(crypto.get_with_string("randomUUID")) {
+    return "brief-" + web_call(crypto, "randomUUID", []).to_string()
+  }
+  fn digits(obj : String, key : String) {
+    web_call(web_call(web_global(obj), key, []), "toString", [web(36)]).to_string()
+  }
+  let random = digits("Math", "random")
+  "brief-" +
+  digits("Date", "now") +
+  "-" +
+  random[random.length().min(2):].to_owned()
+}
 
 ///|
-extern "js" fn brief_now() -> String = "() => new Date().toISOString()"
+fn brief_now() -> String {
+  web_call(
+    @js.globalThis.new_with_string("Date", FixedArray::make(0, web(""))),
+    "toISOString",
+    [],
+  ).to_string()
+}
 
 ///|
-extern "js" fn browser_brief_mode() -> Bool =
-  #|() => globalThis.location?.pathname === '/apps/moonfind/briefs'
+fn browser_brief_mode() -> Bool {
+  web_location("pathname") == "/apps/moonfind/briefs"
+}
 
 ///|
-extern "js" fn brief_source_preview(hex : String) -> String =
-  #|hex => { try { return new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(Uint8Array.from(hex.match(/../g) || [], part => parseInt(part,16))); } catch (_) { return 'Unsupported source encoding; save will reject these bytes'; } }
+fn brief_source_preview(hex : String) -> String {
+  @utf8.decode(@hex.decode(hex)) catch {
+    _ => "Unsupported source encoding; save will reject these bytes"
+  }
+}
 
 ///|
-extern "js" fn brief_text_hex(text : String) -> String =
-  #|(text) => Array.from(new TextEncoder().encode(text), b => b.toString(16).padStart(2, '0')).join('')
+fn brief_text_hex(text : String) -> String {
+  @hex.encode(@utf8.encode(text))
+}
 
 ///|
-extern "js" fn brief_choose_files(
+fn brief_choose_files(
   done : (String) -> Unit,
   accept : String,
   multiple : Bool,
-) -> Unit =
-  #|(done, accept, multiple) => {
-  #|  const input = document.createElement('input'); input.type = 'file'; input.multiple = multiple;
-  #|  input.accept = accept;
-  #|  input.addEventListener('change', async () => {
-  #|    try {
-  #|      const files = Array.from(input.files || []);
-  #|      if (files.length > 8 || files.reduce((n, f) => n + f.size, 0) > 131072) throw new Error('Choose at most 8 sources and 128 KiB total');
-  #|      const sources = [];
-  #|      for (const file of files) {
-  #|        if (file.size > 32768 || !/\.(txt|md|csv|json|bib|ris|enw|nbib)$/i.test(file.name)) throw new Error('Only UTF-8 text, Markdown, CSV, JSON, BibTeX, RIS, EndNote or PubMed NBIB tagged text up to 32 KiB each is supported');
-  #|        const bytes = new Uint8Array(await file.arrayBuffer());
-  #|        const text = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(bytes);
-  #|        if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)) throw new Error('Binary control bytes are unsupported');
-  #|        sources.push({name: file.name, origin: 'User-selected local file: ' + file.name, captured_at: new Date().toISOString(), kind: 'local-file', content_hex: Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')});
-  #|      }
-  #|      done(JSON.stringify({sources}));
-  #|    } catch (error) { done(JSON.stringify({error: String(error)})); }
-  #|  }, {once: true});
-  #|  input.click();
-  #|}
+) -> Unit {
+  local_picker(accept, Sources, done, multiple~)
+}
 
 ///|
 fn blank_brief() -> BriefDraft {

@@ -4,8 +4,9 @@ fn endnote_test_original() -> String {
 }
 
 ///|
-extern "js" fn endnote_write_evidence(name : String, content : String) -> Unit =
-  #|(name,content) => {const dir=process.env.MOONFIND_ENDNOTE_EVIDENCE;if(dir)process.getBuiltinModule('fs').writeFileSync(dir+'/'+name,content);}
+fn endnote_write_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_ENDNOTE_EVIDENCE", name, content)
+}
 
 ///|
 async test "EndNote compiled UI actual native host import inspect select reading list save reopen and late failure" {

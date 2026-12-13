@@ -1,4 +1,7 @@
 ///|
+using @research {brief_identity}
+
+///|
 fn brief_test_source(
   text : String,
   name~ : String = "source.txt",

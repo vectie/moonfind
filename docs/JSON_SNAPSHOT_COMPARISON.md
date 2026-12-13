@@ -136,7 +136,7 @@ also remains unchanged.
 Run from the patched repository root:
 
 ```sh
-node --test scripts/test_json_snapshot_comparison.mjs scripts/test_json_evidence_csv.mjs scripts/test_json_value_pairs.mjs scripts/test_json_evidence_cohort.mjs scripts/test_json_nested_field.mjs scripts/test_json_field_coverage.mjs scripts/test_json_evidence_ndjson.mjs
+moon -C ui/rabbita-moonfind test --target js
 ```
 
 R553 ran 129 focused Node checks: 117 executable production-JavaScript checks and

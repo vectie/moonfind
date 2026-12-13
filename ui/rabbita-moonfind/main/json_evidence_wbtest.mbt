@@ -43,8 +43,9 @@ fn json_records_fixture() -> BriefView {
 }
 
 ///|
-extern "js" fn json_records_evidence(name : String, content : String) -> Unit =
-  #|(name,content) => {if(process.env.MOONFIND_JSON_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_JSON_EVIDENCE+'/'+name,content);}
+fn json_records_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_JSON_EVIDENCE", name, content)
+}
 
 ///|
 async test "JSON evidence parses lossless records and distinguishes missing null empty nested fields" {
@@ -409,15 +410,15 @@ async test "JSON evidence rendered workflow exposes pointers types exact values 
 }
 
 ///|
-extern "js" fn json_records_blob_verify(expected : String) -> String =
-  #|expected=>{
-  #| const got=globalThis.__numericDownload;
-  #| if(!got.clicked||got.name!=='moonfind-json-evidence-extract.json'||!(got.blob instanceof Blob)||got.blob.type!=='application/json;charset=utf-8')return 'JSON evidence download metadata mismatch';
-  #| got.blob.text().then(text=>{
-  #|   if(text!==expected)throw Error('JSON evidence Blob content mismatch');
-  #|   if(process.env.MOONFIND_JSON_EVIDENCE){const fs=process.getBuiltinModule('fs'),dir=process.env.MOONFIND_JSON_EVIDENCE;fs.writeFileSync(dir+'/'+got.name,text);fs.writeFileSync(dir+'/download-receipt.json',JSON.stringify({filename:got.name,mime:got.blob.type,bytes:got.blob.size,sha256:process.getBuiltinModule('crypto').createHash('sha256').update(text).digest('hex'),real_blob:true},null,2));}
-  #| }).catch(error=>{console.error(error);process.exitCode=1;});return '';
-  #|}
+async fn json_records_blob_verify(expected : String) -> String {
+  verify_download(
+    @utf8.encode(expected),
+    "moonfind-json-evidence-extract.json",
+    "application/json;charset=utf-8",
+    "MOONFIND_JSON_EVIDENCE",
+    receipt="download-receipt.json",
+  )
+}
 
 ///|
 async test "JSON evidence actual Blob download failure retry repeat preserve draft and selections" {
@@ -458,8 +459,9 @@ fn json_records_rejected(source : BriefInputSource, pointer : String) -> Bool {
 }
 
 ///|
-extern "js" fn json_records_digest(hex : String) -> String =
-  #|hex=>'sha256:'+process.getBuiltinModule('crypto').createHash('sha256').update(Buffer.from(hex,'hex')).digest('hex')
+fn json_records_digest(hex : String) -> String {
+  fixture_digest(hex)
+}
 
 ///|
 async test "JSON evidence saved provenance is copied only for unchanged matching source revision" {

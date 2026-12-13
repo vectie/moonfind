@@ -74,12 +74,14 @@ fn offline_apply(model : Model, action : ChoiceMsg) -> Model {
 }
 
 ///|
-extern "js" fn offline_route_fixture() -> Unit =
-  #| () => { globalThis.__offlineOldLocation=Object.getOwnPropertyDescriptor(globalThis,'location'); Object.defineProperty(globalThis,'location',{configurable:true,value:{pathname:'/apps/moonfind/briefs'}}); }
+fn offline_route_fixture() -> Unit {
+  delivery_test_location("/apps/moonfind/briefs")
+}
 
 ///|
-extern "js" fn offline_restore_route() -> Unit =
-  #| () => { if(globalThis.__offlineOldLocation)Object.defineProperty(globalThis,'location',globalThis.__offlineOldLocation);else delete globalThis.location;delete globalThis.__offlineOldLocation; }
+fn offline_restore_route() -> Unit {
+  delivery_restore_location()
+}
 
 ///|
 async test "offline choices ordinary brief route starts without research workspace or requests" {

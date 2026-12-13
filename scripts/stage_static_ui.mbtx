@@ -1,9 +1,10 @@
-///|
+----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
   "moonbitlang/core/env",
 }
+----
 
 ///|
 /// Package the compiled, self-contained Rabbita JS without installing a bundler.
@@ -20,10 +21,9 @@ async fn main {
   }
   let index = @fs.read_file(ui + "/index.html")
     .text()
-    .replace_all(old="src=\"/bootstrap.js\"", new="src=\"/main.js\"")
     .replace_all(
-      old="</head>",
-      new="<link rel=\"stylesheet\" href=\"/styles.css\" />\n  </head>",
+      old="src=\"/_build/js/release/build/main/main.js\"",
+      new="src=\"/main.js\"",
     )
   @fs.write_file(destination + "/index.html", index)
   @fs.write_file(

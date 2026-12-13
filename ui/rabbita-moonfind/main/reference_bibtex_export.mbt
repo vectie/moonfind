@@ -1,17 +1,40 @@
 ///|
 // Input is retained display text, never trusted TeX. In particular, escaped
 // braces still affect classic BibTeX's brace counter; use balanced text macros.
-extern "js" fn reference_bibtex_literal(value : String) -> String =
-  #|value => {
-  #| const escapes={'\\':'\\textbackslash{}','{':'\\textbraceleft{}','}':'\\textbraceright{}','%':'\\%','$':'\\$','#':'\\#','&':'\\&','_':'\\_','^':'\\textasciicircum{}','~':'\\textasciitilde{}','<':'\\textless{}','>':'\\textgreater{}','|':'\\textbar{}'};
-  #| return Array.from(value.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,' ')).map(c=>escapes[c]||c).join('');
-  #|}
+fn reference_bibtex_literal(value : String) -> String {
+  let out = StringBuilder()
+  for
+    c in web_replace(
+      value, "[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]", " ",
+    ) {
+    out.write_string(
+      match c {
+        '\\' => "\\textbackslash{}"
+        '{' => "\\textbraceleft{}"
+        '}' => "\\textbraceright{}"
+        '%' | '$' | '#' | '&' | '_' => "\\" + c.to_string()
+        '^' => "\\textasciicircum{}"
+        '~' => "\\textasciitilde{}"
+        '<' => "\\textless{}"
+        '>' => "\\textgreater{}"
+        '|' => "\\textbar{}"
+        _ => c.to_string()
+      },
+    )
+  }
+  out.to_string()
+}
 
 ///|
 // Link fields are verbatim in some readers. Omit anything requiring TeX escapes
 // rather than emitting an executable token or a misleading rewritten link.
-extern "js" fn reference_bibtex_link(value : String) -> String =
-  #|value => /^[\x21-\x7e]+$/.test(value) && !/[\\{}%$#&_^~]/.test(value) ? value : ''
+fn reference_bibtex_link(value : String) -> String {
+  if web_test(value, "^[\\x21-\\x7e]+$") && !web_test(value, "[\\\\{}%$#&_^~]") {
+    value
+  } else {
+    ""
+  }
+}
 
 ///|
 fn reference_bibtex_type(r : ReadingReference) -> String {
@@ -167,17 +190,15 @@ fn reference_shortlist_bibtex(view : BriefView) -> String raise {
 }
 
 ///|
-extern "js" fn reference_bibtex_download(
-  content : String,
-  selected : Bool,
-) -> String =
-  #|(content,selected) => {
-  #| let url,link;
-  #| try {
-  #|  url=URL.createObjectURL(new Blob([content],{type:'application/x-bibtex;charset=utf-8'}));
-  #|  link=document.createElement('a'); link.href=url;
-  #|  link.download=selected?'moonfind-selected-references.bib':'moonfind-reading-list.bib';
-  #|  document.body.appendChild(link); link.click(); return '';
-  #| } catch (_) {return 'BibTeX download failed; references and choices remain available. Try again.';}
-  #| finally {if(link) link.remove(); if(url) setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn reference_bibtex_download(content : String, selected : Bool) -> String {
+  web_download(
+    web(content),
+    if selected {
+      "moonfind-selected-references.bib"
+    } else {
+      "moonfind-reading-list.bib"
+    },
+    "application/x-bibtex",
+    "BibTeX download failed; references and choices remain available. Try again.",
+  )
+}

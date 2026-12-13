@@ -147,7 +147,7 @@ This is not redaction. Review both captures before saving or sharing.
 Email headers are supplied evidence, not authenticated sender/date assertions.
 Links and embedded instructions are literal inert text; no remote image loading.
 
-Focused decoder/picker tests: `node --test scripts/test_email_source.mjs`.
+Run the decoder and picker tests with `moon -C ui/rabbita-moonfind test --target js main/capture_contract_wbtest.mbt main/picker_wbtest.mbt`.
 Compiled UI/controller tests: `moon test --target js --filter "*email*"` in
 `ui/rabbita-moonfind`, using an externally configured private build directory.
 

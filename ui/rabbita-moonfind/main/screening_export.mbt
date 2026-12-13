@@ -51,11 +51,18 @@ fn screening_json(view : BriefView) -> String raise {
 
 ///|
 // Quote every CSV cell and neutralize spreadsheet formula prefixes.
-extern "js" fn screening_csv_cell(value : String) -> String =
-  #|value => {
-  #| const safe=/^[\s\u0000-\u001f\u007f]*[=+\-@]/u.test(value) ? "'"+value : value;
-  #| return '"'+safe.replaceAll('"','""')+'"';
-  #|}
+fn screening_csv_cell(value : String) -> String {
+  let safe = if web_test(
+      value,
+      "^[\\s\\u0000-\\u001f\\u007f]*[=+\\-@]",
+      flags="u",
+    ) {
+    "'" + value
+  } else {
+    value
+  }
+  "\"" + safe.replace_all(old="\"", new="\"\"") + "\""
+}
 
 ///|
 fn screening_csv(view : BriefView) -> String raise {
@@ -98,13 +105,19 @@ fn screening_csv(view : BriefView) -> String raise {
 }
 
 ///|
-extern "js" fn screening_download(content : String, csv : Bool) -> String =
-  #|(content,csv) => {
-  #| let url,link;
-  #| try {
-  #|  url=URL.createObjectURL(new Blob([content],{type:csv?'text/csv;charset=utf-8':'application/json;charset=utf-8'}));
-  #|  link=document.createElement('a'); link.href=url; link.download=csv?'moonfind-screening.csv':'moonfind-screening-history.json';
-  #|  document.body.appendChild(link); link.click(); return '';
-  #| } catch (_) {return 'Screening download failed. Decisions remain available; retry before leaving.';}
-  #| finally {if(link) link.remove(); if(url) setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn screening_download(content : String, csv : Bool) -> String {
+  web_download(
+    web(content),
+    if csv {
+      "moonfind-screening.csv"
+    } else {
+      "moonfind-screening-history.json"
+    },
+    if csv {
+      "text/csv"
+    } else {
+      "application/json"
+    },
+    "Screening download failed. Decisions remain available; retry before leaving.",
+  )
+}

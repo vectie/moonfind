@@ -1,4 +1,9 @@
 import {
+  "moonbit-community/rabbita/js",
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/x/crypto",
   "moonbit-community/rabbita/cmd",
   "moonbit-community/rabbita",
   "moonbit-community/rabbita/html",
@@ -13,9 +18,6 @@ supported_targets = "js"
 pkgtype(kind: "executable")
 
 import {
-  "moonbit-community/rabbita/js",
-} for "wbtest"
-
-import {
   "moonbitlang/async",
+  "vectie/moonfind-rabbita/conversion",
 } for "wbtest"

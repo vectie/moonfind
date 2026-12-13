@@ -1,11 +1,15 @@
 ///|
-extern "js" fn safe_evidence_url(value : String) -> Bool =
-  #| value => {
-  #|   try {
-  #|     const url = new URL(value);
-  #|     return ['https:', 'http:'].includes(url.protocol) && !!url.hostname && !url.username && !url.password;
-  #|   } catch (_) { return false; }
-  #| }
+fn safe_evidence_url(value : String) -> Bool {
+  let url : @js.Value = @js.Error_::wrap(() => {
+    @js.globalThis.new_with_string("URL", [value])
+  }) catch {
+    _ => return false
+  }
+  web_attr(url, "protocol") is ("https:" | "http:") &&
+  !web_attr(url, "hostname").is_empty() &&
+  web_attr(url, "username").is_empty() &&
+  web_attr(url, "password").is_empty()
+}
 
 ///|
 fn evidence_source_link(label : String, url : String) -> @rabbita.Html {

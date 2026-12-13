@@ -98,15 +98,15 @@ async test "delivery renders real preview download and ZIP routes with exact fil
 }
 
 ///|
-extern "js" fn delivery_test_location(path : String) -> Unit =
-  #| path => {
-  #|   globalThis.__deliveryOldLocation = globalThis.location;
-  #|   globalThis.location = { pathname: path };
-  #| }
+fn delivery_test_location(path : String) -> Unit {
+  fixture_location.val = fixture_property("location")
+  fixture_set("location", try! @js.Value::from_json({ "pathname": path }))
+}
 
 ///|
-extern "js" fn delivery_restore_location() -> Unit =
-  #| () => { globalThis.location = globalThis.__deliveryOldLocation; delete globalThis.__deliveryOldLocation; }
+fn delivery_restore_location() -> Unit {
+  fixture_restore("location", fixture_location.val)
+}
 
 ///|
 async test "delivery uses the pack prefix for exact immutable file and HTTP status routes" {

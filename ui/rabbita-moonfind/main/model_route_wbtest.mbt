@@ -411,30 +411,26 @@ async test "research and Q&A prevent blank config instead of clearing to Cowork 
 ///|
 
 ///|
-extern "js" fn install_route_http_fixture(fail_config : Bool) -> Unit =
-  #| (failConfig) => {
-  #|   globalThis.__moonfindOldFetch = globalThis.fetch;
-  #|   globalThis.__moonfindRequests = [];
-  #|   globalThis.fetch = async (input, options) => {
-  #|     const resolved=new URL(input,'http://localhost.test/');if(resolved.origin!=='http://localhost.test')throw new Error('Unexpected fixture origin');const url=resolved.pathname+resolved.search;
-  #|     const body = options.body ? JSON.parse(typeof options.body==='string'?options.body:new TextDecoder().decode(options.body)) : null;
-  #|     globalThis.__moonfindRequests.push({url, body});
-  #|     if (url.endsWith('/config') && failConfig) return new Response('fixture config rejected',{status:500});
-  #|     const summary = {session_key:'cowork:fixture', session_id:'fixture', title:'Fixture', updated_at:1, state:'ready', cwd:'/trusted/book', has_plan_mode:false};
-  #|     if (body?.model) summary.model_override = body.model;
-  #|     const reply = {session:{session:summary, messages:[]}};
-  #|     return new Response(JSON.stringify(reply),{status:200,headers:{'Content-Type':'application/json'}});
-  #|   };
-  #| }
+fn install_route_http_fixture(fail_config : Bool) -> Unit {
+  http_fixture_begin((path : @js.Value, options : @js.Value) => {
+    @js.Promise::from_async(() => fixture_session(path, options, fail_config))
+  })
+}
 
 ///|
-extern "js" fn route_http_requests() -> String = "() => JSON.stringify(globalThis.__moonfindRequests)"
+fn route_http_requests() -> String {
+  Json(http_fixture_log).stringify()
+}
 
 ///|
-extern "js" fn route_http_tick() -> @js.Promise[Unit] = "() => new Promise(resolve => setTimeout(resolve, 0))"
+fn route_http_tick() -> @js.Promise[Unit] {
+  @js.Promise::from_async(() => @async.sleep(0))
+}
 
 ///|
-extern "js" fn restore_route_http_fixture() -> Unit = "() => { globalThis.fetch = globalThis.__moonfindOldFetch; }"
+fn restore_route_http_fixture() -> Unit {
+  http_fixture_end()
+}
 
 ///|
 async test "actual UI HTTP command uses exact selected model in Cowork config and messages" {

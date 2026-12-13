@@ -1,6 +1,7 @@
 ///|
-extern "js" fn csl_export_evidence(name : String, content : String) -> Unit =
-  #|(name,content)=>{const dir=process.env.MOONFIND_CSL_EXPORT_EVIDENCE;if(dir)process.getBuiltinModule('fs').writeFileSync(dir+'/'+name,content);}
+fn csl_export_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_CSL_EXPORT_EVIDENCE", name, content)
+}
 
 ///|
 fn csl_export_items(text : String) -> Array[Map[String, Json]] raise {
@@ -302,12 +303,20 @@ async test "CSL export empty unreadable pending stale and oversized views refuse
 }
 
 ///|
-extern "js" fn csl_export_blob(expected : String, selected : Bool) -> String =
-  #|(expected,selected)=>{
-  #| const got=globalThis.__numericDownload,name=selected?'moonfind-selected-references.csl.json':'moonfind-reading-list.csl.json';
-  #| if(!got.clicked||got.name!==name||!(got.blob instanceof Blob)||got.blob.type!=='application/vnd.citationstyles.csl+json;charset=utf-8')return 'CSL Blob metadata mismatch';
-  #| got.blob.text().then(text=>{if(text!==expected)throw Error('CSL Blob bytes mismatch');const dir=process.env.MOONFIND_CSL_EXPORT_EVIDENCE;if(dir){const fs=process.getBuiltinModule('fs');fs.writeFileSync(dir+'/'+name,text);fs.writeFileSync(dir+'/'+name+'.receipt.json',JSON.stringify({filename:name,mime:got.blob.type,bytes:got.blob.size,sha256:process.getBuiltinModule('crypto').createHash('sha256').update(text).digest('hex'),real_blob:true},null,2));}}).catch(error=>{console.error(error);process.exitCode=1;});return '';
-  #|}
+async fn csl_export_blob(expected : String, selected : Bool) -> String {
+  let name = if selected {
+    "moonfind-selected-references.csl.json"
+  } else {
+    "moonfind-reading-list.csl.json"
+  }
+  verify_download(
+    @utf8.encode(expected),
+    name,
+    "application/vnd.citationstyles.csl+json;charset=utf-8",
+    "MOONFIND_CSL_EXPORT_EVIDENCE",
+    receipt=name + ".receipt.json",
+  )
+}
 
 ///|
 async test "CSL export UI current and hidden shortlist downloads real Blob bytes after retry" {

@@ -60,8 +60,9 @@ fn empty_csl_view() -> CslView {
 }
 
 ///|
-extern "js" fn csl_lower(value : String) -> String =
-  #|value => Array.from(value, ch => ch.toLowerCase()).join('')
+fn csl_lower(value : String) -> String {
+  search_lower(value)
+}
 
 ///|
 fn csl_filtered(view : CslView) -> Array[CslReference] {

@@ -1,5 +1,5 @@
 ///|
-#derive(Debug, Eq, FromJson)
+#derive(Debug, Eq, FromJson, ToJson)
 struct JsonEvidenceCoverageBucket {
   kind : String
   count : Int32
@@ -7,7 +7,7 @@ struct JsonEvidenceCoverageBucket {
 }
 
 ///|
-#derive(Debug, Eq, FromJson)
+#derive(Debug, Eq, FromJson, ToJson)
 struct JsonEvidenceFieldCoverage {
   field : String
   column : Int32
@@ -18,37 +18,13 @@ struct JsonEvidenceFieldCoverage {
 ///|
 // Consume the lossless parser's typed cells, never reparse numeric tokens.
 // Empty strings have their own bucket; all other JSON values retain their type.
-extern "js" fn json_evidence_coverage_json(
+fn json_evidence_coverage_json(
   table_json : String,
   column : Int32,
   kind : String,
-) -> String =
-  #|(table_json,column,kind) => {
-  #| try {
-  #|   const table=JSON.parse(table_json);
-  #|   const kinds=['missing','null','empty-string','string','number','boolean','array','object'];
-  #|   if(!table || !['json-array','json-object','jsonl'].includes(table.format) || !Array.isArray(table.columns) || table.columns.length>32 || table.columns.some(c=>typeof c!=='string') || new Set(table.columns).size!==table.columns.length || !Array.isArray(table.rows) || table.rows.length>512) throw Error('Explore a current JSON or JSONL table first.');
-  #|   for(const [index,row] of table.rows.entries()) {
-  #|     if(!row || row.record_number!==index+1 || !Array.isArray(row.cells) || row.cells.length!==table.columns.length) throw Error('Evidence table changed; explore the source again.');
-  #|     for(const cell of row.cells) if(!cell || !kinds.includes(cell.kind) || cell.kind==='empty-string' || typeof cell.text!=='string') throw Error('Evidence cell type is unavailable; explore the source again.');
-  #|   }
-  #|   const fields=table.columns.map((field,index)=>{
-  #|     const buckets=kinds.map(kind=>({kind,count:0,records:[]}));
-  #|     for(const row of table.rows) {
-  #|       const cell=row.cells[index], kind=cell.kind==='string'&&cell.text===''?'empty-string':cell.kind;
-  #|       const bucket=buckets.find(bucket=>bucket.kind===kind);
-  #|       bucket.count++;bucket.records.push(row.record_number);
-  #|     }
-  #|     return {field,column:index,total:table.rows.length,buckets};
-  #|   });
-  #|   let selected=[];
-  #|   if(column!==-1 || kind!=='') {
-  #|     if(!Number.isInteger(column) || column<0 || column>=fields.length || !kinds.includes(kind)) throw Error('Choose a current field and coverage category.');
-  #|     selected=fields[column].buckets.find(bucket=>bucket.kind===kind).records;
-  #|   }
-  #|   return JSON.stringify({fields,selected});
-  #| }catch(error){return JSON.stringify({error:String(error)});}
-  #|}
+) -> String {
+  evidence_result(() => evidence_coverage(table_json, column, kind))
+}
 
 ///|
 fn json_evidence_coverage(
@@ -93,7 +69,7 @@ fn json_evidence_coverage_panel(
       "Each category replaces the selection with its source records and clears the search. A zero-count category clears the selection. Use the existing extract, NDJSON or Add to brief actions afterward; every original field is included.",
     ),
     match result {
-      Err(error) => p("\{error}")
+      Err(error) => p(evidence_message(error))
       Ok(fields) =>
         div(
           fields.map(field => {

@@ -52,8 +52,9 @@ fn empty_ris_view() -> RisView {
 }
 
 ///|
-extern "js" fn ris_lower(value : String) -> String =
-  #|value => Array.from(value, ch => ch.toLowerCase()).join('')
+fn ris_lower(value : String) -> String {
+  search_lower(value)
+}
 
 ///|
 fn ris_filtered(view : RisView) -> Array[RisReference] {

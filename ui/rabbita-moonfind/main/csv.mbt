@@ -98,8 +98,9 @@ fn empty_csv_view() -> CsvView {
 }
 
 ///|
-extern "js" fn csv_lower(value : String) -> String =
-  #|value => Array.from(value, ch => ch.toLowerCase()).join('')
+fn csv_lower(value : String) -> String {
+  search_lower(value)
+}
 
 ///|
 fn csv_filtered(view : CsvView) -> Array[CsvRow] {

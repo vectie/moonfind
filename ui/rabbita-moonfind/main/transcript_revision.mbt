@@ -1,5 +1,5 @@
 ///|
-#derive(Debug, Eq, ToJson)
+#derive(Debug, Eq, ToJson, FromJson)
 struct TranscriptCorrection {
   number : Int32
   text : String
@@ -56,41 +56,24 @@ fn transcript_revision_pending(state : TranscriptView) -> Bool {
 }
 
 ///|
-extern "js" fn transcript_correction_text(text : String) -> String =
-  #|text=>text.replace(/\r\n?/g,'\n')
+fn transcript_correction_text(text : String) -> String {
+  text.replace_all(old="\r\n", new="\n").replace_all(old="\r", new="\n")
+}
 
 ///|
 // Replace only selected cue payload spans. Everything outside those spans keeps
 // its original UTF-8 bytes, including BOM, mixed delimiters and non-cue blocks.
-extern "js" fn transcript_splice_corrections(
+fn transcript_splice_corrections(
   hex : String,
   capture_json : String,
   corrections_json : String,
-) -> String =
-  #|(hex,capture_json,corrections_json)=>{
-  #| try {
-  #|  const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(hex.match(/../g)||[],h=>parseInt(h,16)));
-  #|  const capture=JSON.parse(capture_json),corrections=JSON.parse(corrections_json);
-  #|  const lines=[];const re=/([^\r\n]*)(\r\n|\r|\n|$)/g;let m;
-  #|  while((m=re.exec(raw))&&m[0].length)lines.push({body:m[1],eol:m[2],start:m.index,end:re.lastIndex});
-  #|  const changes=[],seen=new Set();
-  #|  for(const edit of corrections){
-  #|   if(!Number.isInteger(edit.number)||edit.number<1||edit.number>capture.cues.length||seen.has(edit.number))throw Error('Choose distinct current transcript cues.');
-  #|   seen.add(edit.number);const cue=capture.cues[edit.number-1],text=edit.text;
-  #|   if(typeof text!=='string'||!text.trim()||text.includes('\r')||text.split('\n').some(line=>!line.trim())||text.includes('-->')||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text))throw Error('Cue text must be nonempty, with no blank lines, timing arrows or binary control characters.');
-  #|   const timing=lines[cue.line-1];if(!timing||timing.body!==cue.timing)throw Error('Transcript cue locator changed. Reopen the source.');
-  #|   let end=cue.line;while(end<lines.length&&lines[end].body!=='')end++;
-  #|   const old=lines.slice(cue.line,end);if(!old.length||old.map(line=>line.body).join('\n')!==cue.text)throw Error('Transcript cue text changed. Reopen the source.');
-  #|   const delimiter=old[0].eol||timing.eol||'\n';
-  #|   const replacement=text.split('\n').map((body,i,all)=>body+(i===all.length-1?old[old.length-1].eol:delimiter)).join('');
-  #|   changes.push({start:old[0].start,end:old[old.length-1].end,replacement});
-  #|  }
-  #|  changes.sort((a,b)=>b.start-a.start);let result=raw;
-  #|  for(const edit of changes)result=result.slice(0,edit.start)+edit.replacement+result.slice(edit.end);
-  #|  const bytes=new TextEncoder().encode(result);if(bytes.length>32768)throw Error('Revised transcript exceeds 32 KiB. Shorten the correction or use a smaller source.');
-  #|  return JSON.stringify({hex:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')});
-  #| }catch(error){return JSON.stringify({error:String(error)});}
-  #|}
+) -> String {
+  evidence_result(() => {
+    Json::object({
+      "hex": transcript_corrected_bytes(hex, capture_json, corrections_json),
+    })
+  })
+}
 
 ///|
 fn transcript_revision_source(view : BriefView) -> BriefInputSource raise {
@@ -158,18 +141,23 @@ fn transcript_revision_source(view : BriefView) -> BriefInputSource raise {
 }
 
 ///|
-extern "js" fn transcript_revision_download(
-  hex : String,
-  format : String,
-) -> String =
-  #|(hex,format)=>{
-  #| let url,link;try{
-  #|  const bytes=Uint8Array.from(hex.match(/../g)||[],h=>parseInt(h,16));
-  #|  url=URL.createObjectURL(new Blob([bytes],{type:format==='subrip'?'application/x-subrip;charset=utf-8':'text/vtt;charset=utf-8'}));
-  #|  link=document.createElement('a');link.href=url;link.download='moonfind-revised-transcript.'+(format==='subrip'?'srt':'vtt');document.body.appendChild(link);link.click();return '';
-  #| }catch(_){return 'Revised transcript download failed; corrections remain. Try again.';}
-  #| finally{if(link){try{link.remove();}catch(_){}}if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn transcript_revision_download(hex : String, format : String) -> String {
+  let subrip = format == "subrip"
+  let bytes = @hex.decode(hex) catch {
+    _ =>
+      return "Revised transcript download failed; corrections remain. Try again."
+  }
+  web_download(
+    web(bytes),
+    "moonfind-revised-transcript." + (if subrip { "srt" } else { "vtt" }),
+    if subrip {
+      "application/x-subrip"
+    } else {
+      "text/vtt"
+    },
+    "Revised transcript download failed; corrections remain. Try again.",
+  )
+}
 
 ///|
 fn update_transcript_revision(

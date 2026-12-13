@@ -1,10 +1,22 @@
 ///|
-extern "js" fn bibtex_export_evidence(name : String, content : String) -> Unit =
-  #|(name,content)=>{const dir=process.env.MOONFIND_BIBTEX_EVIDENCE;if(dir)process.getBuiltinModule('fs').writeFileSync(dir+'/'+name,content,{flag:'wx'});}
+fn bibtex_export_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_BIBTEX_EVIDENCE", name, content, exclusive=true)
+}
 
 ///|
-extern "js" fn bibtex_export_provenance(content : String) -> String =
-  #|content=>JSON.stringify(Array.from(content.matchAll(/^  moonfind_provenance_hex = \{([0-9a-f]+)\},$/gm),m=>JSON.parse(Buffer.from(m[1],'hex').toString('utf8'))))
+fn bibtex_export_provenance(content : String) -> String {
+  let values : Array[Json] = []
+  for line in content.split("\n") {
+    if web_match(
+        line.to_owned(),
+        "^  moonfind_provenance_hex = \\{([0-9a-f]+)\\},$",
+      )
+      is [_, hex] {
+      values.push(try! @json.parse(@utf8.decode(@hex.decode(hex))))
+    }
+  }
+  Json(values).stringify()
+}
 
 ///|
 fn bibtex_export_case(
@@ -354,16 +366,27 @@ async test "BibTeX invalid empty pending stale and oversized downloads refuse wi
 }
 
 ///|
-extern "js" fn bibtex_export_blob(
+async fn bibtex_export_blob(
   expected : String,
   selected : Bool,
   attempt : Int32,
-) -> String =
-  #|(expected,selected,attempt)=>{
-  #| const got=globalThis.__numericDownload,name=selected?'moonfind-selected-references.bib':'moonfind-reading-list.bib';
-  #| if(!got.clicked||got.name!==name||!(got.blob instanceof Blob)||got.blob.type!=='application/x-bibtex;charset=utf-8')return 'BibTeX Blob metadata mismatch';
-  #| got.blob.arrayBuffer().then(buffer=>{const actual=Buffer.from(buffer);if(!actual.equals(Buffer.from(expected,'utf8')))throw Error('BibTeX Blob bytes mismatch');const dir=process.env.MOONFIND_BIBTEX_EVIDENCE;if(dir){const fs=process.getBuiltinModule('fs'),file=attempt+'-'+name;fs.writeFileSync(dir+'/'+file,actual,{flag:'wx'});fs.writeFileSync(dir+'/'+file+'.receipt.json',JSON.stringify({filename:name,mime:got.blob.type,bytes:got.blob.size,sha256:process.getBuiltinModule('crypto').createHash('sha256').update(actual).digest('hex'),real_blob:true},null,2),{flag:'wx'});}}).catch(error=>{console.error(error);process.exitCode=1;});return '';
-  #|}
+) -> String {
+  let name = if selected {
+    "moonfind-selected-references.bib"
+  } else {
+    "moonfind-reading-list.bib"
+  }
+  let file = attempt.to_string() + "-" + name
+  verify_download(
+    @utf8.encode(expected),
+    name,
+    "application/x-bibtex;charset=utf-8",
+    "MOONFIND_BIBTEX_EVIDENCE",
+    receipt=file + ".receipt.json",
+    file~,
+    exclusive=true,
+  )
+}
 
 ///|
 async test "BibTeX production controls and reducer download actual Blob bytes after failure and repeated clicks" {

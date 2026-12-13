@@ -152,36 +152,13 @@ pub(all) struct BriefListItemV1 {
   state : String
 }
 
-#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
-pub(all) struct BriefSnapshotV1 {
-  contract_id : String
-  revision_id : String
-  state : String
-  brief : @research.ResearchBriefV1
-  sources : Array[BriefSourceV1]
-  boundary : String
-}
-
-#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
-pub(all) struct BriefSourceV1 {
-  slot : Int32
-  name : String
-  origin : String
-  captured_at : String
-  kind : String
-  availability : String
-  archive_path : String
-  byte_count : Int32
-  digest : String
-}
-
 #derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BriefStatusV1 {
   contract_id : String
   brief_id : String
   revision_id : String
   state : String
-  snapshot : BriefSnapshotV1?
+  snapshot : @research.BriefSnapshotV1?
   issues : Array[String]
 }
 
@@ -619,5 +596,8 @@ pub(all) struct UiWorkspaceSnapshotV1 {
 }
 
 // Type aliases
+pub using @research {type BriefSnapshotV1}
+
+pub using @research {type BriefSourceV1}
 
 // Traits

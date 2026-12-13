@@ -1,6 +1,7 @@
 ///|
-extern "js" fn reviewer_offline_revision(which : String) -> String =
-  #|which => process.env['MOONFIND_REVIEW_OFFLINE_'+which] || ''
+fn reviewer_offline_revision(which : String) -> String {
+  test_env("MOONFIND_REVIEW_OFFLINE_" + which)
+}
 
 ///|
 async test "reviewer offline saved native revisions GET only comparison continuation and reload" {

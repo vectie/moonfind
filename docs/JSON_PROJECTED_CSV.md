@@ -122,7 +122,7 @@ research, native persistence or customer demand.
 Run from the patched repository root:
 
 ```sh
-node --test scripts/test_json_evidence_csv.mjs scripts/test_json_value_pairs.mjs scripts/test_json_evidence_cohort.mjs scripts/test_json_nested_field.mjs scripts/test_json_field_coverage.mjs scripts/test_json_evidence_ndjson.mjs
+moon -C ui/rabbita-moonfind test --target js
 ```
 
 R534 ran 107 focused Node checks: 97 executable production-JavaScript checks and

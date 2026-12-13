@@ -11,9 +11,17 @@ pub fn brief_boundary() -> String
 
 pub fn brief_filename(String) -> Bool
 
+pub fn brief_identity(ResearchBriefV1) -> String
+
 pub fn brief_issues(ResearchBriefV1) -> Array[String]
 
+pub fn brief_revision_valid(String) -> Bool
+
 pub fn brief_safe_id(String) -> Bool
+
+pub fn brief_snapshot(ResearchBriefV1) -> BriefSnapshotV1 raise
+
+pub fn brief_source_bytes(BriefSourceInputV1) -> Bytes raise
 
 pub fn complete_research_run(ResearchRun, ResearchAnalysisResult, Int64) -> ResearchRun raise
 
@@ -95,12 +103,35 @@ pub(all) struct BibtexSelectionV1 {
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct BriefSnapshotV1 {
+  contract_id : String
+  revision_id : String
+  state : String
+  brief : ResearchBriefV1
+  sources : Array[BriefSourceV1]
+  boundary : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) struct BriefSourceInputV1 {
   name : String
   origin : String
   captured_at : String
   kind : String
   content_hex : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct BriefSourceV1 {
+  slot : Int32
+  name : String
+  origin : String
+  captured_at : String
+  kind : String
+  availability : String
+  archive_path : String
+  byte_count : Int32
+  digest : String
 }
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)

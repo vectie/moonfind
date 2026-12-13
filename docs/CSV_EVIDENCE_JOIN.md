@@ -75,7 +75,7 @@ those locators stale; a revision never changes earlier saved bytes.
 
 ## Verification
 
-`scripts/test_csv_join.mjs [absolute-source-root]` runs production embedded JS
+`join_contract_wbtest.mbt` checks the production MoonBit join parser
 against lexical, quote/newline, empty/duplicate, shape and size cases. The compiled
 `csv_join_wbtest.mbt` suite exercises production reducers, UI rendering, existing
 HTTP commands and browser draft/reopen state. Simulated HTTP tests are explicitly

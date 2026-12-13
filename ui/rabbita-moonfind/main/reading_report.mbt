@@ -1,8 +1,11 @@
 ///|
 // Locale-independent search casing, with sigma folded across substring boundaries.
 // No Unicode normalization or changes to retained text and reference identity.
-extern "js" fn reading_report_search_key(value : String) -> String =
-  #|value => value.toLowerCase().replace(/\u03c2/g, '\u03c3')
+fn reading_report_search_key(value : String) -> String {
+  web_call(web(value), "toLowerCase", [])
+  .to_string()
+  .replace_all(old="ς", new="σ")
+}
 
 ///|
 // Search the retained snapshot, never a replacement source or DOI peer.
@@ -180,13 +183,11 @@ fn reading_report_markdown(view : BriefView) -> String raise {
 }
 
 ///|
-extern "js" fn reading_report_download(content : String) -> String =
-  #|content => {
-  #| let url,link;
-  #| try {
-  #|  url=URL.createObjectURL(new Blob([content],{type:'text/markdown;charset=utf-8'}));
-  #|  link=document.createElement('a'); link.href=url; link.download='moonfind-annotated-reading-report.md';
-  #|  document.body.appendChild(link); link.click(); return '';
-  #| } catch (_) {return 'Annotated report download failed; your notes and filters remain available. Try again.';}
-  #| finally {if(link) link.remove(); if(url) setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn reading_report_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-annotated-reading-report.md",
+    "text/markdown",
+    "Annotated report download failed; your notes and filters remain available. Try again.",
+  )
+}

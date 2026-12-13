@@ -70,7 +70,7 @@ not evidence that a file actually reached disk.
 Run from the repository root:
 
 ```sh
-node --test scripts/test_json_field_coverage.mjs scripts/test_json_evidence_ndjson.mjs
+moon -C ui/rabbita-moonfind test --target js
 ```
 
 R468 ran 14 focused coverage tests plus the 30 existing NDJSON tests (44 passed).

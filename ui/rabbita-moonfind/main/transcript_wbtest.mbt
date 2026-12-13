@@ -43,11 +43,9 @@ fn transcript_test_fixture() -> BriefView {
 }
 
 ///|
-extern "js" fn transcript_test_evidence(
-  name : String,
-  content : String,
-) -> Unit =
-  #|(name,content)=>{if(process.env.MOONFIND_TRANSCRIPT_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_TRANSCRIPT_EVIDENCE+'/'+name,content);}
+fn transcript_test_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_TRANSCRIPT_EVIDENCE", name, content)
+}
 
 ///|
 async test "transcript parses UTF8 BOM CRLF voice annotations identifiers overlaps and exact source lines" {
@@ -429,12 +427,15 @@ async test "transcript compiled panel escapes markup and shows readable source t
 }
 
 ///|
-extern "js" fn transcript_test_blob(expected : String) -> String =
-  #|expected=>{
-  #| const got=globalThis.__numericDownload;
-  #| if(!got.clicked||got.name!=='moonfind-transcript-excerpts.md'||!(got.blob instanceof Blob)||got.blob.type!=='text/markdown;charset=utf-8')return 'Transcript download metadata mismatch';
-  #| got.blob.text().then(text=>{if(text!==expected)throw Error('Transcript Blob mismatch');if(process.env.MOONFIND_TRANSCRIPT_EVIDENCE){const fs=process.getBuiltinModule('fs'),dir=process.env.MOONFIND_TRANSCRIPT_EVIDENCE;fs.writeFileSync(dir+'/'+got.name,text);fs.writeFileSync(dir+'/transcript-download-receipt.json',JSON.stringify({filename:got.name,mime:got.blob.type,bytes:got.blob.size,sha256:process.getBuiltinModule('crypto').createHash('sha256').update(text).digest('hex'),real_blob:true},null,2));}}).catch(error=>{console.error(error);process.exitCode=1;});return '';
-  #|}
+async fn transcript_test_blob(expected : String) -> String {
+  verify_download(
+    @utf8.encode(expected),
+    "moonfind-transcript-excerpts.md",
+    "text/markdown;charset=utf-8",
+    "MOONFIND_TRANSCRIPT_EVIDENCE",
+    receipt="transcript-download-receipt.json",
+  )
+}
 
 ///|
 async test "transcript real Blob failure retry and repeat leave source and quotation selection intact" {
@@ -465,24 +466,12 @@ async test "transcript real Blob failure retry and repeat leave source and quota
 }
 
 ///|
-extern "js" fn transcript_picker_exercise(
+async fn transcript_picker_exercise(
   pick : ((String) -> Unit) -> Unit,
   text : String,
-) -> Unit =
-  #|(pick,text)=>{
-  #| const old=Object.getOwnPropertyDescriptor(globalThis,'document');
-  #| const modes=['valid-vtt','valid-txt','cancel','empty','oversize','wrong-extension','invalid-utf8','read-failure','click-failure','changed-size','bad-filename','binary'];let completed=0;
-  #| try{for(const mode of modes){
-  #|  Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement(tag){
-  #|   if(tag!=='input')throw Error('Expected input');const handlers={};
-  #|   const file=mode==='invalid-utf8'?new File([new Uint8Array([255])],'interview.vtt'):new File([mode==='binary'?'\0':text],mode==='wrong-extension'?'interview.pdf':mode==='valid-txt'?'interview.txt':mode==='bad-filename'?'x'.repeat(157)+'.vtt':'interview.vtt');
-  #|   const files=mode==='empty'?[]:[mode==='oversize'?{name:'interview.vtt',size:32769,arrayBuffer(){throw Error('must reject before reading');}}:mode==='changed-size'?{name:'interview.vtt',size:1,arrayBuffer:async()=>new ArrayBuffer(32769)}:mode==='read-failure'?{name:'interview.vtt',size:1,arrayBuffer:async()=>{throw Error('read failed');}}:file];
-  #|   return {files,addEventListener(type,fn){handlers[type]=fn;},click(){if(this.type!=='file'||this.multiple!==false||this.accept!=='.vtt,.srt,.txt')throw Error('Picker wiring');if(mode==='click-failure')throw Error('click failed');if(mode==='cancel')handlers.cancel();else handlers.change();}};
-  #|  }}});
-  #|  pick(raw=>{try{const reply=JSON.parse(raw);if(mode.startsWith('valid')){if(reply.source.content_hex!==Buffer.from(text).toString('hex'))throw Error('Bytes changed');const name=mode==='valid-vtt'?'interview.vtt.txt':'interview.txt';if(reply.source.name!==name||!reply.source.origin.includes('interview.'))throw Error('Filename/provenance mismatch');if(process.env.MOONFIND_TRANSCRIPT_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_TRANSCRIPT_EVIDENCE+'/picker-'+mode+'.json',raw);}else if(mode==='cancel'||mode==='empty'){if(reply.cancelled!==true)throw Error('Cancel mismatch');}else if(typeof reply.error!=='string')throw Error('Missing error '+mode);completed++;}catch(error){console.error(error);process.exitCode=1;}});
-  #| }}finally{if(old)Object.defineProperty(globalThis,'document',old);else delete globalThis.document;}
-  #| process.once('beforeExit',()=>{if(completed!==modes.length){console.error('Incomplete transcript picker callbacks',completed);process.exitCode=1;}if(process.env.MOONFIND_TRANSCRIPT_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_TRANSCRIPT_EVIDENCE+'/transcript-picker-receipt.json',JSON.stringify({cases:modes,completed,real_file_blob:true},null,2));});
-  #|}
+) -> Unit {
+  exercise_text_picker(pick, text, "vtt")
+}
 
 ///|
 async test "transcript real File picker keeps exact bytes filename mapping and diagnoses failures" {

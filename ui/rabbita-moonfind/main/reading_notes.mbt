@@ -156,22 +156,25 @@ fn restore_reading_notes(draft : BriefDraft) -> ReadingNotesState {
 
 ///|
 // Compare-before-write prevents a stale tab from overwriting another tab's notes.
-extern "js" fn reading_notes_storage_write(
+fn reading_notes_storage_write(
   key : String,
   present : Bool,
   expected : String,
   value : String,
-) -> String =
-  #|(key,present,expected,value) => {
-  #| try {
-  #|  const store=globalThis.localStorage;
-  #|  if(!store) return 'Browser storage is unavailable. Keep this page open and copy your notes before leaving.';
-  #|  if(store.getItem(key)!==(present?expected:null)) return 'Stored notes changed elsewhere. Your edits remain here; existing stored bytes were not replaced. Copy your edits before reloading.';
-  #|  store.setItem(key,value);
-  #|  if(store.getItem(key)!==value) return 'Browser save could not be verified. Keep this page open and copy your notes.';
-  #|  return '';
-  #| } catch (_) {return 'Browser note save failed. Your edits remain in this session; retry Save or copy your notes before leaving.';}
-  #|}
+) -> String {
+  storage_write(
+    key,
+    value,
+    "Browser storage is unavailable. Keep this page open and copy your notes before leaving.",
+    "Browser save could not be verified. Keep this page open and copy your notes.",
+    "Browser note save failed. Your edits remain in this session; retry Save or copy your notes before leaving.",
+    compare=Some(
+      (
+        present, expected, "Stored notes changed elsewhere. Your edits remain here; existing stored bytes were not replaced. Copy your edits before reloading.",
+      ),
+    ),
+  )
+}
 
 ///|
 fn save_reading_notes(state : ReadingNotesState) -> ReadingNotesState {

@@ -1,25 +1,38 @@
 ///|
-extern "js" fn install_choice_storage(mode : String) -> Unit =
-  #| mode => {
-  #|   globalThis.__choice_old_storage = Object.getOwnPropertyDescriptor(globalThis,"localStorage");
-  #|   globalThis.__choice_values = new Map(); globalThis.__choice_mode = mode;
-  #|   Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{
-  #|     getItem(key) { if (globalThis.__choice_mode === "read-error") throw new Error("read"); return globalThis.__choice_values.get(key) ?? null; },
-  #|     setItem(key,value) { if (globalThis.__choice_mode === "quota") throw new Error("quota"); globalThis.__choice_values.set(key,value); }
-  #|   }});
-  #| }
+fn install_choice_storage(mode : String) -> Unit {
+  old_storage.val = fixture_property("localStorage")
+  choice_values.clear()
+  choice_mode.val = mode
+  let store = @js.Object::new().to_value()
+  store.set_with_string("getItem", (key : String) => {
+    if choice_mode.val == "read-error" {
+      fixture_error("read")
+    }
+    if choice_values.get(key) is Some(value) {
+      web(value)
+    } else {
+      try! @js.Value::from_json(@json.null)
+    }
+  })
+  store.set_with_string("setItem", (key : String, value : String) => {
+    if choice_mode.val == "quota" {
+      fixture_error("quota")
+    }
+    choice_values[key] = value
+  })
+  fixture_set("localStorage", store)
+}
 
 ///|
-extern "js" fn restore_choice_storage() -> Unit =
-  #| () => {
-  #|   if (globalThis.__choice_old_storage) Object.defineProperty(globalThis,"localStorage",globalThis.__choice_old_storage);
-  #|   else delete globalThis.localStorage;
-  #|   delete globalThis.__choice_old_storage; delete globalThis.__choice_values; delete globalThis.__choice_mode;
-  #| }
+fn restore_choice_storage() -> Unit {
+  fixture_restore("localStorage", old_storage.val)
+  choice_values.clear()
+}
 
 ///|
-extern "js" fn set_choice_storage_mode(mode : String) -> Unit =
-  #| mode => { globalThis.__choice_mode = mode; }
+fn set_choice_storage_mode(mode : String) -> Unit {
+  choice_mode.val = mode
+}
 
 ///|
 fn choices_model(topic : String) -> Model {

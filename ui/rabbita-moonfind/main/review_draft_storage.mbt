@@ -190,15 +190,15 @@ fn save_review_draft(model : Model) -> Model {
 }
 
 ///|
-extern "js" fn review_draft_download(content : String) -> String =
-  #| content => {
-  #|   try {
-  #|     if (typeof document === 'undefined' || typeof URL.createObjectURL !== 'function') return 'Download is unavailable in this host. Copy the JSON below.';
-  #|     const url = URL.createObjectURL(new Blob([content], {type:'application/json;charset=utf-8'}));
-  #|     const link = document.createElement('a'); link.href=url; link.download='moonfind-review-draft.json';
-  #|     document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url),1000); return '';
-  #|   } catch (_) { return 'Download failed. Copy the JSON below; your draft is unchanged.'; }
-  #| }
+fn review_draft_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-review-draft.json",
+    "application/json",
+    "Download failed. Copy the JSON below; your draft is unchanged.",
+    unavailable="Download is unavailable in this host. Copy the JSON below.",
+  )
+}
 
 ///|
 fn update_review_draft(

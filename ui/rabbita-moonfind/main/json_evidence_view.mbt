@@ -173,7 +173,7 @@ fn json_evidence_panel(
                   "overflow:auto",
                 ],
                 json_evidence_export(view) catch {
-                  error => "\{error}"
+                  error => evidence_message(error)
                 },
               ),
             ]),
@@ -189,7 +189,7 @@ fn json_evidence_panel(
                   "overflow:auto",
                 ],
                 json_evidence_ndjson(view) catch {
-                  error => "\{error}"
+                  error => evidence_message(error)
                 },
               ),
             ]),

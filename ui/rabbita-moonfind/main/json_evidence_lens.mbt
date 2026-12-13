@@ -1,5 +1,5 @@
 ///|
-#derive(Debug, Eq, FromJson)
+#derive(Debug, Eq, FromJson, ToJson)
 struct JsonEvidenceLensRow {
   record_number : Int32
   source_line : Int32
@@ -11,7 +11,7 @@ struct JsonEvidenceLensRow {
 }
 
 ///|
-#derive(Debug, Eq, FromJson)
+#derive(Debug, Eq, FromJson, ToJson)
 struct JsonEvidenceLens {
   pointer : String
   total : Int32

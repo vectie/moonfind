@@ -75,13 +75,11 @@ fn csv_extract_text(view : CsvView) -> String raise {
 }
 
 ///|
-extern "js" fn csv_extract_download(content : String) -> String =
-  #|content => {
-  #| let url, link;
-  #| try {
-  #|   url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
-  #|   link=document.createElement('a'); link.href=url; link.download='moonfind-csv-extract.csv';
-  #|   document.body.appendChild(link); link.click(); return '';
-  #| } catch (_) { return 'CSV extract download failed; your table and selections remain available. Try again.'; }
-  #| finally { if(link) { try { link.remove(); } catch (_) {} } if(url) setTimeout(() => URL.revokeObjectURL(url),1000); }
-  #|}
+fn csv_extract_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-csv-extract.csv",
+    "text/csv",
+    "CSV extract download failed; your table and selections remain available. Try again.",
+  )
+}

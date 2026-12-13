@@ -33,18 +33,29 @@ struct ReferenceCatalog {
 
 ///|
 // Only recognize a conservative DOI-shaped token. This is not DOI validation.
-extern "js" fn reference_doi_key(value : String) -> String =
-  #|value => {
-  #| const token=value.trim().replace(/^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)/i,'');
-  #| return /^10\.[0-9]{4,9}\/[^\s<>"\u0000-\u001f\u007f-\u009f]+$/.test(token) ? token.replace(/[A-Z]/g,c=>c.toLowerCase()) : '';
-  #|}
+fn reference_doi_key(value : String) -> String {
+  let token = reference_ris_doi(value)
+  guard web_test(
+    token, "^10\\.[0-9]{4,9}/[^\\s<>\"\\u0000-\\u001f\\u007f-\\u009f]+$",
+  ) else {
+    return ""
+  }
+  let out = StringBuilder()
+  for c in token {
+    out.write_char(c.to_ascii_lowercase())
+  }
+  out.to_string()
+}
 
 ///|
-extern "js" fn reference_capture_text(hex : String) -> String =
-  #|hex => {
-  #| if(hex.length>65536 || !/^(?:[0-9a-fA-F]{2})+$/.test(hex)) return '';
-  #| try {return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(hex.match(/../g),p=>parseInt(p,16)));} catch (_) {return '';}
-  #|}
+fn reference_capture_text(hex : String) -> String {
+  if hex.length() > 65536 {
+    return ""
+  }
+  @utf8.decode(@hex.decode(hex), ignore_bom=true) catch {
+    _ => ""
+  }
+}
 
 ///|
 fn reference_selection(

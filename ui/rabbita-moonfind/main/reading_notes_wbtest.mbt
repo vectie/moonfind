@@ -454,8 +454,9 @@ async test "reading notes remain independent of existing selected and current JS
 }
 
 ///|
-extern "js" fn notes_restart_role() -> String =
-  #|() => process.env.MOONFIND_NOTES_RESTART || ''
+fn notes_restart_role() -> String {
+  test_env("MOONFIND_NOTES_RESTART")
+}
 
 ///|
 // Executed separately in writer/reader/detached Node processes against one actual

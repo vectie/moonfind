@@ -91,22 +91,25 @@ fn restore_screening(draft : BriefDraft) -> ScreeningState {
 }
 
 ///|
-extern "js" fn screening_storage_write(
+fn screening_storage_write(
   key : String,
   present : Bool,
   expected : String,
   value : String,
-) -> String =
-  #|(key,present,expected,value) => {
-  #| try {
-  #|  const store=globalThis.localStorage;
-  #|  if(!store) return 'Screening storage is unavailable. Export the in-memory history before leaving.';
-  #|  if(store.getItem(key)!==(present?expected:null)) return 'Screening history changed in another tab. Your decisions remain here; existing stored bytes were not replaced. Export before reloading.';
-  #|  store.setItem(key,value);
-  #|  if(store.getItem(key)!==value) return 'Screening save could not be verified. Export your in-memory history before leaving.';
-  #|  return '';
-  #| } catch (_) {return 'Screening save failed. Decisions remain in this session. Retry Save or export before leaving.';}
-  #|}
+) -> String {
+  storage_write(
+    key,
+    value,
+    "Screening storage is unavailable. Export the in-memory history before leaving.",
+    "Screening save could not be verified. Export your in-memory history before leaving.",
+    "Screening save failed. Decisions remain in this session. Retry Save or export before leaving.",
+    compare=Some(
+      (
+        present, expected, "Screening history changed in another tab. Your decisions remain here; existing stored bytes were not replaced. Export before reloading.",
+      ),
+    ),
+  )
+}
 
 ///|
 fn save_screening(state : ScreeningState) -> ScreeningState {

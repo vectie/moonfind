@@ -5,12 +5,12 @@ error. Choose individual logical records and exact column names. Each correction
 requires the expected old string and an explicit replacement. Another cell with
 the same value is left alone. MoonFind does not infer which observation is right.
 
-Requires Node 20+, no dependencies. From the repository root:
+Run from the repository root with MoonBit and Node 22.13 or newer.
 
 ```sh
-node scripts/csv_correct.mjs inspect --csv fixtures/cell-corrections.csv
-node scripts/csv_correct.mjs preview --csv fixtures/cell-corrections.csv --plan fixtures/cell-corrections-plan.json
-node scripts/csv_correct.mjs convert --csv fixtures/cell-corrections.csv --plan fixtures/cell-corrections-plan.json --out-dir ./correction-bundle
+moon -C ui/rabbita-moonfind run converters -- correct inspect --csv fixtures/cell-corrections.csv
+moon -C ui/rabbita-moonfind run converters -- correct preview --csv fixtures/cell-corrections.csv --plan fixtures/cell-corrections-plan.json
+moon -C ui/rabbita-moonfind run converters -- correct convert --csv fixtures/cell-corrections.csv --plan fixtures/cell-corrections-plan.json --out-dir ./correction-bundle
 ```
 
 1. Inspect the source. Copy the displayed `source_digest` into a new plan and
@@ -70,8 +70,10 @@ unique nonblank headers. Replacement strings must contain valid Unicode.
 Unknown plan fields, header edits, out-of-range records, nonexistent columns,
 duplicate JSON keys/targets and no-op replacements refuse before writing output.
 
-This is a local Node companion. Tests run the actual CLI and feed its output
-through pinned current production CSV import/filter/select/extract reducers.
-That test supplies intake JSON and does not mount the browser, call native host
-intake or qualify installed persistence, source transport, licensing or a full
-research delivery. No network or provider is used.
+## Verification
+
+Run `moon -C ui/rabbita-moonfind test --target js` from the repository root.
+The workflow test runs the MoonBit CLI handler, opens the resulting CSV with
+the current compiled explorer, filters and selects records, and checks the
+exported cells. The test supplies the intake response locally. Native intake,
+browser mounting and installed persistence require separate checks.

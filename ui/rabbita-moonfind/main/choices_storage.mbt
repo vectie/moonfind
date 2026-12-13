@@ -1,38 +1,55 @@
 ///|
-extern "js" fn choice_storage_read(key : String) -> String =
-  #| key => {
-  #|   try {
-  #|     if (!globalThis.localStorage) return JSON.stringify({error:"Browser storage is unavailable. Download a JSON backup before leaving."});
-  #|     const value = globalThis.localStorage.getItem(key);
-  #|     return JSON.stringify(value === null ? {missing:true} : {value});
-  #|   } catch (_) { return JSON.stringify({error:"Browser storage could not be read. Existing bytes have not been replaced."}); }
-  #| }
+fn choice_storage_read(key : String) -> String {
+  web_try(
+    Json::object({
+      "error": "Browser storage could not be read. Existing bytes have not been replaced.",
+    }).stringify(),
+    () => {
+      let store = web_global("localStorage")
+      if !web_defined(store) {
+        return Json::object({
+          "error": "Browser storage is unavailable. Download a JSON backup before leaving.",
+        }).stringify()
+      }
+      let value = web_call(store, "getItem", [web(key)])
+      if value.is_null() {
+        Json::object({ "missing": true }).stringify()
+      } else {
+        Json::object({ "value": Json::string(value.cast()) }).stringify()
+      }
+    },
+  )
+}
 
 ///|
-extern "js" fn choice_storage_write(key : String, value : String) -> String =
-  #| (key, value) => {
-  #|   try {
-  #|     if (!globalThis.localStorage) return "Browser storage is unavailable. Download a JSON backup before leaving.";
-  #|     globalThis.localStorage.setItem(key, value);
-  #|     if (globalThis.localStorage.getItem(key) !== value) return "Browser save could not be verified. Download a JSON backup.";
-  #|     return "";
-  #|   } catch (_) { return "Browser save failed. Your edits remain in this session; download a JSON backup or retry Save."; }
-  #| }
+fn choice_storage_write(key : String, value : String) -> String {
+  storage_write(
+    key, value, "Browser storage is unavailable. Download a JSON backup before leaving.",
+    "Browser save could not be verified. Download a JSON backup.", "Browser save failed. Your edits remain in this session; download a JSON backup or retry Save.",
+  )
+}
 
 ///|
-extern "js" fn choice_download(content : String, format : String) -> String =
-  #| (content, format) => {
-  #|   try {
-  #|     if (typeof document === "undefined" || typeof URL.createObjectURL !== "function") return "Download is unavailable in this host.";
-  #|     const ext = format === "json" ? "json" : "md";
-  #|     const url = URL.createObjectURL(new Blob([content], {type: ext === "json" ? "application/json;charset=utf-8" : "text/plain;charset=utf-8"}));
-  #|     const link = document.createElement("a");
-  #|     link.href = url; link.download = (format === "experiment-md" ? "moonfind-experiment-plan." : "moonfind-decision-brief.") + ext;
-  #|     document.body.appendChild(link); link.click(); link.remove();
-  #|     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  #|     return "";
-  #|   } catch (_) { return "Download failed. Your worksheet is unchanged; try again."; }
-  #| }
+fn choice_download(content : String, format : String) -> String {
+  let json = format == "json"
+  let ext = if json { "json" } else { "md" }
+  web_download(
+    web(content),
+    (if format == "experiment-md" {
+      "moonfind-experiment-plan."
+    } else {
+      "moonfind-decision-brief."
+    }) +
+    ext,
+    if json {
+      "application/json"
+    } else {
+      "text/plain"
+    },
+    "Download failed. Your worksheet is unchanged; try again.",
+    unavailable="Download is unavailable in this host.",
+  )
+}
 
 ///|
 fn choice_restore_state(

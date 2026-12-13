@@ -12,8 +12,12 @@ fn passage_role_picker(
 }
 
 ///|
-extern "js" fn passage_numbered_text(text : String) -> String =
-  #|text => text.split(/\r\n|\r|\n/).map((line,index)=>(index+1)+' | '+line).join('\n')
+fn passage_numbered_text(text : String) -> String {
+  let lines = transcript_correction_text(text).split("\n").collect()
+  [
+    for i, line in lines => (i + 1).to_string() + " | " + line.to_owned()
+  ].join("\n")
+}
 
 ///|
 fn passage_memo_panel(

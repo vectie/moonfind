@@ -72,8 +72,17 @@ fn offline_safe_filename(value : String) -> Bool {
 }
 
 ///|
-extern "js" fn offline_source_encoding_valid(hex : String) -> Bool =
-  #| hex => { try { const bytes=Uint8Array.from(hex.match(/../g)||[],part=>parseInt(part,16)); const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes); return !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text); } catch (_) { return false; } }
+fn offline_source_encoding_valid(hex : String) -> Bool {
+  let text = @utf8.decode(@hex.decode(hex)) catch { _ => return false }
+  text
+  .iter()
+  .all(c => {
+    c == '\n' ||
+    c == '\t' ||
+    c == '\r' ||
+    (c.to_int() >= 32 && c.to_int() != 127)
+  })
+}
 
 ///|
 fn offline_basis_issue(basis : BriefSnapshot) -> String {

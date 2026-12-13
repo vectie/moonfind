@@ -1,6 +1,7 @@
 ///|
-extern "js" fn csv_native_fixture() -> String =
-  #|() => process.getBuiltinModule('fs').readFileSync(process.env.MOONFIND_CSV_FIXTURE, 'utf8')
+fn csv_native_fixture() -> String {
+  read_fixture("MOONFIND_CSV_FIXTURE")
+}
 
 ///|
 async test "CSV compiled UI imports explores projects rows and reopens a native dossier" {

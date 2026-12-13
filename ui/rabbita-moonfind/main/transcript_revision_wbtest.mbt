@@ -14,8 +14,9 @@ fn correction_test_apply(
 }
 
 ///|
-extern "js" fn correction_test_evidence(name : String, text : String) -> Unit =
-  #|(name,text)=>{if(process.env.MOONFIND_CORRECTION_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_CORRECTION_EVIDENCE+'/'+name,text);}
+fn correction_test_evidence(name : String, text : String) -> Unit {
+  save_fixture("MOONFIND_CORRECTION_EVIDENCE", name, text)
+}
 
 ///|
 async test "corrections preserve exact WebVTT outside edited payloads including BOM CRLF notes style and timing settings" {
@@ -379,16 +380,22 @@ async test "corrections source slot and dossier limits preserve working text for
 }
 
 ///|
-extern "js" fn correction_test_blob(
-  expected_hex : String,
-  format : String,
-) -> String =
-  #|(expected_hex,format)=>{
-  #| const got=globalThis.__numericDownload,name='moonfind-revised-transcript.'+(format==='subrip'?'srt':'vtt');
-  #| const mime=format==='subrip'?'application/x-subrip;charset=utf-8':'text/vtt;charset=utf-8';
-  #| if(!got.clicked||got.name!==name||!(got.blob instanceof Blob)||got.blob.type!==mime)return 'Revised transcript download metadata mismatch';
-  #| got.blob.arrayBuffer().then(buffer=>{const bytes=Buffer.from(buffer);if(bytes.toString('hex')!==expected_hex)throw Error('Revised transcript Blob mismatch');if(process.env.MOONFIND_CORRECTION_EVIDENCE){const fs=process.getBuiltinModule('fs'),dir=process.env.MOONFIND_CORRECTION_EVIDENCE;fs.writeFileSync(dir+'/'+name,bytes);if(fs.readFileSync(dir+'/'+name).toString('hex')!==expected_hex)throw Error('Physical revised file readback mismatch');fs.writeFileSync(dir+'/'+name+'.receipt.json',JSON.stringify({filename:name,mime:got.blob.type,bytes:got.blob.size,sha256:process.getBuiltinModule('crypto').createHash('sha256').update(bytes).digest('hex'),real_blob:true,readback_equal:true},null,2));}}).catch(error=>{console.error(error);process.exitCode=1;});return '';
-  #|}
+async fn correction_test_blob(expected_hex : String, format : String) -> String {
+  let name = "moonfind-revised-transcript." +
+    (if format == "subrip" { "srt" } else { "vtt" })
+  let mime = if format == "subrip" {
+    "application/x-subrip;charset=utf-8"
+  } else {
+    "text/vtt;charset=utf-8"
+  }
+  verify_download(
+    @hex.decode(expected_hex),
+    name,
+    mime,
+    "MOONFIND_CORRECTION_EVIDENCE",
+    receipt=name + ".receipt.json",
+  )
+}
 
 ///|
 async test "corrections production download creates reusable VTT and SRT Blobs with failure retry repeat and physical readback" {

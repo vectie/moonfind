@@ -107,7 +107,7 @@ research completion or proof of customer demand.
 Run from a patched repository root:
 
 ```sh
-node --test scripts/test_json_value_pairs.mjs scripts/test_json_evidence_cohort.mjs scripts/test_json_nested_field.mjs scripts/test_json_field_coverage.mjs scripts/test_json_evidence_ndjson.mjs
+moon -C ui/rabbita-moonfind test --target js
 ```
 
 R519 executed 89 focused Node checks: 81 executable production-JavaScript checks

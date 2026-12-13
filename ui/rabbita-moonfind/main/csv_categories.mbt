@@ -85,16 +85,14 @@ fn csv_categories_export(view : CsvView) -> String raise {
 }
 
 ///|
-extern "js" fn csv_categories_download(content : String) -> String =
-  #|content => {
-  #| let url;
-  #| try {
-  #|   url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}));
-  #|   const link=document.createElement('a'); link.href=url; link.download='moonfind-csv-category-counts.json';
-  #|   document.body.appendChild(link); link.click(); link.remove(); return '';
-  #| } catch (_) { return 'Category summary download failed; intake remains available. Try again.'; }
-  #| finally { if(url) setTimeout(() => URL.revokeObjectURL(url),1000); }
-  #|}
+fn csv_categories_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-csv-category-counts.json",
+    "application/json",
+    "Category summary download failed; intake remains available. Try again.",
+  )
+}
 
 ///|
 fn csv_categories_panel(

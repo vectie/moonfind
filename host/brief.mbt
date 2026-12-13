@@ -1,27 +1,8 @@
 ///|
-#derive(Debug, Eq, ToJson, FromJson)
-pub(all) struct BriefSourceV1 {
-  slot : Int32
-  name : String
-  origin : String
-  captured_at : String
-  kind : String
-  availability : String
-  archive_path : String
-  byte_count : Int32
-  digest : String
-}
+pub using @research {type BriefSourceV1, type BriefSnapshotV1}
 
 ///|
-#derive(Debug, Eq, ToJson, FromJson)
-pub(all) struct BriefSnapshotV1 {
-  contract_id : String
-  revision_id : String
-  state : String
-  brief : @research.ResearchBriefV1
-  sources : Array[BriefSourceV1]
-  boundary : String
-}
+using @research {brief_revision_valid, brief_snapshot, brief_source_bytes}
 
 ///|
 #derive(Debug, ToJson, FromJson)
@@ -44,18 +25,6 @@ pub(all) struct BriefListItemV1 {
 }
 
 ///|
-fn brief_revision_valid(id : String) -> Bool {
-  id.length() == 73 &&
-  id.has_prefix("revision-") &&
-  id[9:].iter().all(ch => (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'))
-}
-
-///|
-fn brief_identity(brief : @research.ResearchBriefV1) -> String {
-  "revision-" + @store.digest_json(Json(brief))[7:].to_owned()
-}
-
-///|
 fn brief_root(config : Config) -> String {
   config.workspace + "/.moonsuite/products/moonfind/briefs"
 }
@@ -70,68 +39,6 @@ fn brief_directory(
     fail("Invalid brief or revision ID")
   }
   brief_root(config) + "/" + id + "/" + revision
-}
-
-///|
-fn brief_source_bytes(source : @research.BriefSourceInputV1) -> Bytes raise {
-  let out = @buffer.Buffer()
-  fn digit(code : Int32) -> Int32 {
-    if code <= 57 {
-      code - 48
-    } else {
-      code - 87
-    }
-  }
-  for i = 0; i < source.content_hex.length(); i = i + 2 {
-    out.write_byte(
-      (digit(source.content_hex[i].to_int()) * 16 +
-      digit(source.content_hex[i + 1].to_int())).to_byte(),
-    )
-  }
-  let bytes = out.to_bytes()
-  let text = @utf8.decode(bytes) catch {
-    _ => fail("Unsupported binary or non-UTF-8 source: " + source.name)
-  }
-  guard @utf8.encode(text) == bytes &&
-    text.all(ch => {
-      ch == '\n' ||
-      ch == '\r' ||
-      ch == '\t' ||
-      (ch.to_int() >= 32 && ch.to_int() != 127)
-    }) else {
-    fail("Unsupported binary control bytes: " + source.name)
-  }
-  bytes
-}
-
-///|
-fn brief_snapshot(brief : @research.ResearchBriefV1) -> BriefSnapshotV1 raise {
-  let issues = @research.brief_issues(brief)
-  guard issues.is_empty() else { fail(issues.join("; ")) }
-  let sources : Array[BriefSourceV1] = []
-  for i, input in brief.sources {
-    let bytes = brief_source_bytes(input)
-    let extension = input.name.split(".").last().unwrap().to_owned().to_lower()
-    sources.push({
-      slot: i + 1,
-      name: input.name,
-      origin: input.origin,
-      captured_at: input.captured_at,
-      kind: input.kind,
-      availability: "retained-local-capture",
-      archive_path: "sources/source-\{i + 1}." + extension,
-      byte_count: bytes.length(),
-      digest: @store.digest_text(@utf8.decode(bytes)),
-    })
-  }
-  {
-    contract_id: "moonfind.brief-snapshot.v1",
-    revision_id: brief_identity(brief),
-    state: "prepared",
-    brief,
-    sources,
-    boundary: @research.brief_boundary(),
-  }
 }
 
 ///|

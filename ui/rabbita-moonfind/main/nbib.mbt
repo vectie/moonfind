@@ -64,8 +64,9 @@ fn empty_nbib_view() -> NbibView {
 }
 
 ///|
-extern "js" fn nbib_lower(value : String) -> String =
-  #|value => Array.from(value, ch => ch.toLowerCase()).join('')
+fn nbib_lower(value : String) -> String {
+  search_lower(value)
+}
 
 ///|
 fn nbib_filtered(view : NbibView) -> Array[NbibReference] {

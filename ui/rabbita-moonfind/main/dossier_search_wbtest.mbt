@@ -11,8 +11,9 @@ fn dossier_fixture(text : String) -> BriefView {
 }
 
 ///|
-extern "js" fn dossier_test_digest(hex : String) -> String =
-  #|hex => 'sha256:' + process.getBuiltinModule('crypto').createHash('sha256').update(Buffer.from(hex,'hex')).digest('hex')
+fn dossier_test_digest(hex : String) -> String {
+  fixture_digest(hex)
+}
 
 ///|
 fn dossier_saved_fixture() -> BriefView {
@@ -58,18 +59,16 @@ fn dossier_saved_fixture() -> BriefView {
 }
 
 ///|
-extern "js" fn dossier_record_evidence(
+fn dossier_record_evidence(
   artifact : String,
   html : String,
   hex : String,
-) -> Unit =
-  #|(artifact,html,hex) => {
-  #| const dir=process.env.MOONFIND_DOSSIER_TEST_EVIDENCE; if(!dir) return;
-  #| const fs=process.getBuiltinModule('fs'), path=process.getBuiltinModule('path');
-  #| fs.writeFileSync(path.join(dir,'synthetic-search.json'),artifact);
-  #| fs.writeFileSync(path.join(dir,'synthetic-search.html'),html);
-  #| fs.writeFileSync(path.join(dir,'synthetic-source.txt'),Buffer.from(hex,'hex'));
-  #|}
+) -> Unit {
+  let key = "MOONFIND_DOSSIER_TEST_EVIDENCE"
+  save_fixture(key, "synthetic-search.json", artifact)
+  save_fixture(key, "synthetic-search.html", html)
+  save_fixture(key, "synthetic-source.txt", try! @hex.decode(hex))
+}
 
 ///|
 async test "dossier literal matching CRLF Unicode ASCII fold and duplicate source slots" {

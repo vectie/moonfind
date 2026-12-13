@@ -181,16 +181,19 @@ fn update_reference_shortlist(
 }
 
 ///|
-extern "js" fn reference_shortlist_download(
-  content : String,
-  ris : Bool,
-) -> String =
-  #|(content,ris) => {
-  #| let url,link;
-  #| try {
-  #|  url=URL.createObjectURL(new Blob([content],{type:ris?'application/x-research-info-systems;charset=utf-8':'application/json;charset=utf-8'}));
-  #|  link=document.createElement('a'); link.href=url; link.download=ris?'moonfind-selected-references.ris':'moonfind-selected-references.json';
-  #|  document.body.appendChild(link); link.click(); return '';
-  #| } catch (_) {return 'Shortlist download failed; your choices remain available. Try again.';}
-  #| finally {if(link) link.remove(); if(url) setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn reference_shortlist_download(content : String, ris : Bool) -> String {
+  web_download(
+    web(content),
+    if ris {
+      "moonfind-selected-references.ris"
+    } else {
+      "moonfind-selected-references.json"
+    },
+    if ris {
+      "application/x-research-info-systems"
+    } else {
+      "application/json"
+    },
+    "Shortlist download failed; your choices remain available. Try again.",
+  )
+}

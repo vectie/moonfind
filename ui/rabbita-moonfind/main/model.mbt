@@ -676,76 +676,62 @@ enum Msg {
 
 ///|
 #cfg(target="js")
-extern "js" fn browser_gateway_base() -> String =
-  #| () => {
-  #|   const runtime =
-  #|     globalThis.__MOONFIND_RUNTIME_CONFIG__ ??
-  #|     globalThis.__MOONCLAW_RUNTIME_CONFIG__ ??
-  #|     {};
-  #|   const meta =
-  #|     typeof document === "undefined"
-  #|       ? null
-  #|       : document.querySelector('meta[name="moonclaw-gateway-base"]');
-  #|   const explicit =
-  #|     typeof globalThis.location?.search === "string"
-  #|       ? new URLSearchParams(globalThis.location.search).get("gateway_base")
-  #|       : null;
-  #|   const supplied = [
-  #|     globalThis.__MOONFIND_GATEWAY_BASE__,
-  #|     globalThis.__MOONCLAW_GATEWAY_BASE__,
-  #|     runtime.gatewayBase,
-  #|     runtime.gateway_base,
-  #|     meta?.content,
-  #|     explicit,
-  #|   ].find((value) => typeof value === "string" && value.trim() !== "");
-  #|   const origin = globalThis.location?.origin ?? "";
-  #|   if (!supplied) return origin;
-  #|   try {
-  #|     const candidate = new URL(supplied, origin || undefined);
-  #|     const current = origin ? new URL(origin) : null;
-  #|     const loopback = (host) =>
-  #|       host === "127.0.0.1" ||
-  #|       host === "localhost" ||
-  #|       host === "[::1]" ||
-  #|       host === "::1";
-  #|     const hostAllowed =
-  #|       !current ||
-  #|       candidate.hostname === current.hostname ||
-  #|       (loopback(candidate.hostname) && loopback(current.hostname));
-  #|     const protocolAllowed =
-  #|       candidate.protocol === "https:" ||
-  #|       (candidate.protocol === "http:" && current?.protocol !== "https:");
-  #|     return hostAllowed && protocolAllowed
-  #|       ? candidate.origin
-  #|       : origin;
-  #|   } catch (_) {
-  #|     return origin;
-  #|   }
-  #| }
+fn browser_gateway_base() -> String {
+  let origin = web_location("origin")
+  web_try(origin, () => {
+    let raw = web_gateway_candidate()
+    if raw.trim().is_empty() {
+      return origin
+    }
+    let candidate : @js.Value = if origin.is_empty() {
+      web_url(raw)
+    } else {
+      @js.globalThis.new_with_string("URL", [raw, origin])
+    }
+    let scheme = web_attr(candidate, "protocol")
+    if scheme != "http:" && scheme != "https:" {
+      return origin
+    }
+    if !origin.is_empty() {
+      let current = web_url(origin)
+      let a = web_attr(current, "hostname")
+      let b = web_attr(candidate, "hostname")
+      if (a != b && !(web_loopback(a) && web_loopback(b))) ||
+        (scheme == "http:" && web_attr(current, "protocol") == "https:") {
+        return origin
+      }
+    }
+    web_attr(candidate, "origin")
+  })
+}
 
 ///|
-extern "js" fn browser_query_value(name : String) -> String =
-  #| name => {
-  #|   try {
-  #|     return new URL(
-  #|       globalThis.location?.href || "http://local/"
-  #|     ).searchParams.get(name) || "";
-  #|   } catch (_) {
-  #|     return "";
-  #|   }
-  #| }
+fn browser_query_value(name : String) -> String {
+  web_try("", () => {
+    web_param(
+      web_url(web_location("href")).get_with_string("searchParams"),
+      name,
+    )
+  })
+}
 
 ///|
-extern "js" fn browser_series_selection(name : String) -> String =
-  #| name => {
-  #|   const key = `moonfind.${name}`;
-  #|   const params = new URL(globalThis.location?.href || "http://local/")
-  #|     .searchParams;
-  #|   const query = params.get(name);
-  #|   if (query) return query;
-  #|   try { return globalThis.localStorage?.getItem(key) || ""; }
-  #|   catch (_) { return ""; }
-  #| }
+fn browser_series_selection(name : String) -> String {
+  let query = browser_query_value(name)
+  if !query.is_empty() {
+    return query
+  }
+  web_try("", () => {
+    let saved = web_call(web_global("localStorage"), "getItem", [
+      web("moonfind." + name),
+    ])
+    if saved.is_string() {
+      saved.cast()
+    } else {
+      ""
+    }
+  })
+}
 
 ///|
 fn moonfind_template_launch_valid(
@@ -792,44 +778,50 @@ fn initial_series_selection() -> (String, String?) {
 }
 
 ///|
-extern "js" fn persist_series_selection(
-  series_id : String,
-  phase_id : String,
-) -> Unit =
-  #| (seriesId, phaseId) => {
-  #|   try {
-  #|     globalThis.localStorage?.setItem("moonfind.series", seriesId);
-  #|     globalThis.localStorage?.setItem("moonfind.phase", phaseId);
-  #|     const url = new URL(globalThis.location.href);
-  #|     url.searchParams.set("series", seriesId);
-  #|     if (phaseId) url.searchParams.set("phase", phaseId);
-  #|     globalThis.history?.replaceState(null, "", url);
-  #|   } catch (_) {}
-  #| }
+fn persist_series_selection(series_id : String, phase_id : String) -> Unit {
+  ignore(
+    web_try("", () => {
+      let store = web_global("localStorage")
+      if web_defined(store) {
+        ignore(
+          web_call(store, "setItem", [web("moonfind.series"), web(series_id)]),
+        )
+        ignore(
+          web_call(store, "setItem", [web("moonfind.phase"), web(phase_id)]),
+        )
+      }
+      let url = web_series_url(web_location("href"), series_id, phase_id)
+      ignore(
+        web_call(web_global("history"), "replaceState", [
+          try! @js.Value::from_json(Json::null()),
+          web(""),
+          url,
+        ]),
+      )
+      ""
+    }),
+  )
+}
 
 ///|
-extern "js" fn moondesk_series_url(
-  series_id : String,
-  phase_id : String,
-) -> String =
-  #| (seriesId, phaseId) => {
-  #|   const explicit = new URL(globalThis.location?.href || "http://local/")
-  #|     .searchParams.get("moondesk_base");
-  #|   let base = "http://127.0.0.1:4302/editor";
-  #|   if (explicit) {
-  #|     try {
-  #|       const candidate = new URL(explicit);
-  #|       if (["127.0.0.1", "localhost", "::1", "[::1]"].includes(candidate.hostname)) {
-  #|         base = candidate.href;
-  #|       }
-  #|     } catch (_) {}
-  #|   }
-  #|   const url = new URL(base);
-  #|   url.searchParams.set("series", seriesId);
-  #|   if (phaseId) url.searchParams.set("phase", phaseId);
-  #|   url.searchParams.set("source", "moonfind-series-catalog");
-  #|   return url.href;
-  #| }
+fn moondesk_series_url(series_id : String, phase_id : String) -> String {
+  let base = web_try("http://127.0.0.1:4302/editor", () => {
+    let candidate = web_url(browser_query_value("moondesk_base"))
+    if web_loopback(web_attr(candidate, "hostname")) {
+      web_attr(candidate, "href")
+    } else {
+      "http://127.0.0.1:4302/editor"
+    }
+  })
+  let url = web_series_url(base, series_id, phase_id)
+  ignore(
+    web_call(url.get_with_string("searchParams"), "set", [
+      web("source"),
+      web("moonfind-series-catalog"),
+    ]),
+  )
+  web_attr(url, "href")
+}
 
 ///|
 fn initial_model() -> Model {

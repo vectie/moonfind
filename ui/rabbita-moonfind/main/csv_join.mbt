@@ -65,42 +65,25 @@ fn empty_csv_join() -> CsvJoinView {
 ///|
 // Consume complete native CsvIntake snapshots, never a second CSV parser.
 // Keys remain exact decoded strings: no trimming, case folding or coercion.
-extern "js" fn csv_join_preview_text(
+fn csv_join_preview_text(
   left_json : String,
   right_json : String,
   left_key : Int32,
   right_key : Int32,
   mode : String,
   right_fields_json : String,
-) -> String =
-  #|(left_json,right_json,left_key,right_key,mode,right_fields_json) => {
-  #| try {
-  #|   const left=JSON.parse(left_json),right=JSON.parse(right_json);
-  #|   for(const [side,table,key] of [['Left',left,left_key],['Right',right,right_key]]){
-  #|     if(!table||!Array.isArray(table.columns)||table.columns.length<1||table.columns.length>32||table.columns.some(c=>typeof c!=='string'||!c.trim())||new Set(table.columns).size!==table.columns.length)throw Error(side+' table must have unique nonblank headers. Import it again.');
-  #|     if(!Array.isArray(table.rows)||table.rows.length>512||table.total_count!==table.rows.length)throw Error(side+' snapshot must contain all source rows, up to 512. Import it again.');
-  #|     if(!Number.isInteger(key)||key<1||key>table.columns.length)throw Error('Choose an explicit '+side.toLowerCase()+' key column.');
-  #|     for(const [i,row] of table.rows.entries())if(row.record_number!==i+2||!Array.isArray(row.values)||row.values.length!==table.columns.length||row.values.some(v=>typeof v!=='string'))throw Error(side+' row identity or shape changed. Import it again.');
-  #|   }
-  #|   const fields=JSON.parse(right_fields_json);if(!Array.isArray(fields)||!fields.length||new Set(fields).size!==fields.length||fields.some(n=>!Number.isInteger(n)||n<1||n>right.columns.length))throw Error('Choose at least one existing right field to append, each once.');
-  #|   const indexes=right.columns.map((_,i)=>i).filter(i=>fields.includes(i+1));
-  #|   if(!['inner','left'].includes(mode))throw Error('Choose an inner or left join.');
-  #|   const counts=(table,key)=>{const map=new Map();let empty=0;for(const row of table.rows){const value=row.values[key-1];if(value===''){empty++;continue;}map.set(value,(map.get(value)||0)+1);}return {map,empty,duplicates:[...map.values()].reduce((n,c)=>n+Math.max(0,c-1),0)};};
-  #|   const lc=counts(left,left_key),rc=counts(right,right_key);
-  #|   const matched=left.rows.filter(row=>row.values[left_key-1]!==''&&rc.map.has(row.values[left_key-1])).length;
-  #|   const unmatched_right=right.rows.filter(row=>row.values[right_key-1]===''||!lc.map.has(row.values[right_key-1])).length;
-  #|   const preview={columns:[],rows:[],text:'',matched,unmatched_left:left.rows.length-matched,unmatched_right,empty_left:lc.empty,empty_right:rc.empty,duplicate_left:lc.duplicates,duplicate_right:rc.duplicates,issue:''};
-  #|   if(rc.duplicates){preview.issue='Right key has duplicate nonempty values. Resolve them in the source and import again; no arbitrary first match or many-to-many expansion is allowed.';return JSON.stringify({preview});}
-  #|   if(left.columns.length+indexes.length+2>32){preview.issue='Joined CSV exceeds 32 columns including two source-record columns. Choose fewer appended right fields or a narrower left table.';return JSON.stringify({preview});}
-  #|   const lookup=new Map(right.rows.filter(row=>row.values[right_key-1]!=='').map(row=>[row.values[right_key-1],row]));
-  #|   preview.columns=['left_source_record','right_source_record',...left.columns.map((c,i)=>'left '+(i+1)+': '+c),...indexes.map(i=>'right '+(i+1)+': '+right.columns[i])];
-  #|   const quote=value=>'"'+value.replace(/"/g,'""')+'"',record=values=>values.map(quote).join(',')+'\r\n';
-  #|   const encoder=new TextEncoder();preview.text=record(preview.columns);let bytes=encoder.encode(preview.text).length;
-  #|   for(const l of left.rows){const key=l.values[left_key-1],r=key===''?undefined:lookup.get(key);if(!r&&mode==='inner')continue;const values=[String(l.record_number),r?String(r.record_number):'',...l.values,...indexes.map(i=>r?r.values[i]:'')],line=record(values);bytes+=encoder.encode(line).length;if(bytes>32768)break;preview.rows.push({record_number:preview.rows.length+2,values});preview.text+=line;}
-  #|   if(bytes>32768){preview.issue='Joined CSV exceeds the existing 32 KiB intake limit. Use smaller input tables.';preview.text='';preview.rows=[];}
-  #|   return JSON.stringify({preview});
-  #| }catch(error){return JSON.stringify({error:String(error)});}
-  #|}
+) -> String {
+  evidence_result(() => {
+    joined_preview(
+      join_index(left_json, left_key, "Left"),
+      join_index(right_json, right_key, "Right"),
+      left_key,
+      right_key,
+      mode,
+      right_fields_json,
+    )
+  })
+}
 
 ///|
 fn csv_join_preview(state : CsvJoinView) -> CsvJoinPreview raise {

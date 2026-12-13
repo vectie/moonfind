@@ -112,99 +112,14 @@ fn empty_json_evidence_view() -> JsonEvidenceView {
 // Validate JSON, then retain exact token spans. Numbers never pass through a
 // floating-point value in the table or extract. JSON.parse is used only for
 // syntax validation and decoding individual string tokens.
-extern "js" fn json_evidence_parse_mode(
+fn json_evidence_parse_mode(
   hex : String,
   pointer : String,
   lines : Bool,
   field_pointer : String,
-) -> String =
-  #|(hex,pointer,lines,field_pointer='') => {
-  #| try {
-  #|   if(hex.length>65536 || !/^(?:[0-9a-fA-F]{2})*$/.test(hex)) throw Error('Use a valid UTF-8 JSON capture up to 32 KiB.');
-  #|   let text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(hex.match(/../g)||[],v=>parseInt(v,16))).replace(/^\uFEFF/,'');
-  #|   const original=text;
-  #|   if(!lines)JSON.parse(text);
-  #|   let at=0;
-  #|   const ws=()=>{while(/[ \t\r\n]/.test(text[at]||'!'))at++;};
-  #|   const string=()=>{const start=at++;while(at<text.length){if(text[at]==='\\'){at+=2;continue;}if(text[at++]==='"')return JSON.parse(text.slice(start,at));}throw Error('Unclosed JSON string.');};
-  #|   const read=depth=>{
-  #|     if(depth>32)throw Error('JSON nesting exceeds 32 levels.');
-  #|     ws();const start=at;let node;
-  #|     if(text[at]==='{'){
-  #|       at++;ws();const members=new Map();
-  #|       if(text[at]!=='}')while(true){const key=string();if(members.has(key))throw Error('Duplicate JSON object field: '+key);ws();at++;const value=read(depth+1);members.set(key,value);ws();if(text[at]!==',')break;at++;ws();}
-  #|       at++;node={kind:'object',members};
-  #|     }else if(text[at]==='['){
-  #|       at++;ws();const items=[];
-  #|       if(text[at]!==']')while(true){items.push(read(depth+1));ws();if(text[at]!==',')break;at++;}
-  #|       at++;node={kind:'array',items};
-  #|     }else if(text[at]==='"'){node={kind:'string',value:string()};}
-  #|     else {while(at<text.length&&!/[ \t\r\n,\]}]/.test(text[at]))at++;const token=text.slice(start,at);node={kind:token==='null'?'null':token==='true'||token==='false'?'boolean':'number'};}
-  #|     node.raw=text.slice(start,at);return node;
-  #|   };
-  #|   const lineNumbers=[];let node;
-  #|   if(lines){
-  #|     const items=[];
-  #|     for(const [index,line] of original.split(/\r\n|\n|\r/).entries()){
-  #|       if(/^[ \t]*$/.test(line))continue;
-  #|       try {JSON.parse(line);text=line;at=0;const record=read(0);if(record.kind!=='object')throw Error('Each JSONL line must contain one object.');items.push(record);lineNumbers.push(index+1);if(items.length>512)throw Error('Explore at most 512 JSON records.');}
-  #|       catch(error){throw Error('Source line '+(index+1)+': '+String(error));}
-  #|     }
-  #|     if(!items.length)throw Error('No JSONL object records were found.');
-  #|     node={kind:'array',items};pointer='';
-  #|   }else node=read(0);
-  #|   const pointerKeys=value=>{
-  #|     if(typeof value!=='string'||value.length>1024||(value!==''&&!value.startsWith('/')))throw Error('Use a JSON Pointer up to 1,024 UTF-16 units beginning with /, or an empty root pointer.');
-  #|     return value===''?[]:value.slice(1).split('/').map(encoded=>{
-  #|       if(/~(?![01])/.test(encoded))throw Error('JSON Pointer escapes must be ~0 for ~ or ~1 for /.');
-  #|       return encoded.replace(/~1/g,'/').replace(/~0/g,'~');
-  #|     });
-  #|   };
-  #|   const fieldKeys=pointerKeys(field_pointer);
-  #|   for(const key of pointerKeys(pointer)){
-  #|     if(node.kind==='object'&&node.members.has(key))node=node.members.get(key);
-  #|     else if(node.kind==='array'&&/^(0|[1-9][0-9]*)$/.test(key)&&Number(key)<node.items.length)node=node.items[Number(key)];
-  #|     else throw Error('JSON Pointer does not identify a value in this capture.');
-  #|   }
-  #|   const keyed=node.kind==='object';
-  #|   const recordKeys=keyed?Array.from(node.members.keys()):[];
-  #|   if(keyed)node={kind:'array',items:Array.from(node.members.values())};
-  #|   if(node.kind!=='array')throw Error('Choose a JSON array or keyed object of object records.');
-  #|   if(node.items.length>512)throw Error('Explore at most 512 JSON records.');
-  #|   const columns=[];
-  #|   for(const record of node.items){
-  #|     if(record.kind!=='object')throw Error('Every array or keyed member record must be an object.');
-  #|     for(const key of record.members.keys())if(!columns.includes(key)){columns.push(key);if(columns.length>32)throw Error('Explore at most 32 distinct JSON fields.');}
-  #|   }
-  #|   const escapeKey=key=>key.replace(/~/g,'~0').replace(/\//g,'~1');
-  #|   const rows=node.items.map((record,index)=>({record_number:index+1,source_line:lines?lineNumbers[index]:0,pointer:lines?'':pointer+'/'+(keyed?escapeKey(recordKeys[index]):index),raw:record.raw,cells:columns.map(key=>{const value=record.members.get(key);return value?{kind:value.kind,text:value.kind==='string'?value.value:value.raw}:{kind:'missing',text:''};})}));
-  #|   const result={table:{format:lines?'jsonl':keyed?'json-object':'json-array',columns,rows}};
-  #|   if(field_pointer!==''){
-  #|     const kinds=['missing','blocked','null','empty-string','string','number','boolean','array','object'];
-  #|     const buckets=kinds.map(kind=>({kind,count:0,records:[]}));
-  #|     const values=node.items.map((record,index)=>{
-  #|       let value=record,kind='';
-  #|       for(const key of fieldKeys){
-  #|         if(value.kind==='object'){
-  #|           if(!value.members.has(key)){kind='missing';break;}
-  #|           value=value.members.get(key);
-  #|         }else if(value.kind==='array'){
-  #|           if(!/^(0|[1-9][0-9]*)$/.test(key)){kind='blocked';break;}
-  #|           if(Number(key)>=value.items.length){kind='missing';break;}
-  #|           value=value.items[Number(key)];
-  #|         }else {kind='blocked';break;}
-  #|       }
-  #|       const absent=kind!=='';
-  #|       if(!absent)kind=value.kind==='string'&&value.value===''?'empty-string':value.kind;
-  #|       const row=rows[index],bucket=buckets.find(bucket=>bucket.kind===kind);
-  #|       bucket.count++;bucket.records.push(row.record_number);
-  #|       return {record_number:row.record_number,source_line:row.source_line,record_pointer:row.pointer,value_pointer:row.pointer+field_pointer,kind,text:absent?'':value.kind==='string'?value.value:value.raw,raw:absent?'':value.raw};
-  #|     });
-  #|     result.lens={pointer:field_pointer,total:rows.length,rows:values,buckets};
-  #|   }
-  #|   return JSON.stringify(result);
-  #| }catch(error){return JSON.stringify({error:String(error)});}
-  #|}
+) -> String {
+  evidence_result(() => parse_evidence(hex, pointer, lines, field_pointer))
+}
 
 ///|
 fn json_evidence_table(
@@ -222,8 +137,11 @@ fn json_evidence_table(
 }
 
 ///|
-extern "js" fn json_evidence_fold(value : String) -> String =
-  #|value => value.toLowerCase().replace(/ς/g,'σ')
+fn json_evidence_fold(value : String) -> String {
+  web_call(web(value), "toLowerCase", [])
+  .to_string()
+  .replace_all(old="ς", new="σ")
+}
 
 ///|
 fn json_evidence_matches(view : JsonEvidenceView) -> Array[JsonEvidenceRow] {
@@ -337,16 +255,14 @@ fn json_evidence_export(view : BriefView) -> String raise {
 }
 
 ///|
-extern "js" fn json_evidence_download(content : String) -> String =
-  #|content => {
-  #| let url,link;
-  #| try {
-  #|   url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}));
-  #|   link=document.createElement('a');link.href=url;link.download='moonfind-json-evidence-extract.json';
-  #|   document.body.appendChild(link);link.click();return '';
-  #| }catch(_){return 'JSON evidence download failed; your selections remain available. Try again.';}
-  #| finally {if(link){try{link.remove();}catch(_){}}if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn json_evidence_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-json-evidence-extract.json",
+    "application/json",
+    "JSON evidence download failed; your selections remain available. Try again.",
+  )
+}
 
 ///|
 fn update_json_evidence(
@@ -703,7 +619,7 @@ fn update_json_evidence(
       }
     }
   } catch {
-    error => { ..view, error: Some("\{error}"), }
+    error => { ..view, error: Some(evidence_message(error)), }
   }
   (@rabbita.none, next)
 }

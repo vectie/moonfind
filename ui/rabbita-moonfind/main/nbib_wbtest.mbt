@@ -4,8 +4,9 @@ fn nbib_test_original() -> String {
 }
 
 ///|
-extern "js" fn nbib_write_evidence(name : String, content : String) -> Unit =
-  #|(name,content) => {const dir=process.env.MOONFIND_NBIB_EVIDENCE;if(dir)process.getBuiltinModule('fs').writeFileSync(dir+'/'+name,content);}
+fn nbib_write_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_NBIB_EVIDENCE", name, content)
+}
 
 ///|
 async test "NBIB compiled UI native import inspect select edit filter shortlist export save reopen" {
@@ -268,22 +269,30 @@ async test "NBIB new brief ignores stale pending replies and failed selection is
 ///|
 // Exercise the actual shared file reader. Only the selected File/DOM boundary is
 // controlled; callbacks validate the resulting capture and report async failures.
-extern "js" fn nbib_check_picker(pick : ((String) -> Unit) -> Unit) -> Unit =
-  #|pick => {
-  #| const previous=globalThis.document;
-  #| const text='\ufeffPMID- 42\r\nTI  - Synthetic local citation 🌒\r\n';
-  #| const modes=['valid','invalid-utf8','oversize','empty'];
-  #| let completed=0;
-  #| for(const mode of modes){
-  #|  const bytes=mode==='invalid-utf8'?Uint8Array.of(255):new TextEncoder().encode(text);
-  #|  const file={name:'citations.NBIB',size:mode==='oversize'?32769:bytes.length,arrayBuffer:async()=>bytes.buffer};
-  #|  let changed;
-  #|  globalThis.document={createElement(tag){if(tag!=='input')throw Error('Expected file input');return {files:mode==='empty'?[]:[file],addEventListener(event,fn){if(event==='change')changed=fn;},click(){if(this.accept!=='.nbib'||this.multiple!==false)throw Error('Incorrect NBIB chooser wiring');changed();}};}};
-  #|  pick(raw=>{try{const result=JSON.parse(raw);if(mode==='valid'){if(result.sources.length!==1||result.sources[0].name!=='citations.NBIB'||result.sources[0].content_hex!==Buffer.from(text).toString('hex'))throw Error('NBIB file bytes or filename changed');}else if(mode==='empty'){if(result.sources.length!==0)throw Error('Empty chooser added source');}else if(!result.error)throw Error('Invalid NBIB capture accepted');completed++;}catch(error){console.error(error);process.exitCode=1;}});
-  #| }
-  #| globalThis.document=previous;
-  #| process.once('beforeExit',()=>{if(completed!==modes.length){console.error('NBIB picker callbacks incomplete',completed);process.exitCode=1;}});
-  #|}
+async fn nbib_check_picker(pick : ((String) -> Unit) -> Unit) -> Unit {
+  let text = "\u{feff}PMID- 42\r\nTI  - Synthetic local citation 🌒\r\n"
+  for mode in ["valid", "invalid-utf8", "oversize", "empty"] {
+    let reply = @json.parse(
+      picker_reply(pick, ".nbib", "citations.NBIB", text, mode),
+    )
+    match mode {
+      "valid" => {
+        guard reply
+          is {
+            "sources": [
+              { "name": "citations.NBIB", "content_hex": String(bytes), .. },
+            ],
+            ..
+          } else {
+          fail("Missing NBIB source")
+        }
+        assert_eq(bytes, brief_text_hex(text))
+      }
+      "empty" => assert_true(reply is { "sources": [], .. })
+      _ => assert_true(reply is { "error": String(_), .. })
+    }
+  }
+}
 
 ///|
 async test "NBIB file picker accepts extension preserves bytes and reports rejected captures" {

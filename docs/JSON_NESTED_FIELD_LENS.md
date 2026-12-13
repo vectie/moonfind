@@ -101,7 +101,7 @@ download request is not proof that a file reached disk.
 Run from the repository root:
 
 ```sh
-node --test scripts/test_json_nested_field.mjs scripts/test_json_field_coverage.mjs scripts/test_json_evidence_ndjson.mjs
+moon -C ui/rabbita-moonfind test --target js
 ```
 
 R484 ran 60 focused Node checks: 16 nested-field checks and the 44 existing

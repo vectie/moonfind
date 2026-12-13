@@ -1,6 +1,7 @@
 ///|
-extern "js" fn ris_native_fixture() -> String =
-  #|() => process.getBuiltinModule('fs').readFileSync(process.env.MOONFIND_RIS_FIXTURE, 'utf8')
+fn ris_native_fixture() -> String {
+  read_fixture("MOONFIND_RIS_FIXTURE")
+}
 
 ///|
 async test "RIS compiled UI actual native host import filter select save reopen export" {

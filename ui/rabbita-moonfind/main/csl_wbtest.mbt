@@ -1,6 +1,7 @@
 ///|
-extern "js" fn csl_native_fixture() -> String =
-  #|() => process.getBuiltinModule('fs').readFileSync(process.env.MOONFIND_CSL_FIXTURE, 'utf8')
+fn csl_native_fixture() -> String {
+  read_fixture("MOONFIND_CSL_FIXTURE")
+}
 
 ///|
 async test "CSL compiled UI actual native host import filter select save reopen export" {

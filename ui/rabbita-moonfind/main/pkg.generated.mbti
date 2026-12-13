@@ -216,48 +216,48 @@ type ExperimentObservation
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidenceCell
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidenceCohort
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidenceCohortCondition
 
 #derive(Eq, @debug.Debug)
 type JsonEvidenceCohortDraft
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidenceCohortRow
 
 #derive(Eq, @debug.Debug, @json.FromJson)
 type JsonEvidenceComparison
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidenceCoverageBucket
 
 #derive(Eq, @debug.Debug, @json.FromJson)
 type JsonEvidenceCsv
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidenceFieldCoverage
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidenceLens
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidenceLensRow
 
 type JsonEvidenceMsg
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidencePairGroup
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidencePairRow
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidencePairValue
 
-#derive(Eq, @debug.Debug, @json.FromJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type JsonEvidencePairs
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
@@ -483,7 +483,7 @@ type SynthesisOutput
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type TranscriptCapture
 
-#derive(Eq, @debug.Debug, @json.ToJson)
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
 type TranscriptCorrection
 
 #derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)

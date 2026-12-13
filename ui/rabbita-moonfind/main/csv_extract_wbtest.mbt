@@ -63,8 +63,9 @@ fn extract_ready() -> BriefView {
 }
 
 ///|
-extern "js" fn extract_evidence(name : String, content : String) -> Unit =
-  #|(name,content) => { if(process.env.MOONFIND_EXTRACT_EVIDENCE) process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_EXTRACT_EVIDENCE+'/'+name,content); }
+fn extract_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_EXTRACT_EVIDENCE", name, content)
+}
 
 ///|
 async test "extract UI actions project chosen columns and hidden selected records" {
@@ -282,19 +283,15 @@ async test "extract bounded table includes every projected row and column" {
 }
 
 ///|
-extern "js" fn extract_blob_verify(expected : String) -> String =
-  #|expected => {
-  #| const got=globalThis.__numericDownload;
-  #| if(!got.clicked || got.name!=='moonfind-csv-extract.csv' || !(got.blob instanceof Blob) || got.blob.type!=='text/csv;charset=utf-8') return 'CSV download metadata mismatch';
-  #| got.blob.text().then(text=>{
-  #|   if(text!==expected) throw Error('CSV Blob bytes differ');
-  #|   if(process.env.MOONFIND_EXTRACT_EVIDENCE) {
-  #|     const fs=process.getBuiltinModule('fs'), out=process.env.MOONFIND_EXTRACT_EVIDENCE;
-  #|     fs.writeFileSync(out+'/'+got.name,text);
-  #|     fs.writeFileSync(out+'/download-receipt.json',JSON.stringify({filename:got.name,mime:got.blob.type,bytes:got.blob.size,real_blob:true,sha256:process.getBuiltinModule('crypto').createHash('sha256').update(text).digest('hex')},null,2));
-  #|   }
-  #| }).catch(e=>{console.error(e);process.exitCode=1;}); return '';
-  #|}
+async fn extract_blob_verify(expected : String) -> String {
+  verify_download(
+    @utf8.encode(expected),
+    "moonfind-csv-extract.csv",
+    "text/csv;charset=utf-8",
+    "MOONFIND_EXTRACT_EVIDENCE",
+    receipt="download-receipt.json",
+  )
+}
 
 ///|
 async test "extract real Blob action failure retry and repeat retain table brief and selection" {

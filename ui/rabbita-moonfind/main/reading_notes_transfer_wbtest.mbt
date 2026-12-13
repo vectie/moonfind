@@ -1,6 +1,7 @@
 ///|
-extern "js" fn notes_transfer_clear_test_store() -> Unit =
-  #|() => globalThis.__choice_values.clear()
+fn notes_transfer_clear_test_store() -> Unit {
+  choice_values.clear()
+}
 
 ///|
 fn notes_transfer_fixture() -> BriefView {
@@ -340,17 +341,19 @@ async test "reading backup actual Blob download includes unsaved exact notes and
 }
 
 ///|
-extern "js" fn notes_transfer_role() -> String =
-  #|() => process.env.MOONFIND_BACKUP_ROLE || ''
+fn notes_transfer_role() -> String {
+  test_env("MOONFIND_BACKUP_ROLE")
+}
 
 ///|
-extern "js" fn notes_transfer_read_artifact() -> String =
-  #|() => process.getBuiltinModule('fs').readFileSync(process.env.MOONFIND_BACKUP_INPUT,'utf8')
+fn notes_transfer_read_artifact() -> String {
+  read_fixture("MOONFIND_BACKUP_INPUT")
+}
 
 ///|
 // Explicit three-process integration: source store -> actual downloaded Blob file
 // -> distinct destination store -> fresh process reload of the imported notes.
-test "reading backup real file transfer and fresh destination storage restart" {
+async test "reading backup real file transfer and fresh destination storage restart" {
   let role = notes_transfer_role()
   if role.is_empty() {
     return
@@ -421,44 +424,12 @@ test "reading backup real file transfer and fresh destination storage restart" {
 ///|
 // Actual production picker, real File/Blob.arrayBuffer and fatal UTF-8 decoder.
 // Only the browser document boundary is controlled; the graphical dialog is not.
-extern "js" fn notes_picker_exercise(
+async fn notes_picker_exercise(
   pick : ((String) -> Unit) -> Unit,
   text : String,
-) -> Unit =
-  #|(pick,text) => {
-  #| const old=Object.getOwnPropertyDescriptor(globalThis,'document');
-  #| const modes=['valid','cancel','empty','oversize','wrong-extension','invalid-utf8','read-failure','click-failure','changed-byte-size'];
-  #| let completed=0;
-  #| try {
-  #|  for(const mode of modes){
-  #|   Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement(tag){
-  #|    if(tag!=='input')throw Error('Expected file input');
-  #|    const handlers={};
-  #|    const file=mode==='invalid-utf8'?new File([new Uint8Array([255])],'backup.json'):new File([text],mode==='wrong-extension'?'backup.txt':'backup.json');
-  #|    const files=mode==='empty'?[]:[mode==='oversize'?{name:'backup.json',size:1048577,arrayBuffer(){throw Error('Must reject before read');}}:mode==='changed-byte-size'?{name:'backup.json',size:1,arrayBuffer:async()=>new ArrayBuffer(1048577)}:mode==='read-failure'?{name:'backup.json',size:1,arrayBuffer:async()=>{throw Error('read failed');}}:file];
-  #|    return {files,remove(){},addEventListener(type,fn){handlers[type]=fn;},click(){
-  #|     if(this.type!=='file'||this.multiple!==false||!this.accept.includes('.json'))throw Error('Incorrect picker wiring');
-  #|     if(mode==='click-failure')throw Error('click failed');
-  #|     if(mode==='cancel')handlers.cancel();else handlers.change();
-  #|    }};
-  #|   }}});
-  #|   pick(raw=>{
-  #|    try {
-  #|     const reply=JSON.parse(raw);
-  #|     if(mode==='valid'){if(reply.text!==text)throw Error('Exact file bytes were not preserved');}
-  #|     else if(mode==='cancel'||mode==='empty'){if(reply.cancelled!==true)throw Error('Cancellation mismatch');}
-  #|     else if(typeof reply.error!=='string')throw Error('Expected explicit read failure: '+mode);
-  #|     completed++;
-  #|    }catch(error){console.error(error);process.exitCode=1;}
-  #|   });
-  #|  }
-  #| }finally{if(old)Object.defineProperty(globalThis,'document',old);else delete globalThis.document;}
-  #| process.once('beforeExit',()=>{
-  #|  if(completed!==modes.length){console.error('Not all file-picker callbacks completed',completed);process.exitCode=1;}
-  #|  const dir=process.env.MOONFIND_READING_EVIDENCE;
-  #|  if(dir)process.getBuiltinModule('fs').writeFileSync(dir+'/backup-picker-receipt.json',JSON.stringify({cases:modes,completed,real_file_blob:true,document_boundary_controlled:true},null,2));
-  #| });
-  #|}
+) -> Unit {
+  exercise_text_picker(pick, text, "backup")
+}
 
 ///|
 async test "reading backup real File bytes chooser validation and cancellation callbacks" {
@@ -520,8 +491,12 @@ async test "reading backup duplicate exact snapshots remain distinct and combine
 }
 
 ///|
-extern "js" fn notes_transfer_discard_writes() -> Unit =
-  #|() => { globalThis.localStorage.setItem=()=>{}; }
+fn notes_transfer_discard_writes() -> Unit {
+  web_global("localStorage").set_with_string("setItem", (
+    _key : String,
+    _data : String,
+  ) => ())
+}
 
 ///|
 async test "reading backup a nonthrowing dropped storage write cannot report a verified save" {

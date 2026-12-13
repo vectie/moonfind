@@ -5,12 +5,12 @@ local corpus uses several labels for a category, explicitly map those labels
 into a new column before exploring them. This is an operator-authored edit;
 MoonFind does not infer meanings or claim that different labels are equivalent.
 
-Requires Node 20+, no dependencies. From the repository root:
+Run from the repository root with MoonBit and Node 22.13 or newer.
 
 ```sh
-node scripts/csv_recode.mjs inspect --csv fixtures/category-recode.csv
-node scripts/csv_recode.mjs preview --csv fixtures/category-recode.csv --plan fixtures/category-recode-plan.json
-node scripts/csv_recode.mjs convert --csv fixtures/category-recode.csv --plan fixtures/category-recode-plan.json --out-dir ./category-bundle
+moon -C ui/rabbita-moonfind run converters -- recode inspect --csv fixtures/category-recode.csv
+moon -C ui/rabbita-moonfind run converters -- recode preview --csv fixtures/category-recode.csv --plan fixtures/category-recode-plan.json
+moon -C ui/rabbita-moonfind run converters -- recode convert --csv fixtures/category-recode.csv --plan fixtures/category-recode-plan.json --out-dir ./category-bundle
 ```
 
 Copy the sample plan and choose an exact input header, a new output header,
@@ -39,6 +39,10 @@ the appended column requires at most 31 original columns. Large results are
 refused rather than truncated. Formula-like text is never executed here, but
 spreadsheet applications may interpret it. No network or provider is contacted.
 
-Tests exercise the real CLI and the retained production explorer reducers
-and extract function. Host intake is supplied as JSON in that test; browser
-mounting, native host intake, persistence and installed lifecycle remain unrun.
+## Verification
+
+Run `moon -C ui/rabbita-moonfind test --target js` from the repository root.
+The workflow test runs the MoonBit CLI handler, opens the resulting CSV with
+the current compiled explorer, filters and selects records, and checks the
+exported cells. The test supplies the intake response locally. Native intake,
+browser mounting and installed persistence require separate checks.

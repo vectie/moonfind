@@ -80,34 +80,30 @@ fn csv_join_adopted() -> BriefView {
 ///|
 // Simulated native route responses with an independent strict quoted-CSV reader.
 // Real production HTTP commands run; this is NOT real native host qualification.
-extern "js" fn csv_join_install_simulated_transport() -> Unit =
-  #|() => {
-  #| globalThis.__csvJoinOldFetch=globalThis.fetch;globalThis.__csvJoinRequests=[];
-  #| const chain=(value,error)=>({then(fn){if(error)throw error;try{return fn(value)||chain(null,null);}catch(e){throw e;}},catch(fn){if(error)fn(error);return chain(null,null);}});
-  #| const parse=source=>{
-  #|   const text=Buffer.from(source.content_hex,'hex').toString('utf8');let rows=[],row=[],cell='',quoted=false,closed=false;
-  #|   for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{quoted=false;closed=true;}}else cell+=c;}else if(c==='"'&&!closed&&cell===''){quoted=true;}else if(c===','&&closed){row.push(cell);cell='';closed=false;}else if(c==='\r'&&text[++i]==='\n'&&closed){row.push(cell);rows.push(row);row=[];cell='';closed=false;}else throw Error('Invalid quoted test CSV');}
-  #|   if(quoted||closed||!rows.length)throw Error('Invalid test CSV');const columns=rows.shift();return {source,columns,rows:rows.map((values,i)=>({record_number:i+2,values})),total_count:rows.length};
-  #| };
-  #| globalThis.fetch=async(path,options)=>{path=new URL(path,'http://localhost.test/').pathname;try{
-  #|   const body=JSON.parse(typeof options.body==='string'?options.body:new TextDecoder().decode(options.body));globalThis.__csvJoinRequests.push({path,body});let result;
-  #|   if(path==='/api/v1/briefs/csv/intake'){if(body.query!==''||body.column_number!==0)throw Error('Complete intake required');result=parse(body.source);}
-  #|   else if(path==='/api/v1/briefs/csv/select'){
-  #|     const table=parse(body.source),indexes=table.columns.map((_,i)=>i).filter(i=>body.column_numbers.includes(i+1));
-  #|     const selection={contract_id:'moonfind.csv-selection.v1',source_name:body.source.name,source_digest:'sha256:'+process.getBuiltinModule('crypto').createHash('sha256').update(Buffer.from(body.source.content_hex,'hex')).digest('hex'),source_row_count:table.total_count,column_numbers:indexes.map(i=>i+1),columns:indexes.map(i=>table.columns[i]),rows:table.rows.filter(r=>body.record_numbers.includes(r.record_number)).map(r=>({...r,values:indexes.map(i=>r.values[i])}))};
-  #|     result=[body.source,{name:'csv-selection.json',origin:'Selected CSV records from '+body.source.name,captured_at:body.source.captured_at,kind:'pasted-text',content_hex:Buffer.from(JSON.stringify(selection)).toString('hex')}];
-  #|   }else throw Error('Unexpected route '+path);
-  #|   return new Response(JSON.stringify(result),{status:200});
-  #| }catch(error){throw error;}};
-  #|}
+fn csv_join_install_simulated_transport() -> Unit {
+  http_fixture_begin((path : @js.Value, options : @js.Value) => {
+    @js.Promise::from_async(() => {
+      let result = simulated_csv(
+        web_attr(http_fixture_url(path), "pathname"),
+        http_fixture_body(options),
+      )
+      let response : @js.Value = @js.globalThis.new_with_string("Response", [
+        result.stringify(),
+      ])
+      response
+    })
+  })
+}
 
 ///|
-extern "js" fn csv_join_restore_simulated_transport() -> Unit =
-  #|() => {globalThis.fetch=globalThis.__csvJoinOldFetch;}
+fn csv_join_restore_simulated_transport() -> Unit {
+  http_fixture_end()
+}
 
 ///|
-extern "js" fn csv_join_simulated_requests() -> String =
-  #|() => JSON.stringify(globalThis.__csvJoinRequests)
+fn csv_join_simulated_requests() -> String {
+  Json(http_fixture_log).stringify()
+}
 
 ///|
 async test "CSV join actual controller HTTP workflow analyzes selects retains originals and restores draft" {

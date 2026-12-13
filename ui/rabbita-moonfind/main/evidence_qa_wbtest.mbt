@@ -215,36 +215,51 @@ async test "absent evidence remains explicit and unsafe citation URLs are never 
 }
 
 ///|
-extern "js" fn install_question_http_fixture() -> Unit =
-  #| () => {
-  #|   globalThis.__qaOldFetch = globalThis.fetch;
-  #|   globalThis.__qaRequests = [];
-  #|   globalThis.fetch = (url, options) => { url=new URL(url,'http://localhost.test/').pathname;
-  #|     const request = {url, method:options.method, body:options.body ? JSON.parse(typeof options.body==='string'?options.body:new TextDecoder().decode(options.body)) : null};
-  #|     globalThis.__qaRequests.push(request);
-  #|     return new Promise((resolve,reject)=>{request.ok=resolve;request.error=reject;});
-  #|   };
-  #| }
+fn install_question_http_fixture() -> Unit {
+  http_fixture_begin((path : @js.Value, options : @js.Value) => {
+    let url = web_attr(http_fixture_url(path), "pathname")
+    let body = try! http_fixture_body(options)
+    http_fixture_log.push({
+      "url": url,
+      "method": web_attr(options, "method"),
+      "body": body,
+    })
+    let reply : @js.Value = @js.globalThis.new_with_string("Promise", [
+      (resolve : @js.Value, reject : @js.Value) => {
+        http_fixture_pending.push((resolve, reject))
+      },
+    ])
+    reply
+  })
+}
 
 ///|
-extern "js" fn question_http_requests() -> String =
-  #| () => JSON.stringify(globalThis.__qaRequests.map(({url,method,body}) => ({url,method,body})))
+fn question_http_requests() -> String {
+  Json(http_fixture_log).stringify()
+}
 
 ///|
-extern "js" fn complete_question_http(
+fn complete_question_http(
   index : Int32,
   response : String,
   error : Bool,
-) -> Unit =
-  #| (index, response, error) => {
-  #|   const request = globalThis.__qaRequests[index];
-  #|   if (error) request.error(new Error(response));
-  #|   else request.ok(new Response(response,{status:200}));
-  #| }
+) -> Unit {
+  let (resolve, reject) = http_fixture_pending[index]
+  let payload : @js.Value = @js.globalThis.new_with_string(
+    if error {
+      "Error"
+    } else {
+      "Response"
+    },
+    [response],
+  )
+  let _ : @js.Value = (if error { reject } else { resolve }).apply([payload])
+}
 
 ///|
-extern "js" fn restore_question_http_fixture() -> Unit =
-  #| () => {globalThis.fetch = globalThis.__qaOldFetch; delete globalThis.__qaRequests;}
+fn restore_question_http_fixture() -> Unit {
+  http_fixture_end()
+}
 
 ///|
 fn qa_http_reply(text : String) -> String {

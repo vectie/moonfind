@@ -540,8 +540,9 @@ async test "experiment reports on a removed alternative remain historical and re
 }
 
 ///|
-extern "js" fn experiment_fixture_requested() -> Bool =
-  #| () => typeof process !== "undefined" && process.env.MOONFIND_EXPERIMENT_FIXTURE === "1"
+fn experiment_fixture_requested() -> Bool {
+  test_env("MOONFIND_EXPERIMENT_FIXTURE") == "1"
+}
 
 ///|
 async test "experiment production view and export fixtures retain explicit states and HTML escapes" {
@@ -653,24 +654,29 @@ async test "actual experiment UI command sequence produces no host provider Book
 }
 
 ///|
-extern "js" fn experiment_download_fixture(fail_ : Bool) -> Unit =
-  #| fail => {
-  #|   const saved = {document:Object.getOwnPropertyDescriptor(globalThis,"document"),Blob:globalThis.Blob,create:URL.createObjectURL,revoke:URL.revokeObjectURL};
-  #|   globalThis.__experimentDownloadSaved = saved;
-  #|   globalThis.__experimentDownload = {name:"",content:"",clicked:false};
-  #|   globalThis.Blob = class { constructor(parts) { this.content=parts.join(""); } };
-  #|   URL.createObjectURL = blob => { if(fail) throw new Error("fixture-download-failure"); globalThis.__experimentDownload.content=blob.content; return "blob:fixture"; };
-  #|   URL.revokeObjectURL = () => {};
-  #|   Object.defineProperty(globalThis,"document",{configurable:true,value:{body:{appendChild(){}},createElement(){return {href:"",download:"",remove(){},click(){globalThis.__experimentDownload.name=this.download; globalThis.__experimentDownload.clicked=true;}};}}});
-  #| }
+fn experiment_download_fixture(fail_ : Bool) -> Unit {
+  begin_download_test(if fail_ { "create" } else { "ok" })
+}
 
 ///|
-extern "js" fn experiment_download_readback() -> String =
-  #| () => JSON.stringify(globalThis.__experimentDownload)
+async fn experiment_download_readback() -> String {
+  let state = observed_download
+  let content = if state.clicked {
+    @utf8.decode(read_local_file(state.blob))
+  } else {
+    ""
+  }
+  Json::object({
+    "name": state.name,
+    "content": content,
+    "clicked": state.clicked,
+  }).stringify()
+}
 
 ///|
-extern "js" fn experiment_download_restore() -> Unit =
-  #| () => { const old=globalThis.__experimentDownloadSaved; if(old.document) Object.defineProperty(globalThis,"document",old.document); else delete globalThis.document; globalThis.Blob=old.Blob; URL.createObjectURL=old.create; URL.revokeObjectURL=old.revoke; delete globalThis.__experimentDownloadSaved; delete globalThis.__experimentDownload; }
+fn experiment_download_restore() -> Unit {
+  end_download_test()
+}
 
 ///|
 async test "experiment download invokes the production browser boundary with exact readable bytes and reports failure without mutation" {

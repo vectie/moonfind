@@ -87,20 +87,50 @@ fn reference_csl_type(r : ReadingReference) -> String {
 ///|
 // Only unambiguous complete numeric dates become date-parts. Other supplied
 // text (including seasons, uncertain dates and partial ranges) stays literal.
-extern "js" fn reference_csl_date_json(value : String) -> String =
-  #|value => {
-  #| const one = text => {
-  #|  const m=/^([0-9]{4})(?:-([0-9]{1,2})(?:-([0-9]{1,2}))?)?$/.exec(text);
-  #|  if(!m) return null;
-  #|  const parts=m.slice(1).filter(v=>v!==undefined).map(Number);
-  #|  const [y,mo,d]=parts;
-  #|  if(y<1 || (mo!==undefined && (mo<1 || mo>12))) return null;
-  #|  if(d!==undefined) { const days=[31,(y%4===0 && (y%100!==0 || y%400===0))?29:28,31,30,31,30,31,31,30,31,30,31]; if(d<1 || d>days[mo-1]) return null; }
-  #|  return parts;
-  #| };
-  #| const pieces=value.trim().split(' / '), dates=pieces.map(one);
-  #| return JSON.stringify(pieces.length<=2 && dates.every(Boolean) ? {'date-parts':dates} : {literal:value});
-  #|}
+fn reference_csl_date_json(value : String) -> String {
+  let literal = Json::object({ "literal": value }).stringify()
+  let dates : Array[Array[Int32]] = []
+  for piece in web_trim(value).split(" / ") {
+    guard dates.length() < 2 &&
+      web_test(piece.to_owned(), "^[0-9]{4}(?:-[0-9]{1,2}(?:-[0-9]{1,2})?)?$") else {
+      return literal
+    }
+    let parts = piece
+      .split("-")
+      .map(p => try! @string.parse_int(p, radix=10))
+      .collect()
+    let y = parts[0]
+    guard y >= 1 else { return literal }
+    if parts.length() > 1 {
+      let month = parts[1]
+      guard month >= 1 && month <= 12 else { return literal }
+      let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
+      let days = [
+        31,
+        if leap {
+          29
+        } else {
+          28
+        },
+        31,
+        30,
+        31,
+        30,
+        31,
+        31,
+        30,
+        31,
+        30,
+        31,
+      ]
+      if parts.length() > 2 && (parts[2] < 1 || parts[2] > days[month - 1]) {
+        return literal
+      }
+    }
+    dates.push(parts)
+  }
+  Json::object({ "date-parts": @json.to_json(dates) }).stringify()
+}
 
 ///|
 fn reference_csl_field(
@@ -199,17 +229,15 @@ fn reference_shortlist_csl(view : BriefView) -> String raise {
 }
 
 ///|
-extern "js" fn reference_csl_download(
-  content : String,
-  selected : Bool,
-) -> String =
-  #|(content,selected) => {
-  #| let url,link;
-  #| try {
-  #|  url=URL.createObjectURL(new Blob([content],{type:'application/vnd.citationstyles.csl+json;charset=utf-8'}));
-  #|  link=document.createElement('a'); link.href=url;
-  #|  link.download=selected?'moonfind-selected-references.csl.json':'moonfind-reading-list.csl.json';
-  #|  document.body.appendChild(link); link.click(); return '';
-  #| } catch (_) {return 'CSL JSON download failed; references and choices remain available. Try again.';}
-  #| finally {if(link) link.remove(); if(url) setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn reference_csl_download(content : String, selected : Bool) -> String {
+  web_download(
+    web(content),
+    if selected {
+      "moonfind-selected-references.csl.json"
+    } else {
+      "moonfind-reading-list.csl.json"
+    },
+    "application/vnd.citationstyles.csl+json",
+    "CSL JSON download failed; references and choices remain available. Try again.",
+  )
+}

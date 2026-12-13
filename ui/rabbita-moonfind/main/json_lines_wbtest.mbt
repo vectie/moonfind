@@ -30,8 +30,9 @@ fn json_lines_fixture() -> BriefView {
 }
 
 ///|
-extern "js" fn json_lines_evidence(name : String, content : String) -> Unit =
-  #|(name,content)=>{if(process.env.MOONFIND_JSONL_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_JSONL_EVIDENCE+'/'+name,content);}
+fn json_lines_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_JSONL_EVIDENCE", name, content)
+}
 
 ///|
 async test "JSONL imports exact BOM CRLF records with physical lines and lossless numeric tokens" {
@@ -313,8 +314,15 @@ async test "JSONL actual Rabbita panel renders source line workflow and escapes 
 }
 
 ///|
-extern "js" fn json_lines_blob(expected : String) -> String =
-  #|expected=>{const got=globalThis.__numericDownload;if(!got.clicked||got.name!=='moonfind-json-evidence-extract.json'||!(got.blob instanceof Blob)||got.blob.type!=='application/json;charset=utf-8')return 'Blob metadata mismatch';got.blob.text().then(text=>{if(text!==expected)throw Error('Blob bytes differ');if(process.env.MOONFIND_JSONL_EVIDENCE){const fs=process.getBuiltinModule('fs'),dir=process.env.MOONFIND_JSONL_EVIDENCE;fs.writeFileSync(dir+'/'+got.name,text);fs.writeFileSync(dir+'/download-receipt.json',JSON.stringify({filename:got.name,bytes:got.blob.size,real_blob:true},null,2));}}).catch(error=>{console.error(error);process.exitCode=1;});return '';}
+async fn json_lines_blob(expected : String) -> String {
+  verify_download(
+    @utf8.encode(expected),
+    "moonfind-json-evidence-extract.json",
+    "application/json;charset=utf-8",
+    "MOONFIND_JSONL_EVIDENCE",
+    receipt="download-receipt.json",
+  )
+}
 
 ///|
 async test "JSONL downloads real Blob bytes and retries without changing selections" {
@@ -345,24 +353,12 @@ async test "JSONL downloads real Blob bytes and retries without changing selecti
 }
 
 ///|
-extern "js" fn json_lines_picker_exercise(
+async fn json_lines_picker_exercise(
   pick : ((String) -> Unit) -> Unit,
   text : String,
-) -> Unit =
-  #|(pick,text)=>{
-  #| const old=Object.getOwnPropertyDescriptor(globalThis,'document');
-  #| const modes=['valid-ndjson','valid-txt','cancel','empty','oversize','wrong-extension','invalid-utf8','read-failure','click-failure','changed-size','bad-filename','binary'];let completed=0;
-  #| try{for(const mode of modes){
-  #|  Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement(tag){
-  #|   if(tag!=='input')throw Error('Expected input');const handlers={};
-  #|   const file=mode==='invalid-utf8'?new File([new Uint8Array([255])],'observations.ndjson'):new File([mode==='binary'?'\0':text],mode==='wrong-extension'?'observations.pdf':mode==='valid-txt'?'observations.txt':mode==='bad-filename'?'x'.repeat(157)+'.ndjson':'observations.ndjson');
-  #|   const files=mode==='empty'?[]:[mode==='oversize'?{name:'observations.ndjson',size:32769,arrayBuffer(){throw Error('must reject before reading');}}:mode==='changed-size'?{name:'observations.ndjson',size:1,arrayBuffer:async()=>new ArrayBuffer(32769)}:mode==='read-failure'?{name:'observations.ndjson',size:1,arrayBuffer:async()=>{throw Error('read failed');}}:file];
-  #|   return {files,addEventListener(type,fn){handlers[type]=fn;},click(){if(this.type!=='file'||this.multiple!==false||this.accept!=='.jsonl,.ndjson,.txt')throw Error('Picker wiring');if(mode==='click-failure')throw Error('click failed');if(mode==='cancel')handlers.cancel();else handlers.change();}};
-  #|  }}});
-  #|  pick(raw=>{try{const reply=JSON.parse(raw);if(mode.startsWith('valid')){if(reply.source.content_hex!==Buffer.from(text).toString('hex'))throw Error('Bytes changed');const name=mode==='valid-ndjson'?'observations.ndjson.txt':'observations.txt';if(reply.source.name!==name||!reply.source.origin.includes('observations.'))throw Error('Filename/provenance mismatch');if(process.env.MOONFIND_JSONL_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_JSONL_EVIDENCE+'/picker-'+mode+'.json',raw);}else if(mode==='cancel'||mode==='empty'){if(reply.cancelled!==true)throw Error('Cancel mismatch');}else if(typeof reply.error!=='string')throw Error('Missing error '+mode);completed++;}catch(error){console.error(error);process.exitCode=1;}});
-  #| }}finally{if(old)Object.defineProperty(globalThis,'document',old);else delete globalThis.document;}
-  #| process.once('beforeExit',()=>{if(completed!==modes.length){console.error('Incomplete JSONL picker callbacks',completed);process.exitCode=1;}if(process.env.MOONFIND_JSONL_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_JSONL_EVIDENCE+'/JSONL-picker-receipt.json',JSON.stringify({cases:modes,completed,real_file_blob:true},null,2));});
-  #|}
+) -> Unit {
+  exercise_text_picker(pick, text, "jsonl")
+}
 
 ///|
 async test "JSONL real File picker keeps exact bytes filename mapping and diagnoses failures" {

@@ -1,48 +1,79 @@
 ///|
-#external
-priv type FindAsyncFixtureTicket
+priv struct FindAsyncFixtureTicket {
+  ready : @js.Promise[@js.Value]?
+  mut released : Bool
+  resolve : @js.Value
+}
 
 ///|
-extern "js" fn find_async_fixture_ticket() -> FindAsyncFixtureTicket =
-  #| () => {
-  #|   const key = "__moonfindAsyncFixtureQueue";
-  #|   const queue = globalThis[key] || (globalThis[key] = {tail: Promise.resolve(), registered: 0, completed: 0});
-  #|   const ready = queue.tail; let release;
-  #|   queue.tail = new Promise(resolve => {release = resolve;}); queue.registered++;
-  #|   let released = false;
-  #|   return {ready, release() {
-  #|     if (released) throw new Error("Async fixture released twice"); released = true;
-  #|     queue.completed++; release();
-  #|     if (queue.completed === queue.registered) {
-  #|       console.log("FIND_ASYNC_TESTS_COMPLETE=" + JSON.stringify({registered: queue.registered, completed: queue.completed}));
-  #|       delete globalThis[key];
-  #|     }
-  #|   }};
-  #| }
+priv struct FixtureQueue {
+  mut tail : @js.Promise[@js.Value]?
+  mut registered : Int32
+  mut completed : Int32
+}
 
 ///|
-extern "js" fn FindAsyncFixtureTicket::ready(
+let async_fixture_queue : FixtureQueue = {
+  tail: None,
+  registered: 0,
+  completed: 0,
+}
+
+///|
+fn find_async_fixture_ticket() -> FindAsyncFixtureTicket {
+  let queue = async_fixture_queue
+  let ready = queue.tail
+  let mut release = web_global("undefined")
+  let next : @js.Promise[@js.Value] = @js.globalThis.new_with_string(
+    "Promise",
+    [(resolve : @js.Value, _reject : @js.Value) => release = resolve],
+  )
+  queue.tail = Some(next)
+  queue.registered += 1
+  { ready, released: false, resolve: release, }
+}
+
+///|
+fn FindAsyncFixtureTicket::ready(
   self : FindAsyncFixtureTicket,
-) -> @js.Promise[@js.Value] = "ticket => ticket.ready"
+) -> @js.Promise[@js.Value] {
+  match self.ready {
+    Some(ready) => ready
+    None => web_call(web_global("Promise"), "resolve", [web(0)]).cast()
+  }
+}
 
 ///|
-extern "js" fn FindAsyncFixtureTicket::release(
-  self : FindAsyncFixtureTicket,
-) -> Unit = "ticket => ticket.release()"
+fn FindAsyncFixtureTicket::release(self : FindAsyncFixtureTicket) -> Unit {
+  if self.released {
+    abort("Async fixture released twice")
+  }
+  self.released = true
+  let _ : @js.Value = self.resolve.apply([web(0)])
+  let queue = async_fixture_queue
+  queue.completed += 1
+  if queue.completed == queue.registered {
+    let result : Json = {
+      "registered": queue.registered,
+      "completed": queue.completed,
+    }
+    println("FIND_ASYNC_TESTS_COMPLETE=" + result.stringify())
+    queue.tail = None
+    queue.completed = 0
+    queue.registered = 0
+  }
+}
 
 ///|
 // Keep a browser realm for the entire test process, as in a browser runner.
 // Framework continuations can settle after an individual fixture is restored.
-extern "js" fn find_fixture_browser_base(loader : @js.Value) -> Unit =
-  #| load => {
-  #|   if (globalThis.__moonfindBrowserBase) return;
-  #|   const {JSDOM}=load('jsdom');
-  #|   const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://localhost.test/',pretendToBeVisual:true});
-  #|   globalThis.__moonfindBrowserBase=dom;
-  #|   for(const name of ['window','document','navigator','location','history','Node','Element','HTMLElement','SVGElement','Event','MouseEvent','KeyboardEvent','CustomEvent','Text','DocumentFragment','MutationObserver',...Object.getOwnPropertyNames(dom.window).filter(n=>/^(HTML|SVG).+Element$/.test(n))]) {
-  #|     Object.defineProperty(globalThis,name,{configurable:true,writable:true,value:name==='window'?dom.window:dom.window[name]});
-  #|   }
-  #| }
+fn find_fixture_browser_base(loader : @js.Value) -> Unit {
+  if primary_fixture.val is None {
+    primary_fixture.val = Some(
+      browser_fixture(loader, "moonfind-test", primary=true),
+    )
+  }
+}
 
 ///|
 // These fixtures own process-global browser doubles. Defer them until the

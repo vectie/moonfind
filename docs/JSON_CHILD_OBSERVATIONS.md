@@ -6,17 +6,17 @@ Choose one parent array, one relative child-array or child-map pointer and expli
 The companion emits one ordinary CSV row per child, with exact source identity
 and parent/child locations. It never creates a Cartesian product or infers a key.
 
-This is a Node 20+ local product companion. It needs no dependencies, network,
-native rebuild or provider. The ordinary CSV explorer is unchanged.
+The MoonBit converter runs locally on Node 22.13 or newer. Its output opens
+in the ordinary CSV explorer.
 
 ## Inspect → plan → preview → convert → select
 
 From this source root:
 
 ```sh
-node scripts/json_children.mjs inspect --json fixtures/child-observations.json
-node scripts/json_children.mjs preview --json fixtures/child-observations.json --plan fixtures/child-observations-plan.json
-node scripts/json_children.mjs convert --json fixtures/child-observations.json --plan fixtures/child-observations-plan.json --out-dir ./child-review
+moon -C ui/rabbita-moonfind run converters -- children inspect --json fixtures/child-observations.json
+moon -C ui/rabbita-moonfind run converters -- children preview --json fixtures/child-observations.json --plan fixtures/child-observations-plan.json
+moon -C ui/rabbita-moonfind run converters -- children convert --json fixtures/child-observations.json --plan fixtures/child-observations-plan.json --out-dir ./child-review
 ```
 
 1. Inspect prints the exact SHA-256 source digest and array/map locations. It shows
@@ -64,9 +64,9 @@ For a study whose `readings` is an object such as
 unchanged; a map is never inferred from array mode or vice versa.
 
 ```sh
-node scripts/json_children.mjs inspect --json fixtures/child-map-observations.json
-node scripts/json_children.mjs preview --json fixtures/child-map-observations.json --plan fixtures/child-map-observations-plan.json
-node scripts/json_children.mjs convert --json fixtures/child-map-observations.json --plan fixtures/child-map-observations-plan.json --out-dir ./child-map-review
+moon -C ui/rabbita-moonfind run converters -- children inspect --json fixtures/child-map-observations.json
+moon -C ui/rabbita-moonfind run converters -- children preview --json fixtures/child-map-observations.json --plan fixtures/child-map-observations-plan.json
+moon -C ui/rabbita-moonfind run converters -- children convert --json fixtures/child-map-observations.json --plan fixtures/child-map-observations-plan.json --out-dir ./child-map-review
 ```
 
 Use the supplied plan as an example:
@@ -158,30 +158,14 @@ error, and choose a different new directory for a reviewed retry. A directory
 without the final manifest is not a completed bundle. Never repair the original
 in place; use a separate input copy and re-inspect its changed digest.
 
-## Verification boundary
+## Verification
 
-`scripts/test_json_child_maps.mjs` executes the actual companion API and
-inspect/preview/convert CLI, exact token/span checks, map policies, decoded-key
-uniqueness, and an array-plan regression. Its generated CSV is fed to current
-retained production explorer reducers:
-Imported → SearchColumn → Filter → SelectMatching → csv_extract_text.
-
-Set `MOONFIND_CHILD_MAP_EVIDENCE` to a new evidence directory,
-`MOONFIND_RETAINED_EVIDENCE` to the retained R765 evidence directory, and
-`MOONFIND_WORKSPACE` to the workspace containing those retained build inputs.
-Then run `node --test scripts/test_json_child_maps.mjs`. The test must verify
-`range-runtime.cjs` SHA-256
-`b4ced4539764212ff329a646ef409d8bb1c8885d87cf2fe4be183022421181b7`, both exact
-source/interface pin manifests, all current source entries, and all retained
-compiler/dependency entries. It cannot skip or reuse stale source pins.
-The older `test_json_children.mjs` and R704 `retained_ui_inputs.json` fixture are
-historical evidence; their UI pins do not describe the current source tree.
-
-That journey supplies actual derived CSV intake JSON and skips browser bootstrap.
-It is not native host, browser mounting, installed save/reopen or production
-qualification. Ordinary CSV intake does not automatically read the provenance
-sidecar. The selected CSV retains digest and exact pointers; retain the sidecar
-and original for field-level auditing. No MoonBit/public interface changes or new
-native builds occurred. This supports the MOONFIND-UC02/B02 source-intake workflow
-and R02 evidence inspection, not completion of their authored acceptance criteria, provider work,
-source licensing, full release or autonomous decision authority.
+Run `moon -C ui/rabbita-moonfind test --target js` from the repository root.
+The suite verifies source digests, raw tokens, UTF-16 spans, map member order,
+empty and missing containers, pointer traversal and output limits. Keep the
+original and provenance sidecar for field-level auditing. The R704 input list in
+`fixtures/retained_ui_inputs.json` records a historical build only.
+The workflow test runs the MoonBit CLI handler, opens the resulting CSV with
+the current compiled explorer, filters and selects records, and checks the
+exported cells. The test supplies the intake response locally. Native intake,
+browser mounting and installed persistence require separate checks.

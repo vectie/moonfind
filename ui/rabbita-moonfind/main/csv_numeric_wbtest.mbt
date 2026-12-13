@@ -54,8 +54,9 @@ fn csv_numeric_ready(
 }
 
 ///|
-extern "js" fn csv_numeric_evidence(name : String, content : String) -> Unit =
-  #|(name,content) => {if(process.env.MOONFIND_NUMERIC_EVIDENCE) process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_NUMERIC_EVIDENCE+'/'+name,content);}
+fn csv_numeric_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_NUMERIC_EVIDENCE", name, content)
+}
 
 ///|
 async test "numeric decimal grammar is complete explicit locale independent and range checked" {
@@ -320,30 +321,25 @@ async test "numeric export and escaped render expose original records and unavai
 }
 
 ///|
-extern "js" fn csv_numeric_blob_fixture(mode : String) -> Unit =
-  #|mode => {
-  #| const saved={document:Object.getOwnPropertyDescriptor(globalThis,'document'),create:URL.createObjectURL,revoke:URL.revokeObjectURL};
-  #| globalThis.__numericSaved=saved; globalThis.__numericDownload={name:'',clicked:false};
-  #| URL.createObjectURL=blob=>{if(mode==='create') throw Error('fixture create'); globalThis.__numericDownload.blob=blob; return 'blob:numeric';};
-  #| URL.revokeObjectURL=()=>{};
-  #| Object.defineProperty(globalThis,'document',{configurable:true,value:{body:{appendChild(){}},createElement(){return {href:'',download:'',remove(){},click(){if(mode==='click') throw Error('fixture click'); globalThis.__numericDownload.name=this.download;globalThis.__numericDownload.clicked=true;}}}}});
-  #|}
+fn csv_numeric_blob_fixture(mode : String) -> Unit {
+  begin_download_test(mode)
+}
 
 ///|
-extern "js" fn csv_numeric_blob_verify(expected : String) -> String =
-  #|expected => {
-  #| const got=globalThis.__numericDownload;
-  #| if(!got.clicked || got.name!=='moonfind-csv-numeric-summary.json' || !(got.blob instanceof Blob) || got.blob.type!=='application/json;charset=utf-8') return 'download metadata mismatch';
-  #| const pending=got.blob.text().then(text=>{
-  #|   if(text!==expected) throw Error('actual Blob bytes differ');
-  #|   if(process.env.MOONFIND_NUMERIC_EVIDENCE){const fs=process.getBuiltinModule('fs');const out=process.env.MOONFIND_NUMERIC_EVIDENCE;fs.writeFileSync(out+'/'+got.name,text);fs.writeFileSync(out+'/download-receipt.json',JSON.stringify({filename:got.name,mime:got.blob.type,bytes:got.blob.size,sha256:process.getBuiltinModule('crypto').createHash('sha256').update(text).digest('hex'),real_blob:true},null,2));}
-  #| });
-  #| pending.catch(e=>{console.error(e);process.exitCode=1;}); return '';
-  #|}
+async fn csv_numeric_blob_verify(expected : String) -> String {
+  verify_download(
+    @utf8.encode(expected),
+    "moonfind-csv-numeric-summary.json",
+    "application/json;charset=utf-8",
+    "MOONFIND_NUMERIC_EVIDENCE",
+    receipt="download-receipt.json",
+  )
+}
 
 ///|
-extern "js" fn csv_numeric_blob_restore() -> Unit =
-  #|() => {const old=globalThis.__numericSaved;if(old.document)Object.defineProperty(globalThis,'document',old.document);else delete globalThis.document;URL.createObjectURL=old.create;URL.revokeObjectURL=old.revoke;delete globalThis.__numericSaved;delete globalThis.__numericDownload;}
+fn csv_numeric_blob_restore() -> Unit {
+  end_download_test()
+}
 
 ///|
 async test "numeric actual Blob download metadata bytes failure and retry" {

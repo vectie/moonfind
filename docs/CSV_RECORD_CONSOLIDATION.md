@@ -13,13 +13,13 @@ consolidation workflow.
 
 ## Inspect, preview, convert, explore
 
-Run from the MoonFind repository with Node 20 or newer. No dependency install,
-provider, network request or native build is required.
+Run from the MoonFind repository with MoonBit and Node 22.13 or newer.
+Conversion runs locally using the Rabbita module’s JavaScript bindings.
 
 1. Inspect the exact headers and logical source records:
 
    ```text
-   node scripts/csv_consolidate.mjs inspect --csv fixtures/record-consolidation.csv
+   moon -C ui/rabbita-moonfind run converters -- consolidate inspect --csv fixtures/record-consolidation.csv
    ```
 
 2. Review `fixtures/record-consolidation-plan.json`. This synthetic example uses
@@ -30,7 +30,7 @@ provider, network request or native build is required.
 3. Preview every group before writing:
 
    ```text
-   node scripts/csv_consolidate.mjs preview --csv fixtures/record-consolidation.csv --plan fixtures/record-consolidation-plan.json
+   moon -C ui/rabbita-moonfind run converters -- consolidate preview --csv fixtures/record-consolidation.csv --plan fixtures/record-consolidation-plan.json
    ```
 
    The preview identifies all member source records, every differing non-key
@@ -43,7 +43,7 @@ provider, network request or native build is required.
 4. Convert to a directory that does not already exist:
 
    ```text
-   node scripts/csv_consolidate.mjs convert --csv fixtures/record-consolidation.csv --plan fixtures/record-consolidation-plan.json --out-dir local-consolidation-example
+   moon -C ui/rabbita-moonfind run converters -- consolidate convert --csv fixtures/record-consolidation.csv --plan fixtures/record-consolidation-plan.json --out-dir local-consolidation-example
    ```
 
 5. In MoonFind, choose **Import CSV table** and load
@@ -132,23 +132,12 @@ Existing directories, files and symlink destinations are refused. After an I/O
 failure, inspect the partial directory, retain it if needed, then retry to a
 different new directory. No automatic cleanup, overwrite or rollback is claimed.
 
-## Verification scope
+## Verification
 
-`scripts/test_csv_consolidate.mjs` has 12 focused tests. Set
-`MOONFIND_CONSOLIDATE_EVIDENCE` to a retained directory and
-`MOONFIND_RETAINED_UI` to the accepted R704 compiled production explorer
-(`831f79da21c3b3d27fb456a8d67c46a176584c14b27a6932af052f697b1ebb0e`),
-then run `node --test scripts/test_csv_consolidate.mjs`.
-
-Tests cover group/conflict preview, both keep policies, duplicate/empty-key
-blockers, composite-key collisions, case/Unicode/whitespace/number-like values,
-multiline fields, original and earlier-append lineage, strict input/plan/output
-bounds, manifests, real CLI conversion and retry refusal. The compiled production
-`Imported`, `SearchColumn`, `Filter`, `SelectMatching` and `csv_extract_text`
-functions execute against the new output. Source pins are checked against
-`fixtures/retained_ui_inputs.json` before using that retained consumer.
-
-The production intake response is supplied as JSON by this test and the browser
-bootstrap is omitted. This does not qualify native host intake, browser mounting,
-installed saving/reopening, providers, scientific correctness or full release.
-No `.mbt` or `.mbti` source changes are needed for this local adapter.
+Run `moon -C ui/rabbita-moonfind test --target js` from the repository root.
+The tests cover composite keys, both keep policies, conflicting values, blocked
+conversion, empty keys and the earlier append lineage.
+The workflow test runs the MoonBit CLI handler, opens the resulting CSV with
+the current compiled explorer, filters and selects records, and checks the
+exported cells. The test supplies the intake response locally. Native intake,
+browser mounting and installed persistence require separate checks.

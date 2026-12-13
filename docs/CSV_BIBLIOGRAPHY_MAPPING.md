@@ -2,7 +2,7 @@
 
 A researcher with a local bibliography CSV can now turn selected records into
 ordinary CSL JSON without first exporting through a reference manager. This is
-a small, dependency-free **Node 20+ CLI**, not a new native/browser intake panel.
+a local MoonBit CLI that runs on Node 22.13 or newer.
 The local conversion runs no provider, DOI lookup, URL fetch or citation service.
 
 ## Inspect, map, preview, convert
@@ -10,7 +10,7 @@ The local conversion runs no provider, DOI lookup, URL fetch or citation service
 From this repository, inspect the included synthetic source:
 
 ```sh
-node scripts/csv_bibliography.mjs inspect --csv fixtures/csv-bibliography.csv
+moon -C ui/rabbita-moonfind run converters -- bibliography inspect --csv fixtures/csv-bibliography.csv
 ```
 
 Inspect prints exact header names and logical source record numbers. Header is
@@ -49,11 +49,11 @@ order differs. Source attribution, capture time and restrictions are supplied by
 the researcher; the CLI does not verify them or infer a retrieval history.
 
 ```sh
-node scripts/csv_bibliography.mjs preview \
+moon -C ui/rabbita-moonfind run converters -- bibliography preview \
   --csv fixtures/csv-bibliography.csv \
   --plan fixtures/csv-bibliography-plan.json
 
-node scripts/csv_bibliography.mjs convert \
+moon -C ui/rabbita-moonfind run converters -- bibliography convert \
   --csv fixtures/csv-bibliography.csv \
   --plan fixtures/csv-bibliography-plan.json \
   --out-dir ./my-bibliography-bundle
@@ -152,24 +152,10 @@ file would lose the original CSV/mapping trail from the saved dossier, so retain
 both companions when following the workflow. Save/reopen/export are the existing
 native pipeline, not behavior implemented or executed by this CLI.
 
-## Reproduction and verification status
+## Verification
 
-```sh
-mkdir -p /your/private/csv-test-evidence
-MOONFIND_CSV_TEST_DIR=/your/private/csv-test-evidence \
-  node --test scripts/test_csv_bibliography.mjs
-```
-
-The Node tests exercise the production parser, converter and actual child-process
-CLI, including exact bytes, provenance, omitted metadata, ambiguous IDs/columns,
-limits, invalid plans and no-overwrite behavior. Test directories are retained.
-The generated array is compared with an independently authored CSL fixture, whose
-values also appear in `research/csv_bibliography_test.mbt`. The latter calls the
-real `@research.parse_csl` and asserts literal names/dates and card availability.
-The Node source/fixture correspondence check is static, not execution of MoonBit.
-
-For this bounded development slice, the new native parser contract test, native
-intake/select/save/reopen/export, installed browser workflow, complete native/UI
-build and release suite, provider workflow and native interoperability are
-**unrun and remain blocking qualification gates**. No native MoonFind binary was
-retained in the constrained environment. These Node checks do not replace them.
+Run `moon -C ui/rabbita-moonfind test --target js` from the repository root.
+The converter tests compare the generated array with the independently authored
+`csv-bibliography.expected.csl.json` fixture and check source retention, missing
+metadata, unique IDs and exclusive output creation. The native parser contract
+is tested separately in `research/csv_bibliography_test.mbt`.

@@ -210,8 +210,9 @@ fn reading_render(model : BriefView) -> String {
 }
 
 ///|
-extern "js" fn reading_evidence(name : String, content : String) -> Unit =
-  #|(name,content) => {const dir=process.env.MOONFIND_READING_EVIDENCE; if(dir) process.getBuiltinModule('fs').writeFileSync(dir+'/'+name,content);}
+fn reading_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_READING_EVIDENCE", name, content)
+}
 
 ///|
 async test "reading list production selection reducers combine three formats preserving identities" {

@@ -1,19 +1,44 @@
 ///|
 // One physical line per RIS field; embedded tags can never become records.
-extern "js" fn reference_ris_line(value : String) -> String =
-  #|value => value.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,' ').trim()
+fn reference_ris_line(value : String) -> String {
+  web_trim(
+    web_replace(value, "[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]", " "),
+  )
+}
 
 ///|
-extern "js" fn reference_ris_doi(value : String) -> String =
-  #|value => value.trim().replace(/^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)/i,'')
+fn reference_ris_doi(value : String) -> String {
+  web_replace(
+    web_trim(value),
+    "^(?:doi:\\s*|https?://(?:dx\\.)?doi\\.org/)",
+    "",
+    flags="i",
+  )
+}
 
 ///|
-extern "js" fn reference_ris_url(value : String) -> String =
-  #|value => /^https?:\/\/[^\s\u0000-\u001f\u007f-\u009f]+$/i.test(value.trim()) ? value.trim() : ''
+fn reference_ris_url(value : String) -> String {
+  let clean = web_trim(value)
+  if web_test(
+      clean,
+      "^https?://[^\\s\\u0000-\\u001f\\u007f-\\u009f]+$",
+      flags="i",
+    ) {
+    clean
+  } else {
+    ""
+  }
+}
 
 ///|
-extern "js" fn reference_ris_year(value : String) -> String =
-  #|value => {const m=/^([0-9]{4})(?:$|[-/\s])/.exec(value.trim()); return m ? m[1] : '';}
+fn reference_ris_year(value : String) -> String {
+  let clean = web_trim(value)
+  if web_test(clean, "^[0-9]{4}(?:$|[-/\\s])") {
+    clean[:4].to_owned()
+  } else {
+    ""
+  }
+}
 
 ///|
 fn reference_ris_type(r : ReadingReference) -> String {
@@ -147,17 +172,26 @@ fn reference_ris_records(
 }
 
 ///|
-extern "js" fn reference_ris_note(value : String) -> String =
-  #|value => value.replace(/[\u007f-\u009f\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))
+fn reference_ris_note(value : String) -> String {
+  let out = StringBuilder()
+  for c in value {
+    let code = c.to_int()
+    if (code >= 127 && code <= 159) || code == 0x2028 || code == 0x2029 {
+      out.write_string(if code < 256 { "\\u00" } else { "\\u" })
+      out.write_string(code.to_string(radix=16))
+    } else {
+      out.write_char(c)
+    }
+  }
+  out.to_string()
+}
 
 ///|
-extern "js" fn reference_ris_download(content : String) -> String =
-  #|content => {
-  #| let url,link;
-  #| try {
-  #|  url=URL.createObjectURL(new Blob([content],{type:'application/x-research-info-systems;charset=utf-8'}));
-  #|  link=document.createElement('a'); link.href=url; link.download='moonfind-reading-list.ris';
-  #|  document.body.appendChild(link); link.click(); return '';
-  #| } catch (_) {return 'RIS download failed; the current reference list remains available. Try again.';}
-  #| finally {if(link) link.remove(); if(url) setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn reference_ris_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-reading-list.ris",
+    "application/x-research-info-systems",
+    "RIS download failed; the current reference list remains available. Try again.",
+  )
+}

@@ -197,15 +197,15 @@ async test "comparison bounded corpus retains all groups and source cells" {
 }
 
 ///|
-extern "js" fn comparison_blob_verify(expected : String) -> String =
-  #|expected => {
-  #| const got=globalThis.__numericDownload;
-  #| if(!got.clicked || got.name!=='moonfind-csv-category-comparison.json' || !(got.blob instanceof Blob) || got.blob.type!=='application/json;charset=utf-8') return 'download metadata mismatch';
-  #| got.blob.text().then(text=>{
-  #|   if(text!==expected) throw Error('Blob bytes differ');
-  #|   if(process.env.MOONFIND_NUMERIC_EVIDENCE) process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_NUMERIC_EVIDENCE+'/'+got.name,text);
-  #| }).catch(e=>{console.error(e);process.exitCode=1;}); return '';
-  #| }
+async fn comparison_blob_verify(expected : String) -> String {
+  verify_download(
+    @utf8.encode(expected),
+    "moonfind-csv-category-comparison.json",
+    "application/json;charset=utf-8",
+    "MOONFIND_NUMERIC_EVIDENCE",
+    receipt="",
+  )
+}
 
 ///|
 async test "comparison export real blob exact source metadata and retryable failure" {

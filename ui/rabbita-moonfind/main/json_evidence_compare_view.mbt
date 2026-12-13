@@ -109,7 +109,7 @@ fn json_evidence_comparison_panel(
         ]),
       ])
     } catch {
-      error => p("\{error}")
+      error => p(evidence_message(error))
     },
     action_button(
       "Download snapshot comparison JSON",

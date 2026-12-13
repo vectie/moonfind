@@ -30,8 +30,9 @@ fn srt_test_fixture() -> BriefView {
 }
 
 ///|
-extern "js" fn srt_test_evidence(name : String, content : String) -> Unit =
-  #|(name,content)=>{if(process.env.MOONFIND_SRT_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_SRT_EVIDENCE+'/'+name,content);}
+fn srt_test_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_SRT_EVIDENCE", name, content)
+}
 
 ///|
 async test "SRT imports exact UTF8 BOM CRLF and retains identifiers overlap source lines and literal payload" {
@@ -297,25 +298,13 @@ async test "SRT keeps source limits and fails atomic import when brief has no av
 }
 
 ///|
-extern "js" fn srt_picker_exercise(
+async fn srt_picker_exercise(
   pick : ((String) -> Unit) -> Unit,
   consume : (String) -> String,
   text : String,
-) -> Unit =
-  #|(pick,consume,text)=>{
-  #| const old=Object.getOwnPropertyDescriptor(globalThis,'document');
-  #| const modes=['srt','uppercase','txt','cancel','invalid-utf8','malformed-second-cue'];let completed=0;
-  #| try{for(const mode of modes){
-  #|  const name=mode==='uppercase'?'interview.SRT':mode==='txt'?'interview.txt':'interview.srt';
-  #|  const bytes=mode==='invalid-utf8'?new Uint8Array([255]):mode==='malformed-second-cue'?text+'\r\nwrong\r\n00:00:20,000 --> 00:00:21,000\r\nbroken':text;
-  #|  Object.defineProperty(globalThis,'document',{configurable:true,value:{createElement(tag){
-  #|   if(tag!=='input')throw Error('Expected input');const handlers={};
-  #|   return {files:[new File([bytes],name)],addEventListener(type,fn){handlers[type]=fn;},click(){if(this.type!=='file'||this.multiple!==false||this.accept!=='.vtt,.srt,.txt')throw Error('Picker wiring');if(mode==='cancel')handlers.cancel();else handlers.change();}};
-  #|  }}});
-  #|  pick(raw=>{try{const reply=JSON.parse(raw);if(mode==='cancel'){if(!reply.cancelled)throw Error('Cancellation not preserved');}else if(mode==='invalid-utf8'){if(!reply.error)throw Error('Invalid UTF8 accepted');}else{const receipt=JSON.parse(consume(raw));if(mode==='malformed-second-cue'){if(receipt.sources!==0||!receipt.error)throw Error('Partial malformed import');}else{if(receipt.sources!==1||receipt.format!=='subrip'||receipt.hex!==Buffer.from(text).toString('hex'))throw Error('Picker/reducer byte mismatch');if(receipt.name!==name+(mode==='txt'?'':'.txt')||!reply.source.origin.includes(name))throw Error('Original filename lost');if(process.env.MOONFIND_SRT_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_SRT_EVIDENCE+'/picker-'+mode+'.json',raw);}}completed++;}catch(error){console.error(error);process.exitCode=1;}});
-  #| }}finally{if(old)Object.defineProperty(globalThis,'document',old);else delete globalThis.document;}
-  #| process.once('beforeExit',()=>{if(completed!==modes.length){console.error('Incomplete SRT picker callbacks',completed);process.exitCode=1;}if(process.env.MOONFIND_SRT_EVIDENCE)process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_SRT_EVIDENCE+'/srt-picker-receipt.json',JSON.stringify({cases:modes,completed,real_file_blob:true,production_reducer:true},null,2));});
-  #|}
+) -> Unit {
+  exercise_text_picker(pick, text, "srt", consume=Some(consume))
+}
 
 ///|
 async test "SRT real File picker feeds production reducer and preserves extension mapping and interrupted import" {
@@ -354,12 +343,15 @@ async test "SRT real File picker feeds production reducer and preserves extensio
 }
 
 ///|
-extern "js" fn srt_test_blob(expected : String) -> String =
-  #|expected=>{
-  #| const got=globalThis.__numericDownload;
-  #| if(!got.clicked||got.name!=='moonfind-transcript-excerpts.md'||!(got.blob instanceof Blob)||got.blob.type!=='text/markdown;charset=utf-8')return 'SRT download metadata mismatch';
-  #| got.blob.text().then(text=>{if(text!==expected)throw Error('SRT Blob mismatch');if(process.env.MOONFIND_SRT_EVIDENCE){const fs=process.getBuiltinModule('fs'),dir=process.env.MOONFIND_SRT_EVIDENCE;fs.writeFileSync(dir+'/'+got.name,text);fs.writeFileSync(dir+'/srt-download-receipt.json',JSON.stringify({filename:got.name,mime:got.blob.type,bytes:got.blob.size,sha256:process.getBuiltinModule('crypto').createHash('sha256').update(text).digest('hex'),real_blob:true},null,2));}}).catch(error=>{console.error(error);process.exitCode=1;});return '';
-  #|}
+async fn srt_test_blob(expected : String) -> String {
+  verify_download(
+    @utf8.encode(expected),
+    "moonfind-transcript-excerpts.md",
+    "text/markdown;charset=utf-8",
+    "MOONFIND_SRT_EVIDENCE",
+    receipt="srt-download-receipt.json",
+  )
+}
 
 ///|
 async test "SRT renders literal quotation evidence and downloads real Blob with retry and repeat preserved selection" {

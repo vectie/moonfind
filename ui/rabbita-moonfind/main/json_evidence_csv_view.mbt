@@ -37,7 +37,7 @@ fn json_evidence_csv_panel(
         ),
       ])
     } catch {
-      error => p("\{error}")
+      error => p(evidence_message(error))
     },
     action_button(
       "Download selected projected CSV",

@@ -167,8 +167,9 @@ async test "categories render hostile values safely and export exact source memb
 }
 
 ///|
-extern "js" fn csv_category_evidence(name : String, content : String) -> Unit =
-  #|(name,content) => {if(process.env.MOONFIND_CATEGORY_EVIDENCE) process.getBuiltinModule('fs').writeFileSync(process.env.MOONFIND_CATEGORY_EVIDENCE+'/'+name,content);}
+fn csv_category_evidence(name : String, content : String) -> Unit {
+  save_fixture("MOONFIND_CATEGORY_EVIDENCE", name, content)
+}
 
 ///|
 async test "categories download boundary exact bytes filename failure and retry" {

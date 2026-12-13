@@ -45,7 +45,7 @@ export text cannot masquerade as the capture's own record headings.
 
 ## Verification
 
-`scripts/test_slack_source.mjs` executes the actual embedded JavaScript parser
+`capture_contract_wbtest.mbt` and `picker_wbtest.mbt` exercise the MoonBit parser
 and picker. Compiled `slack_source_wbtest.mbt` exercises real reducers, dossier
 search, escaped rendering, browser draft retention, save/reopen protocol, stale
 callbacks, pending state, malformed import and source-slot capacity. The

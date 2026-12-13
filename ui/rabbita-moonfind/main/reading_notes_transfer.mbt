@@ -191,38 +191,18 @@ fn update_reading_notes_transfer(
 }
 
 ///|
-extern "js" fn reading_notes_download(content : String) -> String =
-  #|content => {
-  #| let url,link;
-  #| try {
-  #|  url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}));
-  #|  link=document.createElement('a'); link.href=url; link.download='moonfind-reading-notes.json';
-  #|  document.body.appendChild(link); link.click(); return '';
-  #| } catch (_) {return 'Reading-note backup download failed; your notes remain available. Try again.';}
-  #| finally {if(link) link.remove(); if(url) setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  #|}
+fn reading_notes_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-reading-notes.json",
+    "application/json",
+    "Reading-note backup download failed; your notes remain available. Try again.",
+  )
+}
 
 ///|
 // File selection only reads local bytes. Parsing/preview and the explicit merge
 // stay in MoonBit. The token and revision guard reject late file callbacks.
-extern "js" fn reading_notes_choose_backup(done : (String) -> Unit) -> Unit =
-  #|done => {
-  #| let input,finished=false;
-  #| const finish=value=>{if(finished)return;finished=true;if(input)input.remove();done(JSON.stringify(value));};
-  #| try {
-  #|  input=document.createElement('input'); input.type='file'; input.accept='.json,application/json'; input.multiple=false;
-  #|  input.addEventListener('cancel',()=>finish({cancelled:true}),{once:true});
-  #|  input.addEventListener('change',async()=>{
-  #|   try {
-  #|    const files=Array.from(input.files||[]);
-  #|    if(!files.length){finish({cancelled:true});return;}
-  #|    if(files.length!==1||! /\.json$/i.test(files[0].name)||files[0].size>1048576)throw Error('Choose one JSON backup no larger than 1 MiB.');
-  #|    const bytes=await files[0].arrayBuffer();
-  #|    if(bytes.byteLength>1048576)throw Error('Backup exceeds 1 MiB.');
-  #|    const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
-  #|    finish({text});
-  #|   } catch(error){finish({error:'Backup file could not be read. No notes changed. '+String(error)});}
-  #|  },{once:true});
-  #|  input.click();
-  #| } catch(error){finish({error:'Backup file chooser failed. Paste the JSON instead. '+String(error)});}
-  #|}
+fn reading_notes_choose_backup(done : (String) -> Unit) -> Unit {
+  local_picker(".json,application/json", Notes, done)
+}

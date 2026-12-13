@@ -302,44 +302,34 @@ async test "brief UI rejects mismatched save response and incomplete saved basis
 // Narrow synchronous Node test transport. All requests go to the actual native
 // localhost host; the compiled production reducer and Rabbita HTTP commands run
 // unchanged. This is not a fabricated host response or an interactive browser.
-extern "js" fn brief_install_native_transport() -> Bool =
-  #|() => {
-  #| const base = process.env.MOONFIND_BRIEF_NATIVE_URL;
-  #| if (!base) return false;
-  #| if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)) throw new Error('localhost fixture required');
-  #| const cp = process.getBuiltinModule('child_process');
-  #| globalThis.__briefNativeOldFetch = globalThis.fetch; globalThis.__briefNativeRequests = [];
-  #| const chain = (v,e) => ({then(fn){ if(e) throw e; try{return fn(v)||chain(null,null);}catch(err){return chain(null,err);}},catch(fn){if(e)fn(e);return chain(null,null);}});
-  #| globalThis.fetch = async (path, options) => { path=new URL(path,'http://localhost.test/').pathname;
-  #|   try {
-  #|     if (!path.startsWith('/api/v1/briefs')) throw new Error('Non-brief request forbidden');
-  #|     const args = ['--fail-with-body','--silent','--show-error', '--max-time','10','-X',options.method || 'GET'];
-  #|     if(options.body) args.push('-H','Content-Type: application/json','--data-binary',options.body);
-  #|     args.push(base + path); globalThis.__briefNativeRequests.push({path,method:options.method || 'GET',body:options.body || null});
-  #|     const text=cp.execFileSync('curl',args,{encoding:'utf8'});
-  #|     if (globalThis.__briefDropResponseOnce) { globalThis.__briefDropResponseOnce=false; throw new Error('Simulated response loss after native host persisted the request'); }
-  #|     return new Response(text,{status:200});
-  #|   }catch(e){throw e;}
-  #| }; return true;
-  #|}
+fn brief_install_native_transport() -> Bool {
+  install_native_fixture(true)
+}
 
 ///|
-extern "js" fn brief_native_export(path : String) -> String =
-  #|path => {
-  #| if (!path.startsWith('/api/v1/briefs/')) throw new Error('Non-brief export forbidden');
-  #| globalThis.__briefNativeRequests.push({path,method:'GET'});
-  #| const bytes=process.getBuiltinModule('child_process').execFileSync('curl',['--fail','--silent','--show-error','--max-time','10',process.env.MOONFIND_BRIEF_NATIVE_URL+path]);
-  #| return bytes.toString('hex');
-  #|}
+fn brief_native_export(path : String) -> String {
+  guard path.has_prefix("/api/v1/briefs/") else {
+    abort("Non-brief export forbidden")
+  }
+  native_transport.requests.push({ "path": path, "method": "GET" })
+  let bytes : FixedArray[Byte] = (try! test_curl(path, "GET", None)).cast()
+  @hex.encode(Bytes::from_array(bytes))
+}
 
 ///|
-extern "js" fn brief_native_requests() -> String = "() => JSON.stringify(globalThis.__briefNativeRequests)"
+fn brief_native_requests() -> String {
+  Json(native_transport.requests).stringify()
+}
 
 ///|
-extern "js" fn brief_drop_next_response() -> Unit = "() => {globalThis.__briefDropResponseOnce=true;}"
+fn brief_drop_next_response() -> Unit {
+  native_transport.drop = true
+}
 
 ///|
-extern "js" fn brief_restore_native_transport() -> Unit = "() => {globalThis.fetch=globalThis.__briefNativeOldFetch;}"
+fn brief_restore_native_transport() -> Unit {
+  @js.globalThis.set_with_string("fetch", native_transport.old)
+}
 
 ///|
 async test "brief compiled UI actual native host save reopen revise export with zero provider requests" {

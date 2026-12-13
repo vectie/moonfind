@@ -4,7 +4,7 @@ A local survey or experiment export often stores one respondent/trial per row
 and one question/measurement per column. Reshape explicitly chosen cells into
 an ordinary long-form CSV, so MoonFind's existing CSV explorer can search,
 compare and select answers across questions without manually copying cells.
-This dependency-free Node 20+ CLI runs offline. It prepares supplied data; it
+The MoonBit CLI runs locally on Node 22.13 or newer. It prepares data and
 does not assess research quality, customer demand or statistical significance.
 
 ## Inspect, choose, preview, convert
@@ -12,10 +12,10 @@ does not assess research quality, customer demand or statistical significance.
 From the repository root:
 
 ```sh
-node scripts/csv_unpivot.mjs inspect --csv fixtures/survey-wide.csv
-node scripts/csv_unpivot.mjs preview \
+moon -C ui/rabbita-moonfind run converters -- unpivot inspect --csv fixtures/survey-wide.csv
+moon -C ui/rabbita-moonfind run converters -- unpivot preview \
   --csv fixtures/survey-wide.csv --plan fixtures/survey-unpivot-plan.json
-node scripts/csv_unpivot.mjs convert \
+moon -C ui/rabbita-moonfind run converters -- unpivot convert \
   --csv fixtures/survey-wide.csv --plan fixtures/survey-unpivot-plan.json \
   --out-dir ./survey-evidence-bundle
 ```
@@ -138,21 +138,12 @@ for inspection and retry into a different new directory. Missing final manifest
 means incomplete output. A manifest is not a filesystem durability guarantee;
 verify file digests after transferring/copying the bundle.
 
-## Verification boundary
+## Verification
 
-```sh
-MOONFIND_CSV_TEST_DIR=/your/private/evidence \
-  node --test scripts/test_csv_unpivot.mjs
-```
-
-Tests execute the actual Node converter/CLI, independent CSV decoding, exact
-fixture comparison, 60 deterministic multiline/Unicode corpus roundtrips,
-cell lineage, size limits, denied input, immutable inputs, no-overwrite and
-nonblocking FIFO rejection. A downstream test feeds the result through the
-actual production CSV-join JavaScript FFI and checks retained locators. This is
-a connected JavaScript contract test, not a native parser/UI execution claim.
-
-Native intake/select/save/reopen/dossier export, installed browser/OS picker,
-complete native/UI builds and full release/provider gates remain unrun and
-blocking. This bounded development workflow does not close those qualification
-gates or assert a completed research answer.
+Run `moon -C ui/rabbita-moonfind test --target js` from the repository root.
+The tests check source order, empty-answer policy and expansion limits. The
+compiled CSV join also consumes the long-form fixture and checks its locators.
+The workflow test runs the MoonBit CLI handler, opens the resulting CSV with
+the current compiled explorer, filters and selects records, and checks the
+exported cells. The test supplies the intake response locally. Native intake,
+browser mounting and installed persistence require separate checks.

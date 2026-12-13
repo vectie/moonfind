@@ -1,6 +1,7 @@
 ///|
-extern "js" fn bibtex_native_fixture() -> String =
-  #|() => process.getBuiltinModule('fs').readFileSync(process.env.MOONFIND_BIBTEX_FIXTURE, 'utf8')
+fn bibtex_native_fixture() -> String {
+  read_fixture("MOONFIND_BIBTEX_FIXTURE")
+}
 
 ///|
 async test "BIBTEX compiled UI actual native host import filter select save reopen export" {

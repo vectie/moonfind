@@ -293,13 +293,11 @@ fn csv_numeric_export(view : CsvView) -> String raise {
 }
 
 ///|
-extern "js" fn csv_numeric_download(content : String) -> String =
-  #|content => {
-  #| let url;
-  #| try {
-  #|   url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}));
-  #|   const link=document.createElement('a'); link.href=url; link.download='moonfind-csv-numeric-summary.json';
-  #|   document.body.appendChild(link); link.click(); link.remove(); return '';
-  #| } catch (_) { return 'Numeric summary download failed; intake remains available. Try again.'; }
-  #| finally { if(url) setTimeout(() => URL.revokeObjectURL(url),1000); }
-  #|}
+fn csv_numeric_download(content : String) -> String {
+  web_download(
+    web(content),
+    "moonfind-csv-numeric-summary.json",
+    "application/json",
+    "Numeric summary download failed; intake remains available. Try again.",
+  )
+}

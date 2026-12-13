@@ -1,0 +1,9 @@
+import {
+  "moonbit-community/rabbita/js",
+  "moonbitlang/core/env",
+  "vectie/moonfind-rabbita/conversion",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")

@@ -5,16 +5,13 @@
   "type": "module",
   "scripts": {
     "predev": "moon build --target js --release",
-    "dev": "vite",
+    "dev": "vite --port 4187 --base ./",
     "prebuild": "moon build --target js --release",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vite build --base ./",
+    "preview": "vite preview --base ./"
   },
   "devDependencies": {
     "vite": "^6.1.0",
     "jsdom": "30.0.0"
-  },
-  "imports": {
-    "#test-dom": "./test-dom-harness.mjs"
   }
 }

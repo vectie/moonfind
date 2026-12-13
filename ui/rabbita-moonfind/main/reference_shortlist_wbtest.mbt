@@ -436,35 +436,32 @@ async test "shortlist compiled controls render counts hidden choices escaping an
 // Use the real Node Blob. Only the document and URL boundary are controlled.
 // Verification asynchronously reads its actual ArrayBuffer after the reducer;
 // Node completes these microtasks before exit, and any mismatch fails the run.
-extern "js" fn shortlist_download_fixture(failure : String) -> Unit =
-  #|failure => {
-  #| globalThis.__shortlistSaved={document:Object.getOwnPropertyDescriptor(globalThis,'document'),create:URL.createObjectURL,revoke:URL.revokeObjectURL};
-  #| globalThis.__shortlistDownload={};
-  #| URL.createObjectURL=blob=>{if(failure==='create')throw Error('create failure'); if(!(blob instanceof Blob))throw Error('not a real Blob'); globalThis.__shortlistDownload.blob=blob; return 'blob:shortlist-fixture';};
-  #| URL.revokeObjectURL=()=>{};
-  #| Object.defineProperty(globalThis,'document',{configurable:true,value:{body:{appendChild(){}},createElement(){return {remove(){},click(){if(failure==='click')throw Error('click failure'); globalThis.__shortlistDownload.name=this.download; globalThis.__shortlistDownload.clicked=true;}};}}});
-  #|}
+fn shortlist_download_fixture(failure : String) -> Unit {
+  begin_download_test(failure)
+}
 
 ///|
-extern "js" fn shortlist_download_restore() -> Unit =
-  #|()=>{const old=globalThis.__shortlistSaved;if(old.document)Object.defineProperty(globalThis,'document',old.document);else delete globalThis.document;URL.createObjectURL=old.create;URL.revokeObjectURL=old.revoke;delete globalThis.__shortlistSaved;delete globalThis.__shortlistDownload;}
+fn shortlist_download_restore() -> Unit {
+  end_download_test()
+}
 
 ///|
-extern "js" fn shortlist_download_verify(
+async fn shortlist_download_verify(
   expected : String,
   filename : String,
   mime : String,
-) -> Unit =
-  #|(expected,filename,mime)=>{
-  #| const item=globalThis.__shortlistDownload;
-  #| if(!item.clicked||item.name!==filename||item.blob.type!==mime)throw Error('Download name, click, or MIME mismatch');
-  #| item.blob.arrayBuffer().then(buffer=>{
-  #|  const actual=Buffer.from(buffer),wanted=Buffer.from(expected,'utf8');
-  #|  if(!actual.equals(wanted))throw Error('Actual Blob bytes mismatch');
-  #|  const dir=process.env.MOONFIND_READING_EVIDENCE;
-  #|  if(dir){const fs=process.getBuiltinModule('fs');fs.writeFileSync(dir+'/'+filename,actual);fs.writeFileSync(dir+'/'+filename+'.receipt.json',JSON.stringify({filename,mime,bytes:actual.length,sha256:process.getBuiltinModule('crypto').createHash('sha256').update(actual).digest('hex'),real_blob:true,exact_utf8_match:true},null,2));}
-  #| }).catch(error=>{console.error(error);process.exitCode=1;});
-  #|}
+) -> Unit {
+  assert_eq(
+    verify_download(
+      @utf8.encode(expected),
+      filename,
+      mime,
+      "MOONFIND_READING_EVIDENCE",
+      receipt=filename + ".receipt.json",
+    ),
+    "",
+  )
+}
 
 ///|
 async test "shortlist actual JSON and RIS Blob bytes preserve hidden choices after failed retry" {
