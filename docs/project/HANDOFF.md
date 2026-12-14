@@ -1,0 +1,75 @@
+# MoonFind engineering handoff
+
+This document records the active entry points, build and test commands, and operational constraints for working on `/Volumes/Vectie/Codespace/moonfind` (`vectie/moonfind`). For module responsibilities and data flows, see [ARCHITECTURE.md](../ARCHITECTURE.md). For product scope and release gates, see [PRODUCT_CONTRACT.md](../PRODUCT_CONTRACT.md) and [AGENTS.md](../../AGENTS.md).
+
+## Entry points
+
+MoonFind ships three native MoonBit executables and one Rabbita frontend package:
+
+1. **CLI (`cmd/main/main.mbt`)**:
+   - Fixture workflows: `prepare-fixture`, `run-fixture`, `status`, `export-ui`
+   - Live intake and hardening: `prepare-live`, `record-fulltext`, `validate-provider`, `resume`, `complete`
+   - Cross-product handoffs: `record-moontown`, `ingest-moontown`, `review`, `publish-robotics-graph`
+   - Inspection: `series-catalog`, `series-show`, `manifest`
+2. **Native UI host (`cmd/ui_host/main.mbt`)**:
+   - Serves the compiled Rabbita bundle and host API on loopback port `4313` by default.
+   - Accepts CLI flags or environment variables: `--workspace` (`MOONFIND_WORKSPACE`), `--port` (`MOONFIND_UI_PORT`), `--run-id` (`MOONFIND_RUN_ID`), `--book-workspace` (`MOONFIND_BOOK_WORKSPACE`), `--catalog` (`MOONFIND_CAPABILITY_CATALOG`), `--ui-root` (`MOONFIND_UI_ROOT`), `--moonclaw-gateway` (`MOONCLAW_GATEWAY_BASE`), `--moonclaw-token` (`MOONCLAW_GATEWAY_TOKEN`), `--moonclaw-submit` (`MOONCLAW_CAPABILITY_SUBMIT_URL`), `--moonclaw-reconcile` (`MOONCLAW_CAPABILITY_RECONCILE_URL`), and `--moontown-base` (`MOONTOWN_BASE_URL`).
+3. **Pack adapter host (`cmd/pack_adapter_host/main.mbt`)**:
+   - Exposes `POST /v1/pack-tool/submit` and `POST /v1/pack-tool/reconcile` on loopback port `4314` by default.
+   - Configured via `MOONFIND_WORKSPACE` and `MOONFIND_PACK_ADAPTER_PORT`.
+   - Called by MoonClaw through its capability HTTP policy, never directly by the browser UI.
+4. **Rabbita frontend (`ui/rabbita-moonfind/`)**:
+   - Separate MoonBit JS module bundled with Vite (`npm run build` outputs `dist/`, `npm run dev` serves on port `4187`).
+   - Primary routes: `/apps/moonfind/jobs` (general jobs) and `/apps/moonfind/briefs` (offline brief studio).
+
+## Build and verification commands
+
+Run the core native verification suite from the repository root:
+
+```bash
+moon check --target native
+moon test --target native
+moon info
+moon fmt
+```
+
+Build and test the Rabbita frontend:
+
+```bash
+cd ui/rabbita-moonfind
+npm run build
+moon test --target js
+```
+
+Start the local native UI host after building the frontend:
+
+```bash
+moon run cmd/ui_host --target native -- --workspace "$HOME/Research" --port 4313
+```
+
+Run the deterministic fixture smoke flow:
+
+```bash
+moon run cmd/main -- run-fixture /tmp/moonfind-workspace fixtures
+moon run cmd/main -- status /tmp/moonfind-workspace humanoid-cross-paper-demo
+moon run cmd/main -- export-ui /tmp/moonfind-workspace humanoid-cross-paper-demo ui/rabbita-moonfind/public/moonfind-workspace.json
+```
+
+Prepare a governed UI-to-UI qualification workspace that pauses at `human-review` (see [UI_TO_UI_USE_CASES.md](../qualification/UI_TO_UI_USE_CASES.md)):
+
+```bash
+MF_QUAL="$(mktemp -d /tmp/moonfind-ui-qualification.XXXXXX)"
+moon run cmd/main -- prepare-fixture "$MF_QUAL/suite" fixtures
+```
+
+Run MoonBit script checks in `scripts/` (for example `stage_static_ui.mbtx`, `test_bibtex_native_ui.mbtx`, `test_csl_native_ui.mbtx`, `test_csv_native_ui.mbtx`, and `test_ris_native_ui.mbtx`) with `moon run` when modifying native UI intake routes.
+
+## Operational and development notes
+
+- **No Python and no second runtime**: Keep all tooling in MoonBit (`.mbt` / `.mbtx`) and Vite/Rabbita for the frontend. MoonClaw is the sole agent runtime, so never add direct model-provider HTTP clients in MoonFind.
+- **Package placement**: Keep general research contracts in `research/`, arXiv transport in `arxiv/`, humanoid robotics semantics in `humanoid/`, MoonTown scenario projection in `moontown/`, and Rabbita views in `ui/rabbita-moonfind/`.
+- **Public API tracking**: Run `moon info && moon fmt` after changing public declarations and review every `.mbti` diff before committing.
+- **Fixture vs. production truth**: `fixtures/humanoid-robotics-capability-catalog.fixture.v1.json` and `fixtures/humanoid-robotics-requests/` are synthetic preflight fixtures with a short-lived health window. Never treat them as production health evidence, and keep `adapters/moonflow/adapter-health.template.v1.json` marked `unavailable` in the repository.
+- **Restart recovery invariants**: `store/execution_journal.mbt` appends fsynced JSON lines to `capability-execution.jsonl` and tolerates a torn trailing line on replay. Never mutate request, operation, attempt, idempotency, or invocation identities across rows.
+- **Loopback mutation guards**: `cmd/pack_adapter_host` rejects non-loopback `Host` headers, cross-origin `Origin` headers, non-JSON content types, chunked or missing `Content-Length`, and symlink escapes under `.moonsuite/products/moonfind/`. Preserve these checks when changing adapter routes.
+- **Cross-product runbooks**: Refer to [EXECUTION_AND_CAPABILITY_TRUTH.md](../EXECUTION_AND_CAPABILITY_TRUTH.md), [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md), and [CROSS_PRODUCT_RESEARCH_LOOP.md](../qualification/CROSS_PRODUCT_RESEARCH_LOOP.md) before changing cross-suite handoff contracts.

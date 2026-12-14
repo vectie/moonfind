@@ -11,6 +11,10 @@
 
 - [Product contract](PRODUCT_CONTRACT.md): evidence/provider boundary and
   closed-loop release gates.
+- [Architecture](ARCHITECTURE.md): package layout, data flows, storage, and
+  cross-product boundaries.
+- [Engineering handoff](project/HANDOFF.md): entry points, build and test
+  commands, and operational notes.
 - [Implementation plan](IMPLEMENTATION_PLAN.md): phase status and external
   readiness.
 - [Public listing search adapter](PUBLIC_LISTING_SEARCH_ADAPTER.md): exact
