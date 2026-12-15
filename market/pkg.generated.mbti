@@ -2,6 +2,8 @@
 package "vectie/moonfind/market"
 
 // Values
+pub async fn earnings(String, String) -> String
+
 pub async fn follow(String) -> Unit
 
 pub async fn index(String, String) -> String

@@ -82,3 +82,7 @@ Compare YYYY-MM-DD against the same-width prefix of UTC publication and revision
 
 - An exchange search can contain a full-looking page while the result count exceeds its cap. Check the count, split by month, retain the previous complete file if a refresh fails. The timestamp of a scrape is not a historical publication minute.
 - Article pages can return an HTML challenge with HTTP 200. Keep incomplete NBS series out of scheduled feeds. Never use the closing option volume as an intraday observation. Capture both quote timestamps and arrival time.
+
+## 2026-12-15 · A-share earnings
+
+The [main-board feed](../MARKET.md) applies venue, security type and code filters together. A Shenzhen 001 prefix alone can include depositary receipts. Data-entry timestamps can precede the printed notice date. Reject guidance issued on or after either date. Historical results with later updates cannot support an as-of result simply by keeping the earlier notice label.
