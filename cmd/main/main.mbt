@@ -2,6 +2,9 @@
 fn usage() -> Unit {
   println(
     "Moonfind usage:\n" +
+    "  moonfind releases <directory> bank|auto|sales|industry\n" +
+    "  moonfind market-follow <directory>\n" +
+    "  moonfind pulse <snapshot-directory> <count>\n" +
     "  moonfind import-deepseek <directory> <Chinese query> <response.json>\n" +
     "  moonfind brief <directory> <before-date> <query>...\n" +
     "  moonfind search <query>\n  moonfind watch|follow|snapshot <directory> <query>\n" +
@@ -536,6 +539,9 @@ async fn export_ui(
 ///|
 async fn main {
   match @env.args()[1:] {
+    ["market-follow", root] => @market.follow(root)
+    ["releases", root, source] => println(@market.index(root, source))
+    ["pulse", root, count] => @market.pulse(root, count)
     ["import-deepseek", workspace, topic, file] =>
       println(@watch.import_deepseek(workspace, topic, file))
     ["brief", workspace, before, .. topics] =>

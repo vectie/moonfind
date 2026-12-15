@@ -77,3 +77,8 @@ Run MoonBit script checks in `scripts/` (for example `stage_static_ui.mbtx`, `te
 ## 2026-12-15 · [Public source tracking](../WATCH.md)
 
 Compare YYYY-MM-DD against the same-width prefix of UTC publication and revision timestamps. Default MoonBit String comparison sorts different lengths by length first. A full timestamp compared directly to the cutoff silently removed every result. Track per-provider outages separately from empty results. Never save a DeepSeek chat or include search hits in the research packet just because the search service returned them.
+
+## 2026-12-15 · [Market feeds](../MARKET.md)
+
+- An exchange search can contain a full-looking page while the result count exceeds its cap. Check the count, split by month, retain the previous complete file if a refresh fails. The timestamp of a scrape is not a historical publication minute.
+- Article pages can return an HTML challenge with HTTP 200. Keep incomplete NBS series out of scheduled feeds. Never use the closing option volume as an intraday observation. Capture both quote timestamps and arrival time.

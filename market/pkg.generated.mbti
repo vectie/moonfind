@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonfind/market"
+
+// Values
+pub async fn follow(String) -> Unit
+
+pub async fn index(String, String) -> String
+
+pub async fn pulse(String, String) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

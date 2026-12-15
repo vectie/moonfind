@@ -1,5 +1,7 @@
 # MoonFind documentation
 
+- [Market observations](MARKET.md) covers release calendars, exchange snapshots and the foreground collector.
+
 - [Literature screening](LITERATURE_SCREENING.md): record include/exclude/undecided
   reasons, revise decisions, work through unscreened citations and export results.
 
