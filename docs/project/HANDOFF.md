@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-15 · Book searches
+
+Broad provider ranks can return unrelated records and repeated titles. Use `book-watch` for a saved Book query and `book-snapshot` for offline selection from the same watch. They preserve raw snapshots and screen titles, metadata and change keys. A keyword match is only a lead. The filter can miss synonyms and supplies no historical publication authority.
+
 This document records the active entry points, build and test commands, and operational constraints for working on `/Volumes/Vectie/Codespace/moonfind` (`vectie/moonfind`). For module responsibilities and data flows, see [ARCHITECTURE.md](../ARCHITECTURE.md). For product scope and release gates, see [PRODUCT_CONTRACT.md](../PRODUCT_CONTRACT.md) and [AGENTS.md](../../AGENTS.md).
 
 ## Entry points

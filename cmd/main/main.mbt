@@ -8,7 +8,7 @@ fn usage() -> Unit {
     "  moonfind pulse <snapshot-directory> <count>\n" +
     "  moonfind import-deepseek <directory> <Chinese query> <response.json>\n" +
     "  moonfind brief <directory> <before-date> <query>...\n" +
-    "  moonfind search <query>\n  moonfind watch|follow|snapshot <directory> <query>\n" +
+    "  moonfind search <query>\n  moonfind watch|follow|snapshot|book-watch|book-snapshot <directory> <query>\n" +
     "  moonfind prepare-fixture <workspace> <fixtures-directory>\n" +
     "  moonfind run-fixture <workspace> <fixtures-directory>\n" +
     "  moonfind prepare-live <workspace> <run-id>\n" +
@@ -549,8 +549,15 @@ async fn main {
     ["brief", workspace, before, .. topics] =>
       println(@watch.brief(workspace, before, topics.to_owned()))
     ["search", query] => println(@watch.run("search", "", query))
-    ["watch" | "follow" | "snapshot" as mode, workspace, query] =>
-      println(@watch.run(mode, workspace, query))
+    [
+      "watch"
+      | "follow"
+      | "snapshot"
+      | "book-watch"
+      | "book-snapshot" as mode,
+      workspace,
+      query,
+    ] => println(@watch.run(mode, workspace, query))
     ["prepare-fixture", workspace, fixtures] =>
       ignore(prepare_fixture(workspace, fixtures))
     ["run-fixture", workspace, fixtures] => run_fixture(workspace, fixtures)

@@ -152,6 +152,24 @@ pub async fn run(mode : String, root : String, topic : String) -> String {
     fail("Invalid topic")
   }
   match mode {
+    "book-watch" | "book-snapshot" => {
+      let raw = run(
+        if mode == "book-watch" {
+          "watch"
+        } else {
+          "snapshot"
+        },
+        root,
+        query,
+      )
+      let snap : Snapshot = @json.from_json(
+        @json.parse(raw, reject_duplicate_keys=true),
+      )
+      guard snap.query == query && snap.schema == "moonfind.watch.v1" else {
+        fail("Wrong watch")
+      }
+      book_selection(snap).stringify()
+    }
     "snapshot" => @fs.read_file(root + "/" + hash(query) + ".json").text()
     "search" => refresh("", query, true, true)
     "watch" | "follow" => {
@@ -169,4 +187,55 @@ pub async fn run(mode : String, root : String, topic : String) -> String {
     }
     _ => fail("Unknown watch mode")
   }
+}
+
+///|
+/// The Book consumes leads rather than an unfiltered provider page.
+/// Preserve the raw watch for audit and for the existing daily brief.
+fn book_selection(snapshot : Snapshot) -> Json {
+  let terms = Set::from_array(
+    snapshot.query
+    .to_lower()
+    .split(" ")
+    .filter(t => t.length() >= 2)
+    .map(t => t.to_owned())
+    .collect(),
+  )
+  let seen = Set([])
+  let accepted = Set([])
+  let records : Array[Hit] = []
+  for item in snapshot.records {
+    let title = clean(item.title).to_lower()
+    if seen.contains(title) {
+      continue
+    }
+    let searchable = title + " " + item.summary.to_lower()
+    let mut matches = 0
+    for term in terms {
+      if searchable.contains(term) {
+        matches += 1
+      }
+    }
+    if matches < terms.length().min(2).max(1) ||
+      !terms.iter().any(t => title.contains(t)) {
+      continue
+    }
+    records.push(item)
+    seen.insert(title)
+    accepted.insert(item.key)
+  }
+  let selected : Snapshot = {
+    ..snapshot,
+    records,
+    added: snapshot.added.filter(k => accepted.contains(k)),
+    changed: snapshot.changed.filter(k => accepted.contains(k)),
+  }
+  guard ToJson::to_json(selected) is Object(fields) else {
+    abort("Snapshot must encode to an object")
+  }
+  fields["selection"] = Json::string("book-terms.v1")
+  fields["omitted"] = ToJson::to_json(
+    snapshot.records.length() - records.length(),
+  )
+  Json::object(fields)
 }

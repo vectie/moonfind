@@ -114,3 +114,42 @@ test "reject malformed dates instead of sorting unknowns before the cutoff" {
   assert_false(eligible(bad, "2024-06-01"))
   assert_false(has_day("2024-1-001"))
 }
+
+///|
+test "a Book watch drops unrelated and repeated titles and binds only matched update keys" {
+  let list = [
+    record(
+      "wiki", "债务危机", "https://example.com/a", "", "", "index-only",
+    ),
+    record(
+      "datacite", "ASR model", "https://example.com/b", "", "", "index-only",
+    ),
+    record(
+      "news", "交易规则 除权除息", "https://example.com/c", "", "", "index-only",
+    ),
+    record(
+      "news", "交易规则 除权除息", "https://example.com/d", "", "", "index-only",
+    ),
+  ]
+  let snap : Snapshot = {
+    schema: "moonfind.watch.v1",
+    query: "交易规则 除权除息 参考价",
+    checked: 1L,
+    counts: {},
+    failed: [],
+    records: list,
+    added: list.map(r => r.key),
+    changed: [list[1].key],
+  }
+  assert_true(
+    book_selection(snap)
+    is {
+      "records": [{ "title": "交易规则 除权除息", .. }],
+      "omitted": 3,
+      "added": [_],
+      "changed": [],
+      ..
+    },
+  )
+  assert_eq(snap.records.length(), 4)
+}
