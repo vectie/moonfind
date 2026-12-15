@@ -40,3 +40,5 @@
 - [Projected JSON/JSONL CSV output](JSON_PROJECTED_CSV.md): take selected nested fields into a spreadsheet with original record locators and explicit unavailable-value kinds.
 
 - [JSON snapshot comparison](JSON_SNAPSHOT_COMPARISON.md): compare two captures by an explicit unique key, inspect additions/removals and selected-field token changes, and export their exact values and locators.
+
+- [Public search, Chinese DeepSeek sources and as-of briefs](WATCH.md)

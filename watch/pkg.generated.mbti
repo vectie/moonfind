@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonfind/watch"
+
+// Values
+pub async fn brief(String, String, Array[String]) -> String
+
+pub async fn import_deepseek(String, String, String) -> String
+
+pub async fn run(String, String, String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

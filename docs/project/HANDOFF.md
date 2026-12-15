@@ -73,3 +73,7 @@ Run MoonBit script checks in `scripts/` (for example `stage_static_ui.mbtx`, `te
 - **Restart recovery invariants**: `store/execution_journal.mbt` appends fsynced JSON lines to `capability-execution.jsonl` and tolerates a torn trailing line on replay. Never mutate request, operation, attempt, idempotency, or invocation identities across rows.
 - **Loopback mutation guards**: `cmd/pack_adapter_host` rejects non-loopback `Host` headers, cross-origin `Origin` headers, non-JSON content types, chunked or missing `Content-Length`, and symlink escapes under `.moonsuite/products/moonfind/`. Preserve these checks when changing adapter routes.
 - **Cross-product runbooks**: Refer to [EXECUTION_AND_CAPABILITY_TRUTH.md](../EXECUTION_AND_CAPABILITY_TRUTH.md), [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md), and [CROSS_PRODUCT_RESEARCH_LOOP.md](../qualification/CROSS_PRODUCT_RESEARCH_LOOP.md) before changing cross-suite handoff contracts.
+
+## 2026-12-15 · [Public source tracking](../WATCH.md)
+
+Compare YYYY-MM-DD against the same-width prefix of UTC publication and revision timestamps. Default MoonBit String comparison sorts different lengths by length first. A full timestamp compared directly to the cutoff silently removed every result. Track per-provider outages separately from empty results. Never save a DeepSeek chat or include search hits in the research packet just because the search service returned them.
