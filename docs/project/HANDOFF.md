@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-17 · [Versioned data interfaces](../DATASETS.md)
+
+The Changping consultation index is the feed root itself. Allow that exact URL during capture but require a child page for a record. An imported interface provides provenance only. Bind transport in the host and keep a frozen miss offline.
+
 ## 2026-12-15 · Book searches
 
 Broad provider ranks can return unrelated records and repeated titles. Use `book-watch` for a saved Book query and `book-snapshot` for offline selection from the same watch. They preserve raw snapshots and screen titles, metadata and change keys. A keyword match is only a lead. The filter can miss synonyms and supplies no historical publication authority.

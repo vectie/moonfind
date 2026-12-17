@@ -1,0 +1,55 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "vectie/moonfind/research/datasets"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn inventory(String) -> Array[@json.Json]
+
+pub async fn load(String, String) -> Dataset
+
+// Errors
+
+// Types and methods
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Dataset {
+  contract : String
+  name : String
+  scope : String
+  as_of : String
+  feeds : Array[Feed]
+  records : Array[Row]
+}
+pub fn Dataset::catalog(Self) -> @json.Json raise
+pub fn Dataset::changes(Self, Self) -> @json.Json raise
+pub fn Dataset::lookup(Self, String) -> Row raise
+pub async fn Dataset::publish(Self, String) -> String
+pub fn Dataset::search(Self, String, String, Int32) -> @json.Json raise
+pub fn Dataset::version(Self) -> String raise
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Feed {
+  name : String
+  revision : String
+  prefix : String
+  kind : String
+}
+pub async fn Feed::capture(Self, String, String, Bool, async (String) -> String) -> String
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct Row {
+  id : String
+  kind : String
+  title : String
+  published_on : String
+  source_id : String
+  url : String
+  excerpt : String
+  sha256 : String
+}
+
+// Type aliases
+
+// Traits
