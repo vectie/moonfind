@@ -99,12 +99,7 @@ fn disclosure_pdf() -> Feed {
 }
 
 ///|
-async fn filing_text(
-  url : String,
-  pin? : String,
-  layout~ : Bool = false,
-  header_of? : String,
-) -> String {
+async fn public_pdf(url : String, pin? : String) -> Bytes {
   @async.sleep(450)
   let pdf = @shell.Cmd(
     "curl",
@@ -118,6 +113,17 @@ async fn filing_text(
   pdf.check()
   let bytes = pdf.stdout_bytes()
   guard bytes.has_prefix(b"%PDF-") else { fail("Expected PDF") }
+  bytes
+}
+
+///|
+async fn filing_text(
+  url : String,
+  pin? : String,
+  layout~ : Bool = false,
+  header_of? : String,
+) -> String {
+  let bytes = public_pdf(url, pin?)
   let read = @shell.Cmd(
     "pdftotext",
     ["-layout", "-enc", "UTF-8", "-", "-"],

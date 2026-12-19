@@ -18,7 +18,10 @@ fn reader_source(program : Collector) -> String raise {
 }
 
 ///|
-fn reader_suite(tests : Array[CollectorCase]) -> String raise {
+fn reader_suite(
+  tests : Array[CollectorCase],
+  windows~ : Bool = false,
+) -> String raise {
   guard tests.length() is (2..<=64) &&
     tests.any(t => t.expect.is_empty()) &&
     tests.any(t => t.expect.length() >= 2) else {
@@ -31,9 +34,21 @@ fn reader_suite(tests : Array[CollectorCase]) -> String raise {
       t.expect.length() <= 350 else {
       fail("Invalid HTML test")
     }
-    let rows = reader_rows(
+    let lines = reader_rows(
       unescape(award_text(without_comments(t.html), spaces=true)),
     )
+    // In document mode one example represents one physical window, even
+    // when it contains a line break in a table or an OCR result.
+    let rows = if windows && !lines.is_empty() {
+      [lines.join("\n")]
+    } else {
+      lines
+    }
+    if windows && !t.expect.is_empty() && !rows.any(s => s.contains(t.expect)) {
+      fail(
+        "sample \{i}: positive expect must be a literal substring of the input window",
+      )
+    }
     let check = if t.expect.is_empty() {
       "assert_true(ids.is_empty())"
     } else {
@@ -63,6 +78,16 @@ async fn put_reader(dir : String, name : String, data : String) -> Unit {
 }
 
 ///|
+fn reader_failure(log : String) -> String {
+  let start = log
+    .find("Error:")
+    .unwrap_or(
+      log.find("[moonfind/reader] test").unwrap_or((log.length() - 1400).max(0)),
+    )
+  log[start:(start + 1600).min(log.length())].to_owned()
+}
+
+///|
 async fn reader_cmd(
   dir : String,
   bin : String,
@@ -74,8 +99,12 @@ async fn reader_cmd(
     max_output_bytes=40000,
   )
   if result.exit_code() != 0 {
-    let msg = result.stderr() + result.stdout()
-    fail(msg[:msg.length().min(1400)].to_owned())
+    fail(
+      reader_failure(result.stderr() + result.stdout()).replace_all(
+        old=dir,
+        new=".",
+      ),
+    )
   }
   result.stdout()
 }
@@ -83,7 +112,7 @@ async fn reader_cmd(
 ///|
 async fn write_reader_module(dir : String, program : Collector) -> Unit {
   let code = reader_source(program)
-  let tests = reader_suite(program.tests)
+  let tests = reader_suite(program.tests, windows=code.contains("fn audit("))
   put_reader(dir, "moon.mod", "name = \"moonfind/reader\"\n")
   put_reader(
     dir,
@@ -133,6 +162,7 @@ async fn select_indices(
   terms : Array[String],
   links : Bool,
   depth : Int32,
+  limit~ : Int32 = 12,
 ) -> Array[Int32] {
   let indices = []
   let mut start = 0
@@ -155,7 +185,7 @@ async fn select_indices(
       guard i >= 0 && i < end - start else {
         fail("Index outside original page")
       }
-      if !indices.contains(start + i) && indices.length() < 12 {
+      if !indices.contains(start + i) && indices.length() < limit {
         indices.push(start + i)
       }
     }

@@ -221,36 +221,41 @@ async fn install_reader(
 }
 
 ///|
-fn overlooked_pages(
-  packet : Json,
-  prior : Array[Json],
-  terms : Array[String],
-) -> Array[String] {
-  let gaps = []
-  let mut text = ""
-  if packet is { "documents": Array(docs), .. } {
-    for doc in docs {
-      if doc is { "passages": [{ "text": String(s), .. }], .. } {
-        text += s.to_lower() + "\n"
-      }
-    }
-  }
-  for t in terms {
-    let word = t.to_lower()
-    if text.contains(word) {
-      continue
-    }
-    for page in prior {
-      if page is { "child": String(url), "rows": Array(rows), .. } &&
-        rows.any(r => r is String(line) && line.to_lower().contains(word)) {
-        gaps.push(t + " " + url)
-        if gaps.length() >= 10 {
-          return gaps
+fn review_windows(prior : Array[Json]) -> Array[(String, String)] {
+  let out = []
+  for page in prior {
+    if page is { "child": String(url), "rows": Array(rows), .. } {
+      for item in rows {
+        if item is String(s) && !s.is_blank() {
+          out.push((url, s))
         }
       }
     }
   }
-  gaps
+  out
+}
+
+///|
+fn window_present(packet : Json, window : (String, String)) -> Bool {
+  packet is { "documents": Array(docs), .. } &&
+  docs.any(doc => {
+    doc is { "url": String(url), "passages": [{ "text": String(s), .. }], .. } &&
+    url == window.0 &&
+    source_fold(s).contains(source_fold(window.1))
+  })
+}
+
+///|
+fn missed_examples(
+  packet : Json,
+  windows : Array[(String, String)],
+  probe : Challenge,
+) -> Array[String] {
+  [
+    for i in probe.keep if !window_present(packet, windows[i]) => {
+      windows[i].0 + " " + windows[i].1
+    }
+  ]
 }
 
 ///|
@@ -276,6 +281,8 @@ async fn research_site(
   let mut sample = Json::null()
   let mut task = Json::null()
   let mut prior : Array[Json] = []
+  let mut probe : Challenge? = None
+  let mut inspected = false
   for attempt in 0..<4 {
     let reuse = attempt == 0
     let action = if reuse {
@@ -298,8 +305,32 @@ async fn research_site(
           sample = walk_reader(cache, day, q, seed, rules)
           let (covered, linked) = site_coverage(sample, seed, q.terms)
           if covered == q.terms.length() && linked > 0 && sample is Object(o) {
+            prior = site_examples(cache, day, seed, q.terms)
+            let windows = review_windows(prior)
+            if windows.length() >= 2 &&
+              windows.any(w => !window_present(sample, w)) {
+              inspected = true
+              probe = Some(
+                examine(dir, q, windows.map(w => "[网页] " + w.1), author),
+              ) catch {
+                _ => None
+              }
+            }
             o["strategy"] = "literal"
             selected = Some(sample)
+            if probe is Some(c) &&
+              !missed_examples(sample, windows, c).is_empty() {
+              error = c.gap +
+                "。字面命中仍漏掉 " +
+                Json(missed_examples(sample, windows, c)).stringify()
+              best = (
+                  c.keep.length() - missed_examples(sample, windows, c).length()
+                ) *
+                100 +
+                covered * 10 +
+                linked
+              continue
+            }
             break
           }
           if reader_links(seed.url, seed.html).is_empty() {
@@ -366,7 +397,31 @@ async fn research_site(
     }
     sample = packet
     let (covered, linked) = site_coverage(packet, seed, q.terms)
-    let score = covered * 10 + linked
+    // The independent reader sees the publisher samples without the
+    // selector's results. It can flag an omission even at 100% term recall.
+    if prior.is_empty() {
+      prior = site_examples(cache, day, seed, q.terms)
+    }
+    let windows = review_windows(prior)
+    if !inspected &&
+      windows.length() >= 2 &&
+      windows.any(w => !window_present(packet, w)) {
+      inspected = true
+      probe = Some(examine(dir, q, windows.map(w => "[网页] " + w.1), author)) catch {
+        _ => None
+      }
+    }
+    let missed = if probe is Some(c) {
+      missed_examples(packet, windows, c)
+    } else {
+      []
+    }
+    let bonus = if probe is Some(c) {
+      (c.keep.length() - missed.length()) * 100
+    } else {
+      0
+    }
+    let score = if linked > 0 { bonus + covered * 10 + linked } else { 0 }
     let passed = candidate.tests.length()
     history.push({
       "action": action,
@@ -378,6 +433,7 @@ async fn research_site(
       "gain": score,
     })
     if score > best && packet is Object(o) {
+      o.remove("strategy")
       o["collector"] = {
         "language": "MoonBit",
         "revision": id,
@@ -392,19 +448,15 @@ async fn research_site(
         install_reader(base, host, candidate)
       }
     }
-    if covered == q.terms.length() && linked > 0 {
-      break
-    }
-    if prior.is_empty() {
-      prior = site_examples(cache, day, seed, q.terms)
-    }
-    let missed = overlooked_pages(packet, prior, q.terms)
     if missed.is_empty() && linked > 0 {
       break
     }
-    error = "实际试跑有\{linked}个子页命中问题词，覆盖\{covered}/\{q.terms.length()}。样本中已有证据但未提取的词和所在页 " +
+    let advice = if probe is Some(c) { c.gap } else { "" }
+    error = "独立复核建议" +
+      advice +
+      "。试跑有\{linked}个子页命中，覆盖\{covered}/\{q.terms.length()}。未追回的原文与页面 " +
       Json(missed).stringify() +
-      "。请按 prior 逐级核查从入口绕到遗漏文章的必要跳转和实际锚文本，避免因中间页标题或大小写漏链。保留已有命中并拓展覆盖。"
+      "。检查跳转和正文。"
   }
   if sample is Null {
     sample = walk_reader(cache, day, q, seed, [])
@@ -418,6 +470,13 @@ async fn research_site(
   o.remove("samples")
   o.remove("cached")
   o["history"] = Json(history)
+  if probe is Some(c) {
+    o["inspection"] = {
+      "advice": c.gap,
+      "expected": c.keep.length(),
+      "missed": missed_examples(answer, review_windows(prior), c).length(),
+    }
+  }
   if task is Object(t) {
     t.remove("prior")
     o["task"] = task

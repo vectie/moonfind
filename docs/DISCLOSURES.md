@@ -98,13 +98,32 @@ Q='{"kind":"站内查证","issuer":"","subject":"SEEKINK","topic":"电子纸模�
 "$F" "$R" discover "$DAY" "$Q" --offline
 ```
 
-首次先试直接链接与原文匹配。已有版本时优先重跑该站的程序。未能取得相关子页、真实缓存中有遗漏的提问词、编译或测试出错时，MoonFind 将具体缺口和现场样本写入 `origins/moonbit/tasks`，最多调用三次 MoonClaw 的 `research_session`。默认从 PATH 寻找 `research_session`，使用套件的 MoonGate 配置。MoonClaw 返回真实源码和正反样例。MoonFind 写入临时模块，生成白盒测试，并将失败诊断或遗漏资料反馈给下一次编写。已安装的版本重跑无需推理服务。
+首次先试直接链接与原文匹配。已有版本时优先重跑该站的程序。未能取得相关子页、独立复核在真实缓存中找到漏掉的相关资料、编译或测试出错时，MoonFind 将具体缺口和现场样本写入 `origins/moonbit/tasks`，最多调用三次 MoonClaw 的 `research_session`。默认从 PATH 寻找 `research_session`，使用套件的 MoonGate 配置。MoonClaw 返回真实源码和正反样例。MoonFind 写入临时模块，生成白盒测试，并将失败诊断或遗漏资料反馈给下一次编写。已安装的版本重跑无需推理服务。
 
-`collect(rows, terms, links, depth)` 返回可见行或站内链接的索引。模型不能添加依赖、构造下载请求或提交引文。MoonFind 使用 `moon test --target wasm-gc --wasm-policy policy.json` 和 `moonrun --policy policy.json`，拒绝文件、网络、环境和子进程权限。需要支持这些参数的 MoonBit 工具链。最多跟进九个实际页面，深度至多五层。试读要求子页正文命中问题词。先比较不同提问词覆盖数，再比较命中子页数，同分保留原版本。新版本须通过上版的所有回归样例。问题词命中无法判定研究结论。
+`collect(rows, terms, links, depth)` 返回可见行或站内链接的索引。模型不能添加依赖、构造下载请求或提交引文。MoonFind 使用 `moon test --target wasm-gc --wasm-policy policy.json` 和 `moonrun --policy policy.json`，拒绝文件、网络、环境和子进程权限。需要支持这些参数的 MoonBit 工具链。最多跟进九个实际页面，深度至多五层。试读要求子页正文命中问题词。优先比较复核员选出的原文覆盖，再考虑不同提问词和命中子页数，同分保留原版本。新版本须通过上版的所有回归样例。问题词命中无法判定研究结论。
 
 成功版本按内容摘要保存在 `origins/moonbit/versions` 中。相同日期和查询复用成功回执，换问题会重新编译、测试并试读。测试失败仅写任务记录，允许重试。离线模式仅重放已完成的查询。默认不发布原网页、模型会话与私有配置。
 
 [实际生成的示例](../fixtures/collectors/seekink/collect.mbt)及[十个回归用例](../fixtures/collectors/seekink/collect_wbtest.mbt)来自独立试跑，未嵌入通用检索逻辑。在 `fixtures/collectors/seekink` 下可独立运行上述测试命令。首版通过 6 例，重查发现工艺资料漏读，修订后通过 10 例，读到此前未引用的半年度总结。另启进程禁用会话程序，用已有页面和新问题复用该版本，含编译与测试耗时约 0.94 秒。该时间不含新网页下载和生成代码。
+
+## 项目查证
+
+从批复、备案号、项目名等问题出发。MoonTown、单机脚本均可直接调用。需要上述 MoonClaw 配置、MoonBit、curl、Poppler（pdftotext、pdftoppm）、Tesseract 及 chi_sim、eng 两个语言文件。用 `tesseract --list-langs` 查看，非默认目录可设置 `TESSDATA_PREFIX`。OCR 不可用时记录失败，保留文字层。
+
+```sh
+Q='{"kind":"项目查证","issuer":"688403","subject":"江苏汇成","topic":"扬环审批（2023）05-33号","terms":["05-33","扬环审批","江苏汇成","技术改造","测试机","建设地点","年产12万片","覆晶封装"]}'
+"$F" "$R" discover "$DAY" "$Q" > inspection.json
+jq '{task,history,inspection,failures}' inspection.json
+"$F" "$R" discover "$DAY" "$Q" --offline
+```
+
+- 用六位披露代码查巨潮索引。无结果时再查东方财富，同时复查本地校验通过的历史接口响应。按发行人及附件路径验证并保留两种 JSON 结构。复用工作区的结果可能多于空目录。可选的 `origins/references.json` 登记人工提供的政府网页，查询回执标注来源。
+- 以对应年报或首份材料为起点。保留物理页码、列间空格及跨行原文。每份最多八个相关文字窗口，另取至多两个无文字页做中文 OCR，首份文件额外抽取一页有文字的原件做对照。复查至多两个过往下载的原始附件，即使旧过滤器未引用它们。只检查样本，整卷扫描件可能漏页。空白或识别失败不表示没有相关事实。
+- 复核会话看原件样本，不看现有读取结果。它选正反例、提出缺口，可决定补查关键词、将前后文从各两行扩展到六行、重新检索接口和更换 OCR 版面模式。编程会话接收问题、缺口、其他样本和执行反馈。两边可能使用同一模型，相邻窗口也可能重叠。
+- MoonFind 调用 MoonClaw 编写 MoonBit 的 `collect` 与 `audit`。正常模式选正文和接口记录。诊断模式输入带 HIT、MISS 的原始窗口，尝试找回漏项。宿主再故意隐藏复核员选中的行，比较正常和人为漏读两次的净命中数（正例命中数减去反例误选数），取较低值。在通过正反例、旧版测试和漏读复测的候选中保留改进版。最多三次生成，失败草稿留给重试。新问题先试不超过三个已安装版本，按披露主体与主题记住表现最好的版本。旧版程序在复核服务不可用时仍可重测并运行。离线重放仅重放已保存的答案。
+- 程序只返回原行索引。宿主负责实际请求、原件哈希、PDF 解码、OCR 和页码，依照程序顺序再追至多四个附件。接口记录、识别片段和模型建议不进入引文。可复用的是文档选择与漏读诊断代码，新增接口协议、OCR 引擎、任意表格结构重建仍需宿主支持。
+
+[文档采集器样本](../fixtures/collectors/documents/collect.mbt)来自真实运行的 `2e9dfd2b` 版本，保留生成原样及四个样例。可在该目录运行 `moon test --target wasm-gc --wasm-policy policy.json`。本次在已有披露缓存上运行，公告接口首次请求失败，备用索引、历史索引及第二个检索词取得材料。复核员所选 6 个正例全部通过人为漏读复测。这批样例覆盖有限，不能从中推算总体召回率。
 
 ## 旧版行式采集器
 

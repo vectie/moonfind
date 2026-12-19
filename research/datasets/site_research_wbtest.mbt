@@ -134,17 +134,21 @@ test "generated selectors cannot supply host imports or omit a negative case" {
 }
 
 ///|
-test "a partial keyword hit does not hide recoverable evidence" {
+test "review detects a semantic miss even when every query term is already present" {
   let packet : Json = {
-    "documents": [{ "passages": [{ "text": "电子纸产线" }] }],
+    "documents": [{ "url": "A", "passages": [{ "text": "电子纸产线" }] }],
   }
-  let prior : Array[Json] = [
-    { "child": "A", "rows": ["生产线自动化"] },
-    { "child": "B", "rows": ["产线工艺"] },
-  ]
-  assert_eq(overlooked_pages(packet, prior, ["产线", "工艺", "设备"]), [
-    "工艺 B",
-  ])
+  let windows = [("A", "电子纸产线"), ("B", "激光定位工位")]
+  let review : Challenge = {
+    gap: "检查生产工位",
+    keep: [0, 1],
+    skip: [],
+    query: None,
+    rescan: None,
+    expand: None,
+    context: None,
+  }
+  assert_eq(missed_examples(packet, windows, review), ["B 激光定位工位"])
 }
 
 ///|

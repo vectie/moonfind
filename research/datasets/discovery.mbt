@@ -116,7 +116,8 @@ async fn remember(
 ///|
 fn check_request(q : Request) -> Unit raise {
   guard q.kind
-    is ("站内查证"
+    is ("项目查证"
+    | "站内查证"
     | "自编采集"
     | "页眉识别"
     | "原件追读"
@@ -204,7 +205,9 @@ pub async fn discover(
   // runtime or a failed draft must not freeze a failure as today's result.
   let mut pending : Json? = None
   let raw = shared_capture(feed, cache + "/packets", key, offline, async fn(_) {
-    let result = if q.kind == "站内查证" {
+    let result = if q.kind == "项目查证" {
+      material_research(root, epoch, q, claw_author)
+    } else if q.kind == "站内查证" {
       research_site(root, epoch, q, claw_author)
     } else if q.kind == "自编采集" {
       collector_packet(root, epoch, q, query)
@@ -215,7 +218,11 @@ pub async fn discover(
     } else {
       explore_documents(cache, dir, epoch, q)
     }
-    if q.kind == "站内查证" && result is { "documents": [], .. } {
+    if (
+        q.kind is ("项目查证" | "站内查证") &&
+        result is { "documents": [], .. }
+      ) ||
+      (q.kind == "项目查证" && result is { "error": _, .. }) {
       pending = Some(result)
       fail("No verified site answer")
     }
