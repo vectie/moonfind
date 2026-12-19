@@ -164,6 +164,10 @@ pub async fn discover(
   offline : Bool,
 ) -> Json {
   guard valid_date(epoch) else { fail("Invalid cache date") }
+  if query is { "kind": "自主研读", "subject": String(model), .. } {
+    let goal = if query is { "goal": String(s), .. } { s } else { "" }
+    return study(root, epoch, model, goal, offline, claw_author)
+  }
   if query is { "kind": "存量复查", "subject": String(model), .. } {
     return archive_review(root, epoch, model, offline, claw_author)
   }

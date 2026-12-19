@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-20 · Independent reading and source recovery
+
+A parsed index title is only a lead. Normalize plain HTTP search results before the HTTPS host check, then verify a public origin or record the failure. A program can hit the right lines while extracting the wrong fields. Measure both against a separate reading, keep entire pages back from development and report errors. Test each new function in isolation before combining it with its predecessor. A negative example for one event type may be a valid record of another. Whitespace at a line boundary must compare consistently in examples and citations.
+
 ## 2026-12-20 · Compare recovered schedules with original rows
 
 Page hits and group headings can leave every counted line unread. Keep historical excerpt matches separate from a replay with newly inferred terms. Exact schedule copies share a coverage denominator. Ignore incoming links, prior questions and reader hints when selecting a project from the archive. Narrow PDF columns can interleave unrelated cells within a project name, so use fragments only to retrieve and preserve the original passages.
