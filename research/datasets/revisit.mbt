@@ -75,6 +75,9 @@ fn model_pages(text : String) -> Array[Json] {
 /// let result = @datasets.revisit(root, { "files": [], "terms": [] })
 /// ```
 pub async fn revisit(root : String, query : Json) -> Json {
+  if query is { "focus": "facility-address", "terms": terms, .. } {
+    return facility_shelf(root, terms)
+  }
   guard query is { "files": Array(files), "terms": words, .. } &&
     files.length() <= 96 else {
     fail("Expected a filing shelf")

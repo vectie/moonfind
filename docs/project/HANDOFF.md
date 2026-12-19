@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-20 · Project names in disclosure search
+
+A joint venture circular can mention several other cities. For a facility query require a literal anchor in the body, rank operational reports ahead of incidental mentions and keep separate windows for capacity, process, progress and location. Location recovery works across the local disclosure cache. A listed office or the site of a utility subproject is insufficient to locate the fab.
+
 ## 2026-12-20 · Independent reading and source recovery
 
 A parsed index title is only a lead. Normalize plain HTTP search results before the HTTPS host check, then verify a public origin or record the failure. A program can hit the right lines while extracting the wrong fields. Measure both against a separate reading, keep entire pages back from development and report errors. Test each new function in isolation before combining it with its predecessor. A negative example for one event type may be a valid record of another. Whitespace at a line boundary must compare consistently in examples and citations.

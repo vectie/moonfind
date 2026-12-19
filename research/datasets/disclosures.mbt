@@ -320,7 +320,13 @@ pub async fn disclosures(
   let documents : Array[Json] = []
   let seen = Set([])
   let mut attempts = 0
-  for filing in rows {
+  let facilities = query is { "focus": "facility", .. }
+  let ranked = if facilities && topic {
+    facility_order(rows, form)
+  } else {
+    rows
+  }
+  for filing in ranked {
     if attempts >= 3 || documents.length() >= 2 {
       break
     }
@@ -337,7 +343,11 @@ pub async fn disclosures(
         continue
       }
     }
-    let slices = passages(text, terms)
+    let slices = if facilities {
+      facility_windows(text, if topic { form } else { "" }, terms)
+    } else {
+      passages(text, terms)
+    }
     if slices.is_empty() {
       continue
     }
