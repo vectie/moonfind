@@ -2,17 +2,31 @@
 package "vectie/moonfind/research/datasets"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
 
 // Values
+pub async fn collect_awards(String, String, String, Array[String], Int32, Bool) -> (Dataset, @json.Json)
+
 pub async fn inventory(String) -> Array[@json.Json]
 
 pub async fn load(String, String) -> Dataset
 
+pub fn reviewed_awards(String, @json.Json) -> Dataset raise
+
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Award {
+  supplier : String
+  address : String
+  amount : String
+  region : String
+  buyer : String
+}
+
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct Dataset {
   contract : String
@@ -27,6 +41,7 @@ pub fn Dataset::changes(Self, Self) -> @json.Json raise
 pub fn Dataset::lookup(Self, String) -> Row raise
 pub async fn Dataset::publish(Self, String) -> String
 pub fn Dataset::search(Self, String, String, Int32) -> @json.Json raise
+pub fn Dataset::suppliers(Self, String) -> Array[Row] raise
 pub fn Dataset::version(Self) -> String raise
 
 #derive(@json.FromJson, @json.ToJson)
@@ -49,6 +64,7 @@ pub(all) struct Row {
   excerpt : String
   sha256 : String
 }
+pub fn Row::award(Self) -> Award raise
 
 // Type aliases
 

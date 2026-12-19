@@ -163,7 +163,13 @@ pub fn Dataset::catalog(self : Dataset) -> Json raise {
     "as_of": self.as_of,
     "version": self.version(),
     "interfaces": interfaces,
-    "methods": ["lookup", "search"],
+    "methods": if self.feeds
+      .iter()
+      .all(f => f.kind is ("supplier_award" | "reviewed_award")) {
+      ["lookup", "search", "suppliers"]
+    } else {
+      ["lookup", "search"]
+    },
     "read_only": true,
   }
 }

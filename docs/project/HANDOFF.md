@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-19 · [National result notices](../DATASETS.md)
+
+Never restrict the index to Beijing when asking where a Changping supplier sold. Match the supplier field after reading the result notice. Publication province, buyer and agency addresses cannot supply that field. Unsupported layouts are coverage gaps. A reviewed CCGP card digest only binds its transcription.
+
 ## 2026-12-17 · [Versioned data interfaces](../DATASETS.md)
 
 The Changping consultation index is the feed root itself. Allow that exact URL during capture but require a child page for a record. An imported interface provides provenance only. Bind transport in the host and keep a frozen miss offline.

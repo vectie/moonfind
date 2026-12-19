@@ -1,5 +1,19 @@
 # MoonFind dataset registry
 
+## Reverse lookup by supplier locality
+
+```sh
+moon run cmd/dataset --target native -- "$STORE" collect-awards 2026-01-01 2026-12-19 1 刻蚀机 刻蚀系统 算电协同 数据中心供配电
+moon run cmd/dataset --target native -- "$STORE" "$VERSION" suppliers 北京市昌平区
+moon run cmd/dataset --target native -- "$STORE" reviewed-awards 2026-12-19 "$CARDS"
+```
+
+Use the version returned by the relevant collection. The [GGZY](https://www.ggzy.gov.cn/) adapter makes one national government procurement results query (0202) per title term for a selected page, then checks identity and publication date on each unique detail page. One to eight terms, pages 1–50, 420 ms between requests, captured responses cached by query and URL. A network error fails the run. Missing supplier pairs and unrecognized layouts appear as unsupported IDs. Save the coverage report alongside the digest. New collection dates or a fresh store allow a new fetch.
+
+The read method accepts an explicit Chinese administrative prefix such as 北京市昌平区. It compares the paired supplier address exclusively and keeps one observation per project and supplier, newest first. This is conservative for multi-lot awards and for project numbers reused by different owners. Results are notices, with no assurance of signed contract, payment or completeness. Missing amounts remain unknown. The search does not classify industries.
+
+The [example cards](https://github.com/vectie/moonbird/blob/main/docs/changping-awards-20261219.json) are normalized, manually reviewed single-award transcriptions from [CCGP](https://www.ccgp.gov.cn/). The reviewed interface binds the hash to the canonical card. The suppliers interface hashes the fetched page. Both support locality lookup. Keep raw captures private.
+
 A registry is a trusted private directory. The native [datasets package](../research/datasets) admits named, dated collections of source excerpts. A collection declares a scope and versioned interfaces. Each interface owns one record kind, a stable name, an adapter revision and an HTTPS path prefix. The host owns jurisdiction checks and access permissions. MoonFind validates identifiers, URL boundaries, publication dates, duplicate IDs and URLs, and source digest format. It indexes up to 2,000 records from 32 interfaces per version.
 
 ## Use from any checkout

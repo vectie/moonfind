@@ -1,5 +1,25 @@
 ///|
 async fn run(args : Array[String]) -> Json {
+  if args is [root, "collect-awards", start, end, page, .. terms] {
+    let (d, report) = @datasets.collect_awards(
+      root,
+      start,
+      end,
+      terms.to_owned(),
+      @string.parse_int(page),
+      false,
+    )
+    ignore(d.publish(root))
+    return report
+  }
+  if args is [root, "reviewed-awards", day, path] {
+    let d = @datasets.reviewed_awards(
+      day,
+      @json.parse(@fs.read_file(path).text(), reject_duplicate_keys=true),
+    )
+    ignore(d.publish(root))
+    return d.catalog()
+  }
   if args is [root, "list"] {
     return ToJson::to_json(@datasets.inventory(root))
   }
@@ -17,6 +37,8 @@ async fn run(args : Array[String]) -> Json {
   }
   let snapshot = @datasets.load(root, id)
   match args {
+    [_, _, "suppliers", locality] =>
+      ToJson::to_json(snapshot.suppliers(locality))
     [_, _, "changes", older] => snapshot.changes(@datasets.load(root, older))
     [_, _, "catalog"] => snapshot.catalog()
     [_, _, "lookup", key] => ToJson::to_json(snapshot.lookup(key))
