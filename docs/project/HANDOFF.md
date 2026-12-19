@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-19 · Procurement samples
+
+`award_page` and `collect_awards` share the index and detail cache. Use the listing for title comparisons and fetch only selected notices. The national platform returned HTTP success with application code 400 for a start date outside the rolling window. A failed query must stay distinguishable from a valid empty sample. Count project identifiers when several packages share a procurement.
+
 ## 2026-12-19 · [National result notices](../DATASETS.md)
 
 Never restrict the index to Beijing when asking where a Changping supplier sold. Match the supplier field after reading the result notice. Publication province, buyer and agency addresses cannot supply that field. Unsupported layouts are coverage gaps. A reviewed CCGP card digest only binds its transcription.

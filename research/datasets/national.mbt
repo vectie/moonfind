@@ -14,29 +14,39 @@ async fn public_read(args : Array[String]) -> String {
 }
 
 ///|
-/// Read one bounded national results page per title term. Cache both search
-/// responses and detail pages. Fail transport errors, count unsupported layouts.
-pub async fn collect_awards(
+/// Title index entries are useful for comparing samples before spending
+/// requests on detail pages. A listing alone does not identify a supplier.
+#derive(ToJson, FromJson)
+pub(all) struct AwardListing {
+  id : String
+  title : String
+  day : String
+  region : String
+  url : String
+}
+
+///|
+fn valid_title_term(term : String) -> Bool {
+  term.length() is (2..<=32) &&
+  term
+  .iter()
+  .all(c => c is ('一'..<='鿿' | 'A'..<='Z' | 'a'..<='z' | '0'..<='9'))
+}
+
+///|
+pub async fn award_page(
   root : String,
   start : String,
   end : String,
-  terms : Array[String],
+  term : String,
   page : Int32,
   frozen : Bool,
-) -> (Dataset, Json) {
+) -> (Array[AwardListing], Json) {
   guard valid_date(start) &&
     valid_date(end) &&
     start <= end &&
     page is (1..<=50) &&
-    terms.length() is (1..<=8) &&
-    terms
-    .iter()
-    .all(t => {
-      t.length() is (2..<=32) &&
-      t
-      .iter()
-      .all(c => c is ('一'..<='鿿' | 'A'..<='Z' | 'a'..<='z' | '0'..<='9'))
-    }) else {
+    valid_title_term(term) else {
     fail("Invalid national search bounds")
   }
   let feed = national_feed()
@@ -47,67 +57,113 @@ pub async fn collect_awards(
     prefix: "https://www.ggzy.gov.cn/information/pubTradingInfo/",
   }
   let cache = root + "/national"
-  let counts : Array[Json] = []
+  let records = []
+  let seen = Set([])
+  let params = "DEAL_CLASSIFY=02&DEAL_STAGE=0202&DEAL_TIME=06&TIMEBEGIN=\{start}&TIMEEND=\{end}&PAGENUMBER=\{page}"
+  let url = index.prefix + "getTradList"
+  let raw = index.capture(
+    cache,
+    url + "/" + digest(params + "|" + term),
+    frozen,
+    async fn(_) {
+      public_read([url, "-d", params, "--data-urlencode", "FINDTXT=" + term])
+    },
+  )
+  guard @json.parse(raw)
+    is {
+      "code": 200,
+      "data": { "total": total, "records": Array(rows), .. },
+      ..
+    } &&
+    rows.length() <= 50 else {
+    fail("Invalid national award index")
+  }
+  let count : Json = {
+    "term": term,
+    "total": total,
+    "returned": rows.length(),
+    "sha256": digest(raw),
+  }
+  for row in rows {
+    guard row
+      is {
+        "id": String(id),
+        "title": String(title),
+        "publishTime": String(day),
+        "provinceText": String(region),
+        "informationType": "0202",
+        "url": String(path),
+        ..
+      } &&
+      path.strip_prefix("/information/deal/html/a/") is Some(tail) &&
+      valid_date(day) &&
+      day >= start &&
+      day <= end else {
+      fail("Unrecognized national result")
+    }
+    let link = feed.prefix + tail.to_owned()
+    guard valid_award_url(link, id, day) else {
+      fail("Mismatched national detail")
+    }
+    if seen.contains(id) {
+      continue
+    }
+    seen.insert(id)
+    records.push(AwardListing::{ id, title, day, region, url: link, })
+  }
+  (records, count)
+}
+
+///|
+pub async fn AwardListing::read(
+  self : AwardListing,
+  root : String,
+  frozen : Bool,
+) -> String {
+  guard valid_award_url(self.url, self.id, self.day) else {
+    fail("Invalid result URL")
+  }
+  national_feed().capture(root + "/national", self.url, frozen, async fn(u) {
+    public_read([u])
+  })
+}
+
+///|
+pub fn AwardListing::parse(self : AwardListing, html : String) -> Row raise {
+  parse_award(html, self.id, self.title, self.day, self.url, self.region)
+}
+
+///|
+/// Read one bounded national results page per title term. Cache both search
+/// responses and detail pages. Fail transport errors, count unsupported layouts.
+pub async fn collect_awards(
+  root : String,
+  start : String,
+  end : String,
+  terms : Array[String],
+  page : Int32,
+  frozen : Bool,
+) -> (Dataset, Json) {
+  guard terms.length() is (1..<=8) && terms.iter().all(valid_title_term) else {
+    fail("Invalid national search bounds")
+  }
+  let feed = national_feed()
+  let counts = []
   let records = []
   let seen = Set([])
   let rejected : Array[String] = []
   for term in terms {
-    let params = "DEAL_CLASSIFY=02&DEAL_STAGE=0202&DEAL_TIME=06&TIMEBEGIN=\{start}&TIMEEND=\{end}&PAGENUMBER=\{page}"
-    let url = index.prefix + "getTradList"
-    let raw = index.capture(
-      cache,
-      url + "/" + digest(params + "|" + term),
-      frozen,
-      async fn(_) {
-        public_read([url, "-d", params, "--data-urlencode", "FINDTXT=" + term])
-      },
-    )
-    guard @json.parse(raw)
-      is {
-        "code": 200,
-        "data": { "total": total, "records": Array(rows), .. },
-        ..
-      } &&
-      rows.length() <= 50 else {
-      fail("Invalid national award index")
-    }
-    counts.push({
-      "term": term,
-      "total": total,
-      "returned": rows.length(),
-      "sha256": digest(raw),
-    })
-    for row in rows {
-      guard row
-        is {
-          "id": String(id),
-          "title": String(title),
-          "publishTime": String(day),
-          "provinceText": String(region),
-          "informationType": "0202",
-          "url": String(path),
-          ..
-        } &&
-        path.strip_prefix("/information/deal/html/a/") is Some(tail) &&
-        valid_date(day) &&
-        day >= start &&
-        day <= end else {
-        fail("Unrecognized national result")
-      }
-      let link = feed.prefix + tail.to_owned()
-      guard valid_award_url(link, id, day) else {
-        fail("Mismatched national detail")
-      }
-      if seen.contains(id) {
+    let (listings, count) = award_page(root, start, end, term, page, frozen)
+    counts.push(count)
+    for entry in listings {
+      if seen.contains(entry.id) {
         continue
       }
-      seen.insert(id)
-      let html = feed.capture(cache, link, frozen, async fn(u) {
-        public_read([u])
-      })
-      let award = parse_award(html, id, title, day, link, region) catch {
+      seen.insert(entry.id)
+      let html = entry.read(root, frozen)
+      let award = entry.parse(html) catch {
         _ => {
-          rejected.push(id)
+          rejected.push(entry.id)
           continue
         }
       }

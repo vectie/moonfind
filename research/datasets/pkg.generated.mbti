@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub async fn award_page(String, String, String, String, Int32, Bool) -> (Array[AwardListing], @json.Json)
+
 pub async fn collect_awards(String, String, String, Array[String], Int32, Bool) -> (Dataset, @json.Json)
 
 pub async fn inventory(String) -> Array[@json.Json]
@@ -26,6 +28,17 @@ pub(all) struct Award {
   region : String
   buyer : String
 }
+
+#derive(@json.FromJson, @json.ToJson)
+pub(all) struct AwardListing {
+  id : String
+  title : String
+  day : String
+  region : String
+  url : String
+}
+pub fn AwardListing::parse(Self, String) -> Row raise
+pub async fn AwardListing::read(Self, String, Bool) -> String
 
 #derive(@json.FromJson, @json.ToJson)
 pub(all) struct Dataset {
