@@ -33,7 +33,7 @@ fn directory_urls(
     { "code": 0, "data": { "list": Array(items), .. }, .. } =>
       for item in items {
         if item is { "url": String(u), "title": String(title), .. } &&
-          title.contains(q.subject) {
+          award_text("<span>" + title + "</span>").contains(q.subject) {
           let link = clean_link(u)
           if allowed(q.kind, co, link) && !urls.contains(link) {
             urls.push(link)

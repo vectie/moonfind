@@ -14,3 +14,19 @@ async test "disclosure reads can never leave a frozen cache" {
     }
   }
 }
+
+///|
+async test "a local revisit never follows an externally supplied path" {
+  let r = @datasets.revisit("/dev/null", { "files": [], "terms": [] })
+  assert_true(r is { "attempts": 0, "documents": [], .. })
+  try
+    @datasets.revisit("/dev/null", {
+      "files": [{ "url": "https://example.org/untrusted" }],
+      "terms": [],
+    })
+  catch {
+    _ => return
+  } noraise {
+    _ => fail("Expected a disclosure citation")
+  }
+}

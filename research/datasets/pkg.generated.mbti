@@ -23,6 +23,8 @@ pub async fn origins(String, String) -> @json.Json
 
 pub fn reviewed_awards(String, @json.Json) -> Dataset raise
 
+pub async fn revisit(String, @json.Json) -> @json.Json
+
 // Errors
 
 // Types and methods

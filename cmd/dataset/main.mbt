@@ -1,5 +1,8 @@
 ///|
 async fn run(args : Array[String]) -> Json {
+  if args is [root, "revisit", query] {
+    return @datasets.revisit(root, @json.parse(query))
+  }
   if args is [root, "discover", epoch, query, .. opts] {
     guard opts is ([] | ["--offline"]) else { fail("Expected [--offline]") }
     return @datasets.discover(root, epoch, @json.parse(query), !opts.is_empty())

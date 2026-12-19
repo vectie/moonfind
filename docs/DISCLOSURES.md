@@ -15,6 +15,23 @@ Q='{"issuer":"688605","form":"2025年年度报告","terms":["拓荆科技","腔�
 
 本地需要 curl 和 Poppler 的 pdftotext。日期用于区分索引缓存，不提供历史时点回放保证。重放要保留原始缓存。离线模式只读已有材料，缺失时返回错误或文件失败记录。
 
+## 重查原文
+
+`revisit` 只读 MoonFind 已缓存的披露正文。J 指向 MoonTown 的研究记录，R 指向配套的 find 目录，F 沿用上面的构建路径。
+
+```sh
+J="../moontown/.moontown/semiconductors/research.json"
+R="$(dirname "$J")/find"
+Q="$(jq -c '{files:([.notes[].evidence[]|select(.kind==null)|{code,issuer,title,date,url,digest}]|unique_by(.url)|.[:96]),terms:[]}' "$J")"
+"$F" "$R" revisit "$Q"
+Q="$(jq -c '{files:[.product.selection.evidence[0]+{near:186}],terms:["直销","电子标签驱动芯片"]}' "$J")"
+"$F" "$R" revisit "$Q"
+```
+
+每次最多传 96 份既有披露。核对缓存正文摘要后去重。缺文件或摘要不一致时记录在 failures 中，不按来历不明的网址下载。空词表按可能含具体型号的页面排序，最多返回 16 份文件。有词表时按正文匹配排序，最多返回 5 份文件。每份可带从 1 起算的 PDF 页号 near 补读相邻页，补充片段每页最多 1250 字。第二个例子使用 JD79657 研究中的直销跨页表，换产品时按其实际页号选取。
+
+## 披露查询
+
 - issuer 可填六位代码或披露简称。巨潮资讯返回的披露人必须匹配。代码查询没有对应记录或主索引读取失败时尝试东方财富。form 指定公告标题词，如 2025年年度报告。招股说明书等非年报可按发布年份筛选。
 - issuer 为空时，form 用作巨潮跨公司全文检索词，允许发现新的披露主体。terms 提供 1 至 8 个正文词，每个 2 至 32 字，优先放最有辨识力的词。不能传入任意抓取网址。
 - 返回 index、index_digest、query、epoch 与 matches，另列 attempts、failures 和 documents。每个文档包含代码、披露人、标题、日期、URL、抽取正文的 digest 与 passages。page 从 PDF 第 1 页起算，可能与印刷页码不同。
