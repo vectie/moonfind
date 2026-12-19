@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-20 · 企业资料与作者单位
+
+Crossref 的单位搜索会返回只含 Wafer 或城市名的无关机构，逐条检查作者单位与有区分度的机构词。并行访问搜索入口可能触发验证，同批次暂停该入口，保留直接目录和缓存，勿把读取失败当成无记录。
+
 ## 2026-12-19 · [Disclosure research](../DISCLOSURES.md)
 
 The filing index may match a counterparty mentioned in a title. Match the reporting issuer separately. Keep publication years distinct from fiscal years. Concurrent callers can share a capture, and identical text from two portals counts once.

@@ -1,5 +1,12 @@
 ///|
 async fn run(args : Array[String]) -> Json {
+  if args is [root, "discover", epoch, query, .. opts] {
+    guard opts is ([] | ["--offline"]) else { fail("Expected [--offline]") }
+    return @datasets.discover(root, epoch, @json.parse(query), !opts.is_empty())
+  }
+  if args is [root, "origins", .. words] {
+    return @datasets.origins(root, words.join(" "))
+  }
   if args is [root, "disclosures", epoch, query, .. opts] {
     guard opts is ([] | ["--offline"]) else { fail("Expected [--offline]") }
     return @datasets.disclosures(

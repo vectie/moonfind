@@ -13,9 +13,13 @@ pub async fn collect_awards(String, String, String, Array[String], Int32, Bool) 
 
 pub async fn disclosures(String, String, @json.Json, Bool) -> @json.Json
 
+pub async fn discover(String, String, @json.Json, Bool) -> @json.Json
+
 pub async fn inventory(String) -> Array[@json.Json]
 
 pub async fn load(String, String) -> Dataset
+
+pub async fn origins(String, String) -> @json.Json
 
 pub fn reviewed_awards(String, @json.Json) -> Dataset raise
 

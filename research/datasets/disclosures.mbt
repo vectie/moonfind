@@ -99,12 +99,17 @@ fn disclosure_pdf() -> Feed {
 }
 
 ///|
-async fn filing_text(url : String) -> String {
+async fn filing_text(url : String, pin? : String) -> String {
   @async.sleep(450)
-  let pdf = @shell.Cmd("curl", [
-    "--disable", "--proto", "=https", "--fail", "--silent", "--compressed", "--connect-timeout",
-    "6", "--max-time", "24", "--max-filesize", "24000000", url,
-  ]).output(max_output_bytes=24000000)
+  let pdf = @shell.Cmd(
+    "curl",
+    ["--disable", "--globoff"] +
+    (if pin is Some(p) { ["--resolve", p] } else { [] }) +
+    [
+      "--proto", "=https", "--fail", "--silent", "--compressed", "--connect-timeout",
+      "6", "--max-time", "24", "--max-filesize", "24000000", url,
+    ],
+  ).output(max_output_bytes=24000000)
   pdf.check()
   let bytes = pdf.stdout_bytes()
   guard bytes.has_prefix(b"%PDF-") else { fail("Expected PDF") }
@@ -304,7 +309,9 @@ pub async fn disclosures(
     }
     let link = feed.prefix + filing.path
     attempts += 1
-    let text = shared_capture(feed, cache, link, offline, filing_text) catch {
+    let text = shared_capture(feed, cache, link, offline, async fn(url) {
+      filing_text(url)
+    }) catch {
       _ => {
         failures.push(link)
         continue
