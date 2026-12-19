@@ -1,7 +1,7 @@
 ///|
 /// Keep cell and block boundaries. A text mention elsewhere cannot supply
 /// a missing column in the winning row.
-fn award_text(html : String) -> String {
+fn award_text(html : String, spaces~ : Bool = false) -> String {
   let b = StringBuilder()
   let mut skip = false
   for chunk in html.split("<") {
@@ -26,7 +26,7 @@ fn award_text(html : String) -> String {
       b.write_string("\n")
     }
     for c in chunk[i + 1:].iter() {
-      if !(c is (' ' | '\t' | '\n' | '\r' | '　' | '\u{a0}')) {
+      if spaces || !(c is (' ' | '\t' | '\n' | '\r' | '　' | '\u{a0}')) {
         b.write_char(c)
       }
     }

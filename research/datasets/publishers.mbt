@@ -158,8 +158,12 @@ fn public_ipv4(ip : String) -> Bool {
 
 ///|
 /// Resolve once, pin that address for TLS and do not follow redirects.
-/// The host comes from a public listing, never a model-provided URL.
-async fn site_read(url : String) -> String {
+/// The host comes from a public listing or search result, never a model-provided URL.
+async fn site_read(
+  url : String,
+  layout~ : Bool = false,
+  header_of? : String,
+) -> String {
   let host = host_of(url)
   guard !host.is_empty() else { fail("Not an HTTPS document") }
   let a = @socket.Addr::resolve(host, port=443, protocol=OnlyV4)
@@ -174,11 +178,13 @@ async fn site_read(url : String) -> String {
     url,
   ]
   if url.to_lower().has_suffix(".pdf") {
-    return filing_text(url, pin=host + ":443:" + ip)
+    return filing_text(url, pin=host + ":443:" + ip, layout~, header_of?)
   }
-  let raw = public_read(args)
-  guard raw.strip_suffix("\n200") is Some(html) &&
-    ![
+  let raw = public_read(["--no-fail"] + args)
+  guard raw.strip_suffix("\n200") is Some(html) else {
+    fail("HTTP " + raw[(raw.length() - 3).max(0):].to_owned())
+  }
+  guard ![
       "Just a moment...", "访问验证", "<title>安全验证", "<title>验证码",
     ].any(t => html.contains(t)) &&
     (html.contains("<html") || html.contains("<HTML") || html.contains("<body")) else {

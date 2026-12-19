@@ -99,7 +99,12 @@ fn disclosure_pdf() -> Feed {
 }
 
 ///|
-async fn filing_text(url : String, pin? : String) -> String {
+async fn filing_text(
+  url : String,
+  pin? : String,
+  layout~ : Bool = false,
+  header_of? : String,
+) -> String {
   @async.sleep(450)
   let pdf = @shell.Cmd(
     "curl",
@@ -119,6 +124,15 @@ async fn filing_text(url : String, pin? : String) -> String {
     stdin=Binary(bytes),
   ).output(timeout_ms=18000, max_output_bytes=12000000)
   read.check()
+  if header_of is Some(hash) {
+    guard digest(read.stdout()) == hash else { fail("PDF text has changed") }
+    return cover_header(bytes)
+  }
+  if layout {
+    let text = read.stdout()
+    guard text.trim().length() > 70 else { fail("No readable PDF text") }
+    return text
+  }
   let text = read
     .stdout()
     .replace_all(old=" ", new="")

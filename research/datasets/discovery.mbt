@@ -116,7 +116,10 @@ async fn remember(
 ///|
 fn check_request(q : Request) -> Unit raise {
   guard q.kind
-    is ("环评"
+    is ("页眉识别"
+    | "原件追读"
+    | "跨站查证"
+    | "环评"
     | "招投标"
     | "产品目录"
     | "客户认证"
@@ -167,14 +170,34 @@ pub async fn discover(
     revision: "v1",
     prefix: "https://www.so.com/",
   }
-  let key = feed.prefix + epoch + "/v2/" + digest(Json(q).stringify())
+  let previous = match query {
+    { "prior": Array(words), .. } if q.kind == "跨站查证" =>
+      [
+        for item in words[:words.length().min(5)] if item is String(s) &&
+        s.length() <= 104 => s
+      ]
+    _ => []
+  }
+  let key = feed.prefix +
+    epoch +
+    "/v2/" +
+    digest(Json(q).stringify() + previous.join("\n"))
   let dir = cache + "/sources/" + book_key(q)
   let raw = shared_capture(feed, cache + "/packets", key, offline, async fn(_) {
-    let result = explore_documents(cache, dir, epoch, q)
+    let result = if q.kind is ("原件追读" | "页眉识别") {
+      read_sections(root, q)
+    } else if q.kind == "跨站查证" {
+      cross_reference(cache, dir, epoch, q, previous)
+    } else {
+      explore_documents(cache, dir, epoch, q)
+    }
     result.stringify()
   })
   let result = @json.parse(raw)
-  if !offline && result is { "documents": Array(docs), .. } {
+  if !offline &&
+    q.kind != "原件追读" &&
+    q.kind != "页眉识别" &&
+    result is { "documents": Array(docs), .. } {
     for doc in docs {
       remember(dir, q, epoch, doc)
     }

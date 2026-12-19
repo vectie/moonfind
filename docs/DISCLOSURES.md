@@ -64,3 +64,18 @@ Q='{"kind":"产品目录","issuer":"688249","subject":"晶合集成","topic":"�
 - origins/sources 保存读过的材料，origins/pages 按批次缓存页面和索引，origins/packets 供同批次相同请求离线重放。换词时可重新匹配已读页面。
 - origins 可按机构、类型、标题或域名筛选。可把复核过的目录作为另一个研究目录的 origins/catalog.json。新查询在相同主体和类型下复用已知地址，并保留探索新站点的空间。目录不含正文，不能替代离线缓存。
 - reused 标记再次命中的网址。核对 digest、发布主体与具体事实后再判断是否有独立证据。failures 与 documents 可能同时非空。
+
+## 从型号反查独立资料
+
+保留登记官网的产品目录口径。需要查下游如何选用某个器件时，用以下三种 discover 请求。首次跨站查询需要联网。DAY、F 沿用上文，R 可指向 MoonTown 使用的 find 目录。
+
+```sh
+Q='{"kind":"跨站查证","issuer":"JD79657","subject":"JD79657","topic":"","terms":["电子纸模组","规格书","EPD","display module","200*384","module","datasheet","specification"]}'
+"$F" "$R" discover "$DAY" "$Q"
+"$F" "$R" discover "$DAY" "$Q" --offline
+"$F" "$R" origins JD79657
+```
+
+- 跨站查证将 subject 作为精确词，topic 可以留空。先用 Brave 公开搜索筛选候选，附加词效果差时回到精确词。可传 prior 数组，最多五条此前的检索词。索引缺失或结果过少时，用当日缓存换词重排。最多解析九条候选链接，尝试六个地址，每站至多两个。索引摘要和链接提示不进入 documents。trials 保留原文、正文未匹配、跳转和拒绝访问等状态。HTML 返回 403 或 429 后当天暂停该站。检索页面改版可能影响发现率。
+- 原件追读将 issuer 换为已读外部 PDF 的正文 digest，subject 填文件里的产品，terms 采用原文关键词。只从既有记录解析来源，在本地正文中重排章节，保留物理页码。用同一份 PDF 的另一页补充事实时，来源仍然只有一份。
+- 页眉识别沿用原件追读的输入。第一次需要重新读取该来源的 PDF，核对文字后用 pdftoppm 和 Tesseract 英文模型识别扉页顶部。识别结果仅提示可能的企业署名。缺工具、原件改变、没有可辨识的英文名称都可能失败。只保存短摘录和本地捕获记录。正式引用请核对扉页图像。
