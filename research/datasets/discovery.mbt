@@ -163,8 +163,11 @@ pub async fn discover(
   query : Json,
   offline : Bool,
 ) -> Json {
-  let q : Request = @json.from_json(query)
   guard valid_date(epoch) else { fail("Invalid cache date") }
+  if query is { "kind": "存量复查", "subject": String(model), .. } {
+    return archive_review(root, epoch, model, offline, claw_author)
+  }
+  let q : Request = @json.from_json(query)
   check_request(q)
   let cache = root + "/origins"
   let feed : Feed = {

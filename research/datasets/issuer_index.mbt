@@ -32,9 +32,11 @@ fn issuer_rows(
     }
     for c in codes {
       if c is { "stock_code": String(n), "short_name": String(issuer), .. } &&
-        n == code {
+        n.length() == 6 &&
+        digits(n) &&
+        (code.is_empty() || n == code) {
         files.push(Filing::{
-          code,
+          code: n,
           issuer,
           title: name,
           path: "H2_" + article + "_1.pdf",

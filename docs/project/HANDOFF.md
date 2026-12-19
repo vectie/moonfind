@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-20 · Compare recovered schedules with original rows
+
+Page hits and group headings can leave every counted line unread. Keep historical excerpt matches separate from a replay with newly inferred terms. Exact schedule copies share a coverage denominator. Ignore incoming links, prior questions and reader hints when selecting a project from the archive. Narrow PDF columns can interleave unrelated cells within a project name, so use fragments only to retrieve and preserve the original passages.
+
 ## 2026-12-20 · Keep document diagnostics independent
 
 An HTML row test can split a table across cells. Keep each document example in one window and require a literal expected substring. Warnings can bury the first failed sample. Feed the actual compiler or test error back, save unsuccessful drafts separately, and test older readers on the same withheld material before generating more code. Two concurrent questions may need different revisions. Test recognition with an image-only PDF and local chi_sim plus eng data.
