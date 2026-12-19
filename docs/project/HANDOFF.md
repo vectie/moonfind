@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-20 · Detect partial coverage before reusing a reader
+
+The first generated SEEKINK reader passed six tests but missed linked process evidence. Compare the question against captured child rows, retry through MoonClaw and include previous tests before promoting a replacement. Never freeze a failed development run in the daily answer cache. Use a toolchain supporting moon test --wasm-policy and moonrun --policy.
+
 ## 2026-12-20 · 复用未命中的子页
 
 中文厂商详情页常在图片后嵌套标题，多页共享同一段企业介绍。入口只读首段会让采集程序看不到真实措辞。诊断时优先返回不同页面的新行，允许按短词重看失败子页。只有实际执行成功的选段能进入 documents。

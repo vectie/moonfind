@@ -4,7 +4,8 @@ async test "new materials replay offline without filling a missing snapshot" {
   defer @fs.rmdir(root, recursive=true)
   for
     kind in [
-      "产品目录", "客户认证", "环评", "招投标", "专利", "论文",
+      "站内查证", "产品目录", "客户认证", "环评", "招投标", "专利",
+      "论文",
     ] {
     let q : Json = {
       "kind": kind,

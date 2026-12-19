@@ -116,7 +116,8 @@ async fn remember(
 ///|
 fn check_request(q : Request) -> Unit raise {
   guard q.kind
-    is ("自编采集"
+    is ("站内查证"
+    | "自编采集"
     | "页眉识别"
     | "原件追读"
     | "跨站查证"
@@ -199,8 +200,13 @@ pub async fn discover(
     prefix + digest(Json(q).stringify() + previous.join("\n"))
   }
   let dir = cache + "/sources/" + book_key(q)
+  // Keep failed development diagnostics in the task directory. A missing
+  // runtime or a failed draft must not freeze a failure as today's result.
+  let mut pending : Json? = None
   let raw = shared_capture(feed, cache + "/packets", key, offline, async fn(_) {
-    let result = if q.kind == "自编采集" {
+    let result = if q.kind == "站内查证" {
+      research_site(root, epoch, q, claw_author)
+    } else if q.kind == "自编采集" {
       collector_packet(root, epoch, q, query)
     } else if q.kind is ("原件追读" | "页眉识别") {
       read_sections(root, q)
@@ -209,8 +215,15 @@ pub async fn discover(
     } else {
       explore_documents(cache, dir, epoch, q)
     }
+    if q.kind == "站内查证" && result is { "documents": [], .. } {
+      pending = Some(result)
+      fail("No verified site answer")
+    }
     result.stringify()
-  })
+  }) catch {
+    _ if pending is Some(miss) => return miss
+    e => raise e
+  }
   let result = @json.parse(raw)
   if !offline &&
     q.kind != "原件追读" &&

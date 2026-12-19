@@ -199,6 +199,7 @@ async fn walk_reader(
   q : Request,
   seed : ReaderPage,
   rules : Array[Rule],
+  wasm? : String,
 ) -> Json {
   let samples = []
   let trials : Array[Json] = []
@@ -223,7 +224,12 @@ async fn walk_reader(
     )
     let links = reader_links(page.url, page.html)
     samples.push(sample_page(page, links, rows, q.terms, prior))
-    let picked = extract_rows(rules, rows, q.terms)
+    let picked = if wasm is Some(dir) {
+      let ids = select_indices(dir, rows, q.terms, false, page.depth)
+      ids[:ids.length().min(6)].map(i => redact_numbers(rows[i]))
+    } else {
+      extract_rows(rules, rows, q.terms)
+    }
     let url = page.url
     let host = host_of(url)
     trials.push({
@@ -256,16 +262,32 @@ async fn walk_reader(
       docs.push(doc)
       matches += picked.length()
     }
-    for r in rules {
-      if visited.length() >= 7 {
-        break
+    let next = []
+    if wasm is Some(dir) {
+      if page.depth < 5 && visited.length() < 10 {
+        let anchors = links.map(l => l.1 + " " + l.0)
+        for index in select_indices(dir, anchors, q.terms, true, page.depth) {
+          let dest = links[index].0
+          if !visited.contains(dest) && visited.length() < 10 {
+            visited.insert(dest)
+            next.push(dest)
+          }
+        }
       }
-      guard r.op == "follow" &&
-        r.a == page.depth + 1 &&
-        next_link(r, links, visited) is Some(dest) else {
-        continue
+    } else {
+      for r in rules {
+        if visited.length() >= 7 {
+          break
+        }
+        if r.op == "follow" &&
+          r.a == page.depth + 1 &&
+          next_link(r, links, visited) is Some(dest) {
+          visited.insert(dest)
+          next.push(dest)
+        }
       }
-      visited.insert(dest)
+    }
+    for dest in next {
       let raw = linked_html(cache, day, dest) catch {
         e => {
           let msg = e.to_string()
@@ -416,5 +438,6 @@ pub async fn collectors(root : String, term : String) -> Json {
       }
     }
   }
+  list_moonbit(root, term, rows)
   Json(rows)
 }

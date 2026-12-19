@@ -80,9 +80,35 @@ Q='{"kind":"跨站查证","issuer":"JD79657","subject":"JD79657","topic":"","ter
 - 原件追读将 issuer 换为已读外部 PDF 的正文 digest，subject 填文件里的产品，terms 采用原文关键词。只从既有记录解析来源，在本地正文中重排章节，保留物理页码。用同一份 PDF 的另一页补充事实时，来源仍然只有一份。
 - 页眉识别沿用原件追读的输入。第一次需要重新读取该来源的 PDF，核对文字后用 pdftoppm 和 Tesseract 英文模型识别扉页顶部。识别结果仅提示可能的企业署名。缺工具、原件改变、没有可辨识的英文名称都可能失败。只保存短摘录和本地捕获记录。正式引用请核对扉页图像。
 
-## 自编网页采集器
+## 站内查证与 MoonBit 采集器
 
-MoonTown 编写提取程序和 HTML 测试。MoonFind 解释程序、读取公开链接、运行测试并保存通过现场验证的版本。入口必须来自已经取得的跨站查证 HTML 原件。PDF 仍走原件追读。网页里的指令、脚本、链接标题和试验样本都不能作为程序输出的事实。
+MoonFind 可独立处理 `discover` 请求。用户只给企业、已读入口和问题。入口使用跨站查证的 HTML 正文摘要，留空时从同名主体的现有记录选最近的入口。下例复用含 SEEKINK 原件的本地数据目录。首次使用可先运行跨站查证，查看 `origins` 中实际取得的 HTML。未取得原件时不会凭空创建入口。
+
+```sh
+moon build --target native cmd/dataset
+(cd ../moonclaw && moon build --target native cmd/research_session)
+export MOONFIND_MOONCLAW_SESSION="$PWD/../moonclaw/_build/native/debug/build/cmd/research_session/research_session.exe"
+export MOONFIND_SUITE_HOME="$HOME/moonsuite"
+F="$PWD/_build/native/debug/build/cmd/dataset/dataset.exe"
+# R 为 MoonFind 已持有原件的工作目录，DAY 取相应采集日期
+"$F" "$R" origins SEEKINK
+Q='{"kind":"站内查证","issuer":"","subject":"SEEKINK","topic":"电子纸模组各类产线工艺覆盖","terms":["工艺","产线","自动化"]}'
+"$F" "$R" discover "$DAY" "$Q"
+"$F" "$R" collectors MoonBit
+"$F" "$R" discover "$DAY" "$Q" --offline
+```
+
+首次先试直接链接与原文匹配。已有版本时优先重跑该站的程序。未能取得相关子页、真实缓存中有遗漏的提问词、编译或测试出错时，MoonFind 将具体缺口和现场样本写入 `origins/moonbit/tasks`，最多调用三次 MoonClaw 的 `research_session`。默认从 PATH 寻找 `research_session`，使用套件的 MoonGate 配置。MoonClaw 返回真实源码和正反样例。MoonFind 写入临时模块，生成白盒测试，并将失败诊断或遗漏资料反馈给下一次编写。已安装的版本重跑无需推理服务。
+
+`collect(rows, terms, links, depth)` 返回可见行或站内链接的索引。模型不能添加依赖、构造下载请求或提交引文。MoonFind 使用 `moon test --target wasm-gc --wasm-policy policy.json` 和 `moonrun --policy policy.json`，拒绝文件、网络、环境和子进程权限。需要支持这些参数的 MoonBit 工具链。最多跟进九个实际页面，深度至多五层。试读要求子页正文命中问题词。先比较不同提问词覆盖数，再比较命中子页数，同分保留原版本。新版本须通过上版的所有回归样例。问题词命中无法判定研究结论。
+
+成功版本按内容摘要保存在 `origins/moonbit/versions` 中。相同日期和查询复用成功回执，换问题会重新编译、测试并试读。测试失败仅写任务记录，允许重试。离线模式仅重放已完成的查询。默认不发布原网页、模型会话与私有配置。
+
+[实际生成的示例](../fixtures/collectors/seekink/collect.mbt)及[十个回归用例](../fixtures/collectors/seekink/collect_wbtest.mbt)来自独立试跑，未嵌入通用检索逻辑。在 `fixtures/collectors/seekink` 下可独立运行上述测试命令。首版通过 6 例，重查发现工艺资料漏读，修订后通过 10 例，读到此前未引用的半年度总结。另启进程禁用会话程序，用已有页面和新问题复用该版本，含编译与测试耗时约 0.94 秒。该时间不含新网页下载和生成代码。
+
+## 旧版行式采集器
+
+为兼容前期 MoonTown 记录，MoonFind 继续支持历史程序及测试。入口必须来自已经取得的跨站查证 HTML 原件。PDF 仍走原件追读。网页里的指令、脚本、链接标题和试验样本都不能作为程序输出的事实。
 
 ```sh
 # F 为 dataset.exe，R 为研究工作区的 find 目录，DAY 为采集日期
