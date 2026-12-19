@@ -21,3 +21,10 @@ async test "new materials replay offline without filling a missing snapshot" {
   }
   assert_true(@datasets.origins(root, "") is [])
 }
+
+///|
+async test "a new collector registry is empty and never calls a publisher" {
+  let root = @fs.tmpdir(prefix="fresh-collectors")
+  defer @fs.rmdir(root, recursive=true)
+  assert_true(@datasets.collectors(root, "") is [])
+}

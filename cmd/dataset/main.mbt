@@ -7,6 +7,9 @@ async fn run(args : Array[String]) -> Json {
     guard opts is ([] | ["--offline"]) else { fail("Expected [--offline]") }
     return @datasets.discover(root, epoch, @json.parse(query), !opts.is_empty())
   }
+  if args is [root, "collectors", .. words] {
+    return @datasets.collectors(root, words.join(" "))
+  }
   if args is [root, "origins", .. words] {
     return @datasets.origins(root, words.join(" "))
   }

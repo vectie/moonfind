@@ -116,7 +116,8 @@ async fn remember(
 ///|
 fn check_request(q : Request) -> Unit raise {
   guard q.kind
-    is ("页眉识别"
+    is ("自编采集"
+    | "页眉识别"
     | "原件追读"
     | "跨站查证"
     | "环评"
@@ -178,13 +179,30 @@ pub async fn discover(
       ]
     _ => []
   }
-  let key = feed.prefix +
-    epoch +
-    "/v2/" +
-    digest(Json(q).stringify() + previous.join("\n"))
+  let prefix = feed.prefix + epoch + "/v2/"
+  let key = if q.kind == "自编采集" {
+    // Earlier live trials have a different sampling algorithm. Only offline
+    // replay can select an old packet. Never use it for a new evaluation.
+    let input = query.stringify()
+    let mut key = prefix + digest("reader3:" + input)
+    if offline && !@fs.exists(cache + "/packets/" + digest(key) + ".sha256") {
+      for legacy in ["reader2:", ""] {
+        let older = prefix + digest(legacy + input)
+        if @fs.exists(cache + "/packets/" + digest(older) + ".sha256") {
+          key = older
+          break
+        }
+      }
+    }
+    key
+  } else {
+    prefix + digest(Json(q).stringify() + previous.join("\n"))
+  }
   let dir = cache + "/sources/" + book_key(q)
   let raw = shared_capture(feed, cache + "/packets", key, offline, async fn(_) {
-    let result = if q.kind is ("原件追读" | "页眉识别") {
+    let result = if q.kind == "自编采集" {
+      collector_packet(root, epoch, q, query)
+    } else if q.kind is ("原件追读" | "页眉识别") {
       read_sections(root, q)
     } else if q.kind == "跨站查证" {
       cross_reference(cache, dir, epoch, q, previous)

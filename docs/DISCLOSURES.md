@@ -79,3 +79,32 @@ Q='{"kind":"跨站查证","issuer":"JD79657","subject":"JD79657","topic":"","ter
 - 跨站查证将 subject 作为精确词，topic 可以留空。先用 Brave 公开搜索筛选候选，附加词效果差时回到精确词。可传 prior 数组，最多五条此前的检索词。索引缺失或结果过少时，用当日缓存换词重排。最多解析九条候选链接，尝试六个地址，每站至多两个。索引摘要和链接提示不进入 documents。trials 保留原文、正文未匹配、跳转和拒绝访问等状态。HTML 返回 403 或 429 后当天暂停该站。检索页面改版可能影响发现率。
 - 原件追读将 issuer 换为已读外部 PDF 的正文 digest，subject 填文件里的产品，terms 采用原文关键词。只从既有记录解析来源，在本地正文中重排章节，保留物理页码。用同一份 PDF 的另一页补充事实时，来源仍然只有一份。
 - 页眉识别沿用原件追读的输入。第一次需要重新读取该来源的 PDF，核对文字后用 pdftoppm 和 Tesseract 英文模型识别扉页顶部。识别结果仅提示可能的企业署名。缺工具、原件改变、没有可辨识的英文名称都可能失败。只保存短摘录和本地捕获记录。正式引用请核对扉页图像。
+
+## 自编网页采集器
+
+MoonTown 编写提取程序和 HTML 测试。MoonFind 解释程序、读取公开链接、运行测试并保存通过现场验证的版本。入口必须来自已经取得的跨站查证 HTML 原件。PDF 仍走原件追读。网页里的指令、脚本、链接标题和试验样本都不能作为程序输出的事实。
+
+```sh
+# F 为 dataset.exe，R 为研究工作区的 find 目录，DAY 为采集日期
+"$F" "$R" collectors
+"$F" "$R" collectors 车间
+# J 指向同一工作区的 research.json。重放第 24 轮已选中的版本
+Q=$(jq -c '.product.steps[] | select(.round==24 and .plan.kind=="自编采集") | .checks[0].details.request' "$J")
+"$F" "$R" discover "$DAY" "$Q" --offline
+# 给已安装版本一个新问题
+ID=$(jq -r '.product.steps[] | select(.round==24 and .plan.kind=="自编采集") | .checks[0].details.collector.revision' "$J")
+NEXT=$(jq -c --arg rev "$ID" 'del(.program,.parent) | .revision=$rev | .terms=["产线","设备"]' <<<"$Q")
+"$F" "$R" discover "$DAY" "$NEXT"
+```
+
+`discover` 的 kind 取自编采集，issuer 填已获取网页的正文 digest，subject 填调查对象，topic 可以为空。只传基础字段返回页样本和链接。附加 program 对象后执行编译、样例测试和真实页面测试。修订时用 parent 指明要保留测试的旧版本。已有程序用 revision 指明版本。另一工作区已取得同一入口但没有已安装版本时，可同时传 restore，值为导出的 program，校验版本并重新跑测试。查询试验历史在 MoonTown 工作区保存，--offline 仅重放有完整记录的相同请求。
+
+program.code 是指令数组。模式按不区分英文大小写的字面片段匹配，竖线表示备选，& 表示同一行同时出现。程序不能指定任意地址、拼接接口、执行系统命令或生成引文。
+
+| 指令 | 作用 |
+| --- | --- |
+| `follow 1 工厂\|factory` | 在入口的锚文本或链接中按顺序选择一个未访问地址。深度 1 到 5，至多 6 个子页。只跟随站内链接和页面明确链接的同品牌中文站。 |
+| `skip 招聘` | 丢弃干扰行，邻文窗口遇此行停止。 |
+| `emit 1 0 车间&设备` | 复制同一行包含两个词的原文及前一行，各方向可取 0 到 3 行。 |
+
+program.tests 是含 html 与 expect 的对象数组。expect 非空时校验输出包含该原文，空串表示不应有输出。正反例都要有。升级必须重过旧例，且真实子页至少一页能抽出内容。测试通过只表明程序可运行。仍要检查命中是否为页眉、跨页重复或与调查对象无关。失败时 samples 和 cached 可用于诊断，不会进入 documents。通过的程序与测试按版本保存在 origins/collectors 中，不覆盖旧版本。
