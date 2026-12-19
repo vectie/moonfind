@@ -1,5 +1,14 @@
 ///|
 async fn run(args : Array[String]) -> Json {
+  if args is [root, "disclosures", epoch, query, .. opts] {
+    guard opts is ([] | ["--offline"]) else { fail("Expected [--offline]") }
+    return @datasets.disclosures(
+      root,
+      epoch,
+      @json.parse(query),
+      !opts.is_empty(),
+    )
+  }
   if args is [root, "collect-awards", start, end, page, .. terms] {
     let (d, report) = @datasets.collect_awards(
       root,

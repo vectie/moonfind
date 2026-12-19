@@ -11,6 +11,8 @@ pub async fn award_page(String, String, String, String, Int32, Bool) -> (Array[A
 
 pub async fn collect_awards(String, String, String, Array[String], Int32, Bool) -> (Dataset, @json.Json)
 
+pub async fn disclosures(String, String, @json.Json, Bool) -> @json.Json
+
 pub async fn inventory(String) -> Array[@json.Json]
 
 pub async fn load(String, String) -> Dataset

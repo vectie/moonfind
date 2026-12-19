@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-19 · [Disclosure research](../DISCLOSURES.md)
+
+The filing index may match a counterparty mentioned in a title. Match the reporting issuer separately. Keep publication years distinct from fiscal years. Concurrent callers can share a capture, and identical text from two portals counts once.
+
 ## 2026-12-19 · Procurement samples
 
 `award_page` and `collect_awards` share the index and detail cache. Use the listing for title comparisons and fetch only selected notices. The national platform returned HTTP success with application code 400 for a start date outside the rolling window. A failed query must stay distinguishable from a valid empty sample. Count project identifiers when several packages share a procurement.
