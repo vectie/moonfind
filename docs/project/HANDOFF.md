@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-26 · Mirrored filings
+
+Two disclosure IDs returned identical text for page 24 in a collection. Keep both index links eligible until download. Deduplicate returned passages by the text digest and physical page, matching the caller's evidence key.
+
 ## 2026-12-26 · [批量查证](../DISCLOSURES.md#批量查证)
 
 The disclosure API can split a proposed search phrase across fields. Ask the planner to select a channel and a short name. Keep previews for choosing downloads only. On the original PDF let the examiner's expansions reach additional pages. A successful compile may still fail a generated example or a masked omission. Keep the last passing version and preserve the individual feedback in the task history. Compare model-generated programs on held-out samples before using them on the rest of a collection.

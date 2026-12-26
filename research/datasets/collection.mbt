@@ -25,7 +25,9 @@ fn interleave(
     for group in groups {
       if group.get(i) is Some(m) {
         done = false
-        let id = m.url + ":" + m.page.to_string()
+        // Several URLs can expose the same physical filing. API candidates
+        // on the other hand all share their index digest until downloaded.
+        let id = if m.kind == "API" { m.url } else { collection_key(m) }
         if !seen.contains(id) && out.length() < limit {
           out.push(m)
           seen.insert(id)

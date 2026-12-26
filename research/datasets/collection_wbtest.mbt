@@ -1,4 +1,17 @@
 ///|
+test "a mirrored PDF shares one page slot while distinct index links remain eligible" {
+  let a = { ..trial_volume().source, page: 24, }
+  let b = { ..a, url: "https://example.org/other.pdf", }
+  let pages = interleave([[a, b, { ..b, page: 25, }]], 2)
+  assert_eq(pages.map(m => m.page), [24, 25])
+  let urls = interleave(
+    [[{ ..a, kind: "API", page: 0, }, { ..b, kind: "API", page: 0, }]],
+    2,
+  )
+  assert_eq(urls.map(m => m.url), [a.url, b.url])
+}
+
+///|
 test "full-text suggestions are bounded and cannot supply links or change the document route" {
   let q = inspection_query()
   let input : CollectionInput = {
