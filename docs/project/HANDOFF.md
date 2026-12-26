@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-26 · Public project notices and issuer search
+
+An index may split the company name across unrelated sentences. In facility retries, rank continuous names after removing index highlighting and still require the original PDF passage. Local notices sometimes use single-quoted relative attachment paths. Prefer a PDF whose link names the project and preserve its own source and page. A generic construction handover can describe steam or electricity works. Keep it out of environmental acceptance searches.
+
 ## 2026-12-20 · Project names in disclosure search
 
 A joint venture circular can mention several other cities. For a facility query require a literal anchor in the body, rank operational reports ahead of incidental mentions and keep separate windows for capacity, process, progress and location. Location recovery works across the local disclosure cache. A listed office or the site of a utility subproject is insufficient to locate the fab.

@@ -3,6 +3,7 @@ priv struct Filing {
   code : String
   issuer : String
   title : String
+  preview : String
   path : String
   date : String
 }
@@ -80,6 +81,11 @@ fn filing_list(
       code,
       issuer: label,
       title,
+      preview: if row is { "announcementContent": String(s), .. } {
+        unmark(s).replace_all(old=" ", new="")
+      } else {
+        ""
+      },
       path,
       date: day.to_owned(),
     })
@@ -320,9 +326,10 @@ pub async fn disclosures(
   let documents : Array[Json] = []
   let seen = Set([])
   let mut attempts = 0
-  let facilities = query is { "focus": "facility", .. }
+  let retry = query is { "focus": "facility-retry", .. } && topic
+  let facilities = retry || query is { "focus": "facility", .. }
   let ranked = if facilities && topic {
-    facility_order(rows, form)
+    facility_order(rows, form, retry~)
   } else {
     rows
   }

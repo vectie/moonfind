@@ -70,6 +70,9 @@ fn page_record(q : Request, co : Company, raw : String, url : String) -> Json? {
   let subject = q.subject
   let marker = match q.kind {
     "环评" => ["环境影响", "环评", "环保验收", "建设项目环境"]
+    "环保验收" =>
+      ["环境保护验收", "环保验收", "环保设施验收"]
+    "排污许可" => ["排污许可", "排污登记"]
     "招投标" =>
       [
         "招标", "中标", "采购公告", "采购结果", "成交公告", "投标人",
@@ -124,19 +127,23 @@ fn page_record(q : Request, co : Company, raw : String, url : String) -> Json? {
   let parts = if pdf {
     passages(text, keys)
   } else {
-    // Keep the matching paragraph or row, not the site's first navigation hit.
+    // Repeated titles and publication metadata can consume the entire short
+    // window. Give a project reader room for the body following the heading.
+    let project = q.kind is ("环评" | "环保验收" | "排污许可")
+    let reach = if project { 1150 } else { 260 }
     let windows : Array[(Int32, String)] = []
     for term in keys {
       let mut start = 0
       for _ in 0..<12 {
         guard compact[start:].find(term) is Some(p) else { break }
         let pos = p + start
-        let w = compact[(pos - 90).max(0):(pos + 260).min(compact.length())].to_owned()
+        let w = compact[(pos - 90).max(0):(pos + reach).min(compact.length())].to_owned()
         start = pos + term.length()
         if !corporate && !w.contains(subject) {
           continue
         }
-        if q.kind is ("专利" | "客户认证") &&
+        if q.kind
+          is ("专利" | "客户认证" | "环保验收" | "排污许可") &&
           !marker.any(t => w.contains(t)) {
           continue
         }
@@ -154,6 +161,9 @@ fn page_record(q : Request, co : Company, raw : String, url : String) -> Json? {
         }
         if w.contains("项目") || w.contains("参数") || w.contains("型号") {
           score += 1
+        }
+        if project && term == subject {
+          score += 3
         }
         windows.push((score, w))
       }

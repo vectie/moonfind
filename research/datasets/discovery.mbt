@@ -123,6 +123,8 @@ fn check_request(q : Request) -> Unit raise {
     | "原件追读"
     | "跨站查证"
     | "环评"
+    | "环保验收"
+    | "排污许可"
     | "招投标"
     | "产品目录"
     | "客户认证"
@@ -372,6 +374,8 @@ async fn explore_documents(
       }
       let topic = match q.kind {
         "环评" => "环境影响"
+        "环保验收" => "竣工环境保护验收"
+        "排污许可" => "排污许可证"
         "招投标" => "招标"
         "客户认证" => "客户验证"
         "专利" => "专利"
@@ -466,9 +470,9 @@ async fn explore_documents(
             pdf => order.insert(i, pdf)
           }
         }
-        if q.kind is ("环评" | "招投标") &&
+        if q.kind is ("环评" | "环保验收" | "排污许可" | "招投标") &&
           !u.to_lower().has_suffix(".pdf") {
-          for pdf in supplements(raw, u) {
+          for pdf in supplements(raw, u, subject=q.subject).rev() {
             if !order.contains(pdf) {
               order.insert(i, pdf)
             }

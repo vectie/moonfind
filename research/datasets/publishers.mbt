@@ -131,7 +131,7 @@ fn allowed(kind : String, company : Company, url : String) -> Bool {
       h.has_suffix(".gov.cn") ||
       h == "finance.sina.com.cn" ||
       url.has_prefix("https://cj.sina.com.cn/articles/view/")
-    "环评" => h.has_suffix(".gov.cn")
+    "环评" | "环保验收" | "排污许可" => h.has_suffix(".gov.cn")
     "招投标" =>
       h.has_suffix(".gov.cn") ||
       h.has_suffix(".edu.cn") ||
@@ -288,6 +288,8 @@ fn links(
       [
         "产品", "工艺", "平台", "service", "product", "platform", "technology",
       ]
+    } else if q.kind is ("环评" | "环保验收" | "排污许可") {
+      [q.subject, "建设地点", "环境影响", "验收", "排污许可"]
     } else {
       [
         "认证", "验证", "客户", "资质", "荣誉", "质量", "quality", "certif",
@@ -315,15 +317,28 @@ fn links(
 ///|
 /// Follow direct public PDF links on the issuer's origin, never form
 /// actions, JavaScript downloads or cross-site redirects.
-fn supplements(html : String, parent : String) -> Array[String] {
+fn supplements(
+  html : String,
+  parent : String,
+  subject~ : String = "",
+) -> Array[String] {
   let origin = "https://" + host_of(parent)
+  let ranked = []
   let out = []
   guard parent.rev_find("/") is Some(pos) else { return [] }
-  for chunk in html.split("<a ") {
+  for chunk in without_comments(html).split("<a ").drop(1) {
     guard chunk.find(">") is Some(stop) else { continue }
-    let raw = between(chunk[:stop].to_owned(), "href=\"", "\"")
+    let tag = " " + chunk[:stop].to_owned()
+    let double = between(tag, " href=\"", "\"")
+    let href = if double.is_empty() {
+      between(tag, " href='", "'")
+    } else {
+      double
+    }
+    let raw = href.strip_prefix("./").unwrap_or(href[:]).to_owned()
     guard raw.to_lower().has_suffix(".pdf") &&
       !raw.contains("?") &&
+      !raw.contains("../") &&
       !raw.has_prefix("//") else {
       continue
     }
@@ -334,12 +349,26 @@ fn supplements(html : String, parent : String) -> Array[String] {
     } else {
       parent[:pos + 1].to_owned() + raw
     }
-    if host_of(u) == host_of(parent) && !out.contains(u) {
-      out.push(u)
+    if host_of(u) == host_of(parent) {
+      let label = chunk[:(stop + 100).min(chunk.length())]
+      if !subject.is_empty() && label.contains(subject) {
+        ranked.push(u)
+      } else {
+        out.push(u)
+      }
     }
-    if out.length() >= 2 {
+    if ranked.length() + out.length() >= 100 {
       break
     }
   }
-  out
+  let selected = []
+  for u in ranked + out {
+    if !selected.contains(u) {
+      selected.push(u)
+    }
+    if selected.length() == 2 {
+      break
+    }
+  }
+  selected
 }

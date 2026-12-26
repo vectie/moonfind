@@ -35,6 +35,7 @@ test "operating documents have priority without excluding planned projects" {
     code: "100001",
     issuer: "甲公司",
     title: "与乙厂关联交易",
+    preview: "",
     path: "a",
     date: "2026-04-27",
   }
@@ -43,6 +44,47 @@ test "operating documents have priority without excluding planned projects" {
   assert_eq(facility_order([a, c, b], "乙厂").map(x => x.path), [
     "b", "c", "a",
   ])
+}
+
+///|
+test "index fragments guide recovery, but only literal PDF occurrences can supply evidence" {
+  let raw =
+    #|{"announcements":[
+    #|{"secCode":"600001","secName":"长江","announcementTitle":"生产线项目投产公告","adjunctUrl":"finalpage/2025-01-01/11.PDF","announcementId":"11","announcementContent":"<em>长江</em>公司的资金<em>存储</em>账户"},
+    #|{"secCode":"600002","secName":"晶圆","announcementTitle":"2024年年度报告","adjunctUrl":"finalpage/2025-01-02/12.PDF","announcementId":"12","announcementContent":"<em>长江</em> <em>存储</em>晶圆生产线投产"},
+    #|{"secCode":"600003","secName":"甲厂","announcementTitle":"会议","adjunctUrl":"finalpage/2025-01-03/13.PDF","announcementId":"13","announcementContent":null}]}
+  let rows = filing_list(raw, "", "")
+  assert_eq(rows.length(), 3)
+  assert_eq(facility_order(rows, "长江存储")[0].code, "600002")
+  assert_eq(facility_order(rows, "长江存储", retry=true).map(f => f.code), [
+    "600002",
+  ])
+  assert_true(
+    facility_windows("其他晶圆生产线已投产", "长江存储", [
+      "投产",
+    ]).is_empty(),
+  )
+}
+
+///|
+test "a progress reread binds milestones to a named page and preserves risk wording" {
+  let results = operating_pages(
+    [
+      "甲厂新建8英寸生产线。",
+      "其他生产线已投产",
+      "股东甲厂" +
+      "无关".repeat(230) +
+      "甲\n厂规划年产十万片，已进入风险量产阶段。",
+    ],
+    ["甲厂"],
+  )
+  assert_eq(results.length(), 1)
+  assert_eq(results[0].1, 3)
+  assert_true(
+    results[0].2.contains(
+      "甲厂规划年产十万片，已进入风险量产阶段",
+    ),
+  )
 }
 
 ///|

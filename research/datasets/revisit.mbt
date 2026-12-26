@@ -78,6 +78,9 @@ pub async fn revisit(root : String, query : Json) -> Json {
   if query is { "focus": "facility-address", "terms": terms, .. } {
     return facility_shelf(root, terms)
   }
+  if query is { "focus": "facility-operations", "terms": terms, .. } {
+    return facility_shelf(root, terms, operations=true)
+  }
   guard query is { "files": Array(files), "terms": words, .. } &&
     files.length() <= 96 else {
     fail("Expected a filing shelf")

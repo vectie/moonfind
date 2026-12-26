@@ -39,6 +39,7 @@ fn issuer_rows(
           code: n,
           issuer,
           title: name,
+          preview: "",
           path: "H2_" + article + "_1.pdf",
           date: stamp[:10].to_owned(),
         })

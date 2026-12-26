@@ -31,11 +31,52 @@ test "only independent public links, never search snippets or private services" 
   }
   assert_eq(
     supplements(
+      "<a href='/other.pdf'>甲</a><a href='./local.pdf' download='晶圆厂报告'>正文</a><a href='../wrong.pdf'>父目录</a>",
+      "https://y.gov.cn/docs/a.htm",
+      subject="晶圆厂",
+    ),
+    ["https://y.gov.cn/docs/local.pdf", "https://y.gov.cn/other.pdf"],
+  )
+  assert_eq(
+    supplements(
       "<a href=\"/a.pdf\">表</a><a href=\"https://x.gov.cn/out.pdf\">外站</a>",
       "https://y.gov.cn/a.htm",
     ),
     ["https://y.gov.cn/a.pdf"],
   )
+}
+
+///|
+test "read beyond repeated headings and distinguish permits from an assessment" {
+  let co = Company::{ site: "", english: "", }
+  let u = "https://district.gov.cn/project"
+  let html = "<html><title>晶圆厂环境影响报告</title><body>" +
+    "文号与公示日期".repeat(60) +
+    "项目位于甲区工业路26号，拟建一条生产线。</body></html>"
+  assert_true(
+    page_record(sample_query("环评"), co, html, u)
+    is Some({ "passages": [{ "text": String(s), .. }], .. }) &&
+    s.contains("工业路26号"),
+  )
+  assert_true(
+    page_record(
+      sample_query("环保验收"),
+      co,
+      html + "<p>供电工程竣工验收</p>",
+      u,
+    )
+    is None,
+  )
+  for kind in ["排污许可", "环保验收"] {
+    let q = sample_query(kind)
+    assert_true(allowed(kind, co, u))
+    assert_false(allowed(kind, co, "https://district.gov.cn.invalid/x"))
+    assert_true(page_record(q, co, html, u) is None)
+    assert_true(
+      page_record(q, co, html + "<p>晶圆厂" + kind + "公示</p>", u)
+      is Some(_),
+    )
+  }
 }
 
 ///|

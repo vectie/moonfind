@@ -2,7 +2,18 @@
 /// For facility questions a name in a financial contract can push every
 /// operating report off the short download list. Keep the original URL and
 /// date, prefer filings with project or operational detail before downloading.
-fn facility_order(files : Array[Filing], topic : String) -> Array[Filing] {
+fn facility_order(
+  files : Array[Filing],
+  topic : String,
+  retry~ : Bool = false,
+) -> Array[Filing] {
+  // A full-text index can split a name into common words. Use its excerpt
+  // for choosing downloads only. The actual PDF must still pass facility_windows.
+  fn named(f : Filing) -> Bool {
+    f.preview.contains(topic) ||
+    f.title.contains(topic) ||
+    f.issuer.contains(topic)
+  }
   fn rank(f : Filing) -> Int32 {
     let mut score = if f.issuer.length() >= 2 &&
       (topic.contains(f.issuer) || f.issuer.contains(topic)) {
@@ -35,9 +46,21 @@ fn facility_order(files : Array[Filing], topic : String) -> Array[Filing] {
     if f.title.contains(topic) {
       score += 3
     }
+    if f.preview.contains(topic) {
+      score += 24
+      for
+        term in [
+          "晶圆", "产线", "生产线", "厂区", "工厂", "厂房", "英寸",
+          "吋", "投产", "量产", "建设地点", "产能", "万片", "制程",
+        ] {
+        if f.preview.contains(term) {
+          score += 3
+        }
+      }
+    }
     score
   }
-  let ranked = files.copy()
+  let ranked = if retry { files.filter(named) } else { files.copy() }
   ranked.sort_by((a, b) => {
     let delta = rank(b) - rank(a)
     if delta == 0 {
@@ -227,11 +250,66 @@ fn location_pages(
 }
 
 ///|
-async fn facility_shelf(root : String, words : Json) -> Json {
+/// A status qualifier can occur after a capacity figure, or after the
+/// second mention of a venture on the same page. Keep the original clause.
+fn operating_pages(
+  pages : Array[String],
+  names : Array[String],
+) -> Array[(Int32, Int32, String)] {
+  let hits = []
+  for page, raw in pages {
+    let body = raw.replace_all(old="\n", new="")
+    let mut best = 0
+    let mut picked = ""
+    for name in names {
+      let mut from = 0
+      for _ in 0..<16 {
+        guard from < body.length() && body[from:].find(name) is Some(off) else {
+          break
+        }
+        let pos = from + off
+        from = pos + name.length()
+        let text = body[(pos - 105).max(0):(from + 335).min(body.length())].to_owned()
+        let steps = [
+            "通线", "下线", "搬入", "试产", "试生产", "投产", "投片",
+            "量产", "产能爬坡", "达产", "停产", "投运", "出货", "已建成",
+          ]
+          .filter(t => text.contains(t))
+          .length()
+        if steps == 0 {
+          continue
+        }
+        let detail = [
+            "英寸", "吋", "晶圆", "产线", "片/", "生产线", "万片", "产能",
+            "验证", "风险量产",
+          ]
+          .filter(t => text.contains(t))
+          .length()
+        let score = steps * 3 + detail
+        if score > best {
+          best = score
+          picked = text
+        }
+      }
+    }
+    if best > 0 {
+      hits.push((best, page + 1, picked))
+    }
+  }
+  hits.sort_by((a, b) => b.0.compare(a.0))
+  hits
+}
+
+///|
+async fn facility_shelf(
+  root : String,
+  words : Json,
+  operations~ : Bool = false,
+) -> Json {
   let terms : Array[String] = @json.from_json(words)
   guard terms.length() is (1..<=8) &&
     terms.iter().all(t => t.length() is (2..<=32)) else {
-    fail("Invalid location terms")
+    fail("Invalid facility terms")
   }
   let lib = library(root)
   let ranked : Array[(Int32, Json)] = []
@@ -239,7 +317,11 @@ async fn facility_shelf(root : String, words : Json) -> Json {
     if v.source.kind != "正文" {
       continue
     }
-    let hits = location_pages(v.pages, terms)
+    let hits = if operations {
+      operating_pages(v.pages, terms)
+    } else {
+      location_pages(v.pages, terms)
+    }
     if hits.is_empty() {
       continue
     }
@@ -267,7 +349,11 @@ async fn facility_shelf(root : String, words : Json) -> Json {
   {
     "index": "archive",
     "index_digest": lib.fingerprint,
-    "query": "项目地点",
+    "query": if operations {
+      "生产进度"
+    } else {
+      "项目地点"
+    },
     "matches": ranked.length(),
     "attempts": lib.volumes.length(),
     "failures": [],
