@@ -236,6 +236,7 @@ async fn publisher_catalog(
     }
   }
   publisher_citations(root, day, out, hosts)
+  method_references(root, out, hosts)
   out.sort_by((a, b) => a.host.compare(b.host))
   out
 }

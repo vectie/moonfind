@@ -440,6 +440,27 @@ pub async fn collectors(root : String, term : String) -> Json {
   }
   list_moonbit(root, term, rows)
   list_moonbit(root, term, rows, family="publishers")
+  let methods = root + "/origins/methods"
+  if @fs.exists(methods + "/versions") {
+    for name in @fs.readdir(methods + "/versions", sort=true) {
+      guard name.strip_suffix(".json") is Some(key) && is_digest(key.to_owned()) else {
+        continue
+      }
+      let id = key.to_owned()
+      guard method_version(methods, id) is Some(pg) else {
+        fail("Changed method revision")
+      }
+      if id.has_prefix(term) ||
+        pg.code.join(" ").to_lower().contains(term.to_lower()) {
+        rows.push({
+          "kind": "研究方法",
+          "language": "MoonBit",
+          "revision": id,
+          "program": pg,
+        })
+      }
+    }
+  }
   let adapters = root + "/origins/adapters"
   if @fs.exists(adapters) {
     for name in @fs.readdir(adapters, sort=true) {

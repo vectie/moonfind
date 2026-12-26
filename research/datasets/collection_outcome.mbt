@@ -151,6 +151,7 @@ async fn collection_outcome(
     }
     put_reader(dir, "outcome.json", outcome.stringify())
     let program = match packet {
+      { "inspection": { "method": { "revision": v, .. }, .. }, .. } => v
       { "inspection": { "adapter": { "revision": v, .. }, .. }, .. } => v
       { "collector": { "revision": v, .. }, .. } => v
       _ => Json::null()
@@ -182,13 +183,74 @@ async fn collection_outcome(
         }
       }
     }
+    let key = digest(subject)
+    let notes = root + "/origins/collections/outcomes"
+    let latest = @json.parse(@fs.read_file(notes + "/" + key + ".json").text()) catch {
+      _ => Json::null()
+    }
+    let before = if packet
+      is { "inspection": { "zeroStreak": Number(n, ..), .. }, .. } {
+      n.to_int()
+    } else if latest is { "session": String(id), "before": Number(n, ..), .. } &&
+      id == review.session {
+      n.to_int()
+    } else {
+      method_streak({
+        "lastExperiment": latest,
+        "prior": if request is { "feedback": v, .. } {
+          v
+        } else {
+          Json::null()
+        },
+      })
+    }
+    let gained = outcome is { "newFields": Array(fields), .. } &&
+      !fields.is_empty()
     let note : Json = {
+      "session": review.session,
+      "before": before,
+      "zeroStreak": if gained {
+        0
+      } else {
+        before + 1
+      },
       "context": context,
       "revision": program,
       "outcome": outcome,
       "uncreditedSamples": misses,
     }
-    if outcome is { "sources": Array(sites), .. } {
+    if packet
+      is {
+        "inspection": {
+          "route": "改进研究方法",
+          "method": runner,
+          "change": change,
+          ..
+        },
+        "history": Array(attempts),
+        "trials": Array(runs),
+        ..
+      } {
+      if note is Object(data) {
+        data["method"] = {
+          "change": change,
+          "attempts": attempts,
+          "results": runs.filter(t => {
+            t is { "indexed": _, .. } ||
+            t is { "query": _, .. } ||
+            t is { "failure": _, .. }
+          }),
+        }
+      }
+      let base = root + "/origins/methods"
+      if gained &&
+        runner
+        is { "revision": String(id), "verified": true, "program": body, .. } &&
+        method_version(base, id) is Some(pg) &&
+        Json(pg) == body {
+        put_reader(base + "/reviewed", key, id)
+      }
+    } else if outcome is { "sources": Array(sites), .. } {
       // A working draft is available for revision immediately. Only a
       // reviewed gain makes it the preferred version for future reuse.
       if outcome is { "newFields": Array(added), .. } &&
@@ -214,8 +276,6 @@ async fn collection_outcome(
         }
       }
     }
-    let notes = root + "/origins/collections/outcomes"
-    let key = digest(subject)
     put_reader(notes, review.session + ".part", note.stringify())
     @fs.rename(
       notes + "/" + review.session + ".part",

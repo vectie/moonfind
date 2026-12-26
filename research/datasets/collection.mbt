@@ -293,6 +293,23 @@ async fn collection_review(
   }
   put_reader(dir, "request.json", query.stringify())
   if query is { "openDiscovery": true, .. } &&
+    method_experiment(
+      root,
+      epoch,
+      session,
+      q,
+      input,
+      lib,
+      feedback,
+      author,
+      url => publisher_fetch(root + "/origins", epoch, url),
+      (term, trials) => query_index(cache, epoch, { ..q, topic: term, }, trials),
+      (picks, failures) => collection_download(cache, picks, failures),
+    )
+    is Some(result) {
+    return result
+  }
+  if query is { "openDiscovery": true, .. } &&
     publisher_study(root, epoch, session, q, input, lib, feedback, author, url => {
       publisher_fetch(root + "/origins", epoch, url)
     })

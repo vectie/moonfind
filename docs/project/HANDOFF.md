@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-26 · [Method experiments](../DISCLOSURES.md#连续零收益后的方法试验)
+
+Serialize the actual program when replaying a revision. Serializing its Option wrapper breaks decoding. Chinese text copied by an index selector exceeded the subprocess byte limit. Return only indices for original passages. Distinguish compile failures, contradictory tests, successful execution and reviewed gains. Retain earlier gains when a new experiment fails.
+
 ## 2026-12-26 · [Publisher discovery and review](../DISCLOSURES.md#不预登记发布机构)
 
 An archived page can contain a site's best evidence even after an earlier reader selected only navigation. Compare original rows across all reviewed packets before sampling the remainder. Keep the planner's pre-run diagnosis out of measured feedback. A copied zero-yield diagnosis survived a run with four new fields. Reuse the verified version separately from the latest draft and recheck its examples.
