@@ -439,6 +439,7 @@ pub async fn collectors(root : String, term : String) -> Json {
     }
   }
   list_moonbit(root, term, rows)
+  list_moonbit(root, term, rows, family="publishers")
   let adapters = root + "/origins/adapters"
   if @fs.exists(adapters) {
     for name in @fs.readdir(adapters, sort=true) {

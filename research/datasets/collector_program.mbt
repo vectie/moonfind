@@ -208,7 +208,11 @@ fn reader_tests(
 ///|
 /// The only allowed site change is a publisher's explicit local-language
 /// mirror with the same brand. No program can construct or supply a URL.
-fn publisher_link(parent : String, href : String) -> String? {
+fn publisher_link(
+  parent : String,
+  href : String,
+  files~ : Bool = false,
+) -> String? {
   let host = host_of(parent)
   let raw = clean_link(href)
   guard !raw.is_empty() && !raw.has_prefix("//") else { return None }
@@ -225,7 +229,9 @@ fn publisher_link(parent : String, href : String) -> String? {
     u = u + "/"
   }
   let peer = host_of(u)
-  guard !peer.is_empty() && u != parent && !u.to_lower().has_suffix(".pdf") else {
+  guard !peer.is_empty() &&
+    u != parent &&
+    (files || !u.to_lower().has_suffix(".pdf")) else {
     return None
   }
   if peer != host {
@@ -277,7 +283,11 @@ fn without_comments(html : String) -> String {
 }
 
 ///|
-fn reader_links(url : String, html : String) -> Array[(String, String)] {
+fn reader_links(
+  url : String,
+  html : String,
+  files~ : Bool = false,
+) -> Array[(String, String)] {
   let links : Array[(String, String)] = []
   let seen = Map([])
   let mut skip = false
@@ -320,7 +330,7 @@ fn reader_links(url : String, html : String) -> Array[(String, String)] {
     } else {
       double
     }
-    guard publisher_link(url, href) is Some(dest) else { continue }
+    guard publisher_link(url, href, files~) is Some(dest) else { continue }
     if seen.get(dest) is Some(index) {
       current = Some(index)
       continue

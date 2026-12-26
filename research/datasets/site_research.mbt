@@ -117,8 +117,13 @@ async fn site_seed(root : String, q : Request) -> (Request, ReaderPage) {
 }
 
 ///|
-async fn list_moonbit(root : String, term : String, rows : Array[Json]) -> Unit {
-  let dir = root + "/origins/moonbit/versions"
+async fn list_moonbit(
+  root : String,
+  term : String,
+  rows : Array[Json],
+  family~ : String = "moonbit",
+) -> Unit {
+  let dir = root + "/origins/" + family + "/versions"
   if !@fs.exists(dir) {
     return
   }

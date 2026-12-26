@@ -40,6 +40,7 @@ fn knowledge_gain(packet : Json, review : CollectionReview) -> Json raise {
   let disputes = Set([])
   let mut shared = 0
   let mut repeats = 0
+  let credit : Map[String, Array[(Int32, String)]] = Map([])
   for (row, field, page, kind) in review.reviewed {
     guard pages.contains(Json(page)) else { fail("Unreturned page in review") }
     let key = (row, field)
@@ -55,6 +56,11 @@ fn knowledge_gain(packet : Json, review : CollectionReview) -> Json raise {
       repeats += 1
     } else {
       fields.insert(key)
+      if credit.get(page) is Some(keys) {
+        keys.push(key)
+      } else {
+        credit[page] = [key]
+      }
       if archive is Some(old) && old.contains(Json(page)) {
         stored.insert(key)
       }
@@ -63,7 +69,7 @@ fn knowledge_gain(packet : Json, review : CollectionReview) -> Json raise {
       }
     }
   }
-  {
+  let result : Json = {
     "route": route,
     "newRows": first.to_array(),
     "newFields": fields.to_array(),
@@ -89,6 +95,35 @@ fn knowledge_gain(packet : Json, review : CollectionReview) -> Json raise {
       "未补齐字段"
     },
   }
+  if packet
+    is {
+      "inspection": { "publishers": Array(sites), .. },
+      "trials": Array(reads),
+      ..
+    } &&
+    result is Object(o) {
+    let docs = collection_notices(packet, "", Set([]))
+    let scores : Array[Json] = []
+    for site in sites {
+      guard site is { "host": String(host), .. } else { continue }
+      let attempts = reads.filter(r => {
+        r is { "url": String(url), .. } && host_of(url) == host
+      })
+      let sent = docs.filter(m => host_of(m.url) == host)
+      let added = sent
+        .map(m => credit.get(collection_key(m)).unwrap_or([]))
+        .flatten()
+      scores.push({
+        "host": host,
+        "reads": attempts.length(),
+        "failed": attempts.filter(t => t is { "failure": _, .. }).length(),
+        "pages": sent.length(),
+        "newFields": added,
+      })
+    }
+    o["sources"] = Json(scores)
+  }
+  result
 }
 
 ///|
@@ -152,6 +187,32 @@ async fn collection_outcome(
       "revision": program,
       "outcome": outcome,
       "uncreditedSamples": misses,
+    }
+    if outcome is { "sources": Array(sites), .. } {
+      // A working draft is available for revision immediately. Only a
+      // reviewed gain makes it the preferred version for future reuse.
+      if outcome is { "newFields": Array(added), .. } &&
+        !added.is_empty() &&
+        program is String(id) &&
+        is_digest(id) {
+        let base = root + "/origins/publishers"
+        let tested = load_reader(base + "/versions", id)
+        if packet is { "collector": { "program": body, .. }, .. } &&
+          Json(tested) == body {
+          put_reader(base + "/reviewed", digest(subject), id)
+        }
+      }
+      let table = root + "/origins/publishers/scores/" + digest(subject)
+      for site in sites {
+        if site is { "host": String(host), .. } {
+          let score : Json = {
+            "site": site,
+            "revision": program,
+            "session": review.session,
+          }
+          put_reader(table, digest(host) + ".json", score.stringify())
+        }
+      }
     }
     let notes = root + "/origins/collections/outcomes"
     let key = digest(subject)

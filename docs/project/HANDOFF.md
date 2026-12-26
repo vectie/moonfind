@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-26 · [Publisher discovery and review](../DISCLOSURES.md#不预登记发布机构)
+
+An archived page can contain a site's best evidence even after an earlier reader selected only navigation. Compare original rows across all reviewed packets before sampling the remainder. Keep the planner's pre-run diagnosis out of measured feedback. A copied zero-yield diagnosis survived a run with four new fields. Reuse the verified version separately from the latest draft and recheck its examples.
+
 ## 2026-12-26 · [批量回评](../DISCLOSURES.md#批量回评)
 
 接口自测通过后仍可能取不到可用原件。保留入选路径和真实响应的对应关系，把未产生摘录的样本、失败和独立回评交给下一轮。公告索引返回空数组或空值时结合总数区分无结果与读取错误。接口和阅读器分开存储。存量页统计仅在原始应答包含 archivePages 时有效。

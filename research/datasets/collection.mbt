@@ -257,7 +257,6 @@ async fn collection_review(
   @fs.mkdir(cache, recursive=true, allow_exist=true, permission=0o700)
   let lib = library(root)
   let seen = Set::from_array(input.seen)
-  let pool = collection_pool(lib.volumes, q.terms, input.context, seen)
   let previous = match query {
     { "feedback": f, .. } if f.stringify().length() < 12000 => f
     _ => Json::null()
@@ -293,6 +292,14 @@ async fn collection_review(
     "lastExperiment": last_experiment(root, q),
   }
   put_reader(dir, "request.json", query.stringify())
+  if query is { "openDiscovery": true, .. } &&
+    publisher_study(root, epoch, session, q, input, lib, feedback, author, url => {
+      publisher_fetch(root + "/origins", epoch, url)
+    })
+    is Some(packet) {
+    return packet
+  }
+  let pool = collection_pool(lib.volumes, q.terms, input.context, seen)
   let plan = author(dir + "/plan", collection_plan(q, input, pool, feedback)) catch {
     _ => Json::null()
   }

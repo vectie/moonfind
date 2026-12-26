@@ -164,6 +164,8 @@ async fn site_read(
   url : String,
   layout~ : Bool = false,
   header_of? : String,
+  published~ : Bool = false,
+  hops~ : Int32 = 0,
 ) -> String {
   let host = host_of(url)
   guard !host.is_empty() else { fail("Not an HTTPS document") }
@@ -175,20 +177,48 @@ async fn site_read(
     "--resolve",
     host + ":443:" + ip,
     "--write-out",
-    "\n%{http_code}",
+    if published {
+      "\n%{redirect_url}\n%{http_code}"
+    } else {
+      "\n%{http_code}"
+    },
     url,
   ]
   if url.to_lower().has_suffix(".pdf") {
     return filing_text(url, pin=host + ":443:" + ip, layout~, header_of?)
   }
-  let raw = public_read(["--no-fail"] + args)
+  let result = public_read(["--no-fail"] + args)
+  let raw = if published && result.has_suffix("\n\n200") {
+    result[:result.length() - 5].to_owned() + "\n200"
+  } else if published &&
+    hops < 3 &&
+    ["301", "302", "303", "307", "308"].any(s => result.has_suffix("\n" + s)) {
+    let lines = result.split("\n").to_array()
+    let dest = lines[lines.length() - 2].to_owned()
+    guard host_of(dest) == host && dest != url && !dest.contains("?") else {
+      fail("Unconfirmed redirect")
+    }
+    return site_read(dest, layout~, published~, hops=hops + 1)
+  } else {
+    result
+  }
   guard raw.strip_suffix("\n200") is Some(html) else {
     fail("HTTP " + raw[(raw.length() - 3).max(0):].to_owned())
   }
   guard ![
       "Just a moment...", "访问验证", "<title>安全验证", "<title>验证码",
     ].any(t => html.contains(t)) &&
-    (html.contains("<html") || html.contains("<HTML") || html.contains("<body")) else {
+    (
+      html.contains("<html") ||
+      html.contains("<HTML") ||
+      html.contains("<body") ||
+      (
+        published &&
+        (html.trim().has_prefix("{") || html.trim().has_prefix("[")) &&
+        (@json.parse(html.to_owned()) catch { _ => Json::null() })
+        is (Object(_) | Array(_))
+      )
+    ) else {
     fail("No readable document")
   }
   html.to_owned()
