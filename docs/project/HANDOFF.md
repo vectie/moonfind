@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-27 · [Research host trials](../DISCLOSURES.md#研究宿主的对照试验)
+
+Search state records usable result counts. Only the number of dispatched tasks consumes the query budget. A failed test for an unreachable queue can persist across sessions if its expected output returns as a planning requirement. Carry the source and failure separately. Identify the frozen method separately from a host build when resuming.
+
 ## 2026-12-26 · [Method experiments](../DISCLOSURES.md#连续零收益后的方法试验)
 
 Serialize the actual program when replaying a revision. Serializing its Option wrapper breaks decoding. Chinese text copied by an index selector exceeded the subprocess byte limit. Return only indices for original passages. Distinguish compile failures, contradictory tests, successful execution and reviewed gains. Retain earlier gains when a new experiment fails.

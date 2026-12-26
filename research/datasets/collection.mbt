@@ -280,6 +280,7 @@ async fn collection_review(
     }
   }
   let feedback : Json = {
+    "hostTrials": query is { "hostTrials": true, .. },
     "prior": previous,
     "scope": match query {
       { "scope": Array(scope), .. } if scope.length() == q.terms.length() &&

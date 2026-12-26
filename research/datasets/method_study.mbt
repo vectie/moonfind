@@ -90,33 +90,60 @@ async fn method_files(
   failures : Array[String],
   search : async (String, Array[Json]) -> Array[Material],
   download : async (Array[Material], Array[String]) -> Array[Volume],
+  queue~ : Array[String] = [],
 ) -> Array[Material] {
   let loaded = Set::from_array(lib.volumes.map(v => v.source.url))
   let feeds = []
-  for term in terms {
-    let fresh = search(term, traces)
-    if traces.last() is Some({ "status": "接口读取失败", .. }) {
-      failures.push(term)
+  let jobs = Set::from_array(terms + queue).to_array()
+  let state = Array::make(jobs.length(), -1)
+  let queries = []
+  while queries.length() < 6 {
+    let next = driver_dispatch(temp, "search", jobs, terms, state)
+    if next.is_empty() {
+      break
     }
-    feeds.push(fresh.filter(m => !loaded.contains(m.url)))
+    for i in next {
+      if queries.length() == 6 {
+        break
+      }
+      let term = jobs[i]
+      let fresh = search(term, traces)
+      if traces.last() is Some({ "status": "接口读取失败", .. }) {
+        failures.push(term)
+      }
+      let results = fresh.filter(m => !loaded.contains(m.url))
+      state[i] = results.length()
+      feeds.push(results)
+      queries.push(term)
+    }
   }
   let index = interleave(feeds, 140)
   let cards = index.map(m => m.issuer + " " + m.title + " " + m.text)
+  let focus = Set::from_array(words + queries).to_array()
   let selected = []
-  for (i, _) in method_run(temp, "index", cards, words) {
+  for
+    i in driver_dispatch(
+      temp,
+      "index",
+      cards,
+      focus,
+      Array::make(cards.length(), 0),
+    ) {
     if !selected.contains(i) && selected.length() < 10 {
       selected.push(i)
     }
   }
   let books = download(selected.map(i => index[i]), failures)
-  let names = Set::from_array(words + q.terms).to_array()
+  let names = Set::from_array(focus + q.terms).to_array()
   let contexts = names.map(_ => "")
   let fresh = interleave(collection_pool(books, names, contexts, seen), 180)
   let old = interleave(collection_pool(lib.volumes, names, contexts, seen), 160)
   let pages = interleave([fresh, old], 300)
   let windows = pages.map(m => m.issuer + " " + m.text)
+  let hashes = Set::from_array(books.map(v => v.source.hash))
+  let origins = pages.map(m => if hashes.contains(m.hash) { 1 } else { 0 })
   let docs = []
-  for (i, _) in method_run(temp, "text", windows, words) {
+  for i in driver_dispatch(temp, "text", windows, focus, origins) {
     let m = pages[i]
     let k = collection_key(m)
     if !seen.contains(k) && docs.length() < 48 {
@@ -126,6 +153,7 @@ async fn method_files(
   }
   traces.push({
     "kind": "方法试验",
+    "jobs": queries,
     "indexed": index.length(),
     "selected": selected.length(),
     "opened": books.length(),
@@ -149,6 +177,7 @@ async fn method_draft(
   samples : Array[(Nomination, MethodPage)],
   history : Array[Json],
   author : async (String, String) -> Json,
+  allow_empty~ : Bool = false,
 ) -> (ResearchMethod, Array[String], String)? {
   let mut last = if old is Some(pg) { Json(pg) } else { Json::null() }
   let mut error = ""
@@ -200,7 +229,7 @@ async fn method_draft(
           }
         }
       }
-      guard !terms.is_empty() || discovered > 0 else {
+      guard allow_empty || !terms.is_empty() || discovered > 0 else {
         fail(
           "真实材料试跑没有新检索词或公开接口。改换生成策略，检查已试词和接口实际属性。",
         )

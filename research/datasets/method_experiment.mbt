@@ -30,9 +30,6 @@ async fn method_experiment(
     _ => ""
   }
   let preferred = method_version(base, best)
-  if n < 2 && (preferred is None || n > 0) {
-    return None
-  }
   let mut draft = @fs.read_file(base + "/drafts/" + subject).text() catch {
     _ => ""
   }
@@ -44,33 +41,50 @@ async fn method_experiment(
       ..
     } {
     for h in history.rev() {
+      if h is { "action": "宿主试跑", .. } {
+        continue
+      }
       if h is { "accepted": true, "revision": String(id), .. } && is_digest(id) {
         draft = id
         break
       }
     }
   }
-  let catalog = publisher_catalog(root, day, lib.volumes)
   let last = method_version(base, draft)
-  let plan = author(
-    dir + "/method-plan",
-    method_decision(
-      q,
-      input,
-      feedback,
-      n,
-      catalog,
-      if last is Some(pg) {
-        Json(pg)
-      } else {
-        Json::null()
-      },
-      best,
-    ),
-  )
+  // A stalled cold start can still have executable drafts. The method is
+  // held constant across the pair, never promoted for passing a build.
+  let frozen = if preferred is Some(_) || n < 2 { preferred } else { last }
+  let study = driver_study(root, dir, q, input, feedback, frozen, author)
+  if study is None &&
+    n < 2 &&
+    (preferred is None || (n > 0 && !(feedback is { "hostTrials": true, .. }))) {
+    return None
+  }
+  let catalog = publisher_catalog(root, day, lib.volumes)
+  let plan = if study is Some(experiment) {
+    experiment.plan
+  } else {
+    author(
+      dir + "/method-plan",
+      method_decision(
+        q,
+        input,
+        feedback,
+        n,
+        catalog,
+        if last is Some(pg) {
+          Json(pg)
+        } else {
+          Json::null()
+        },
+        best,
+      ),
+    )
+  }
   put_reader(dir, "method-plan.json", plan.stringify())
-  let reuse = plan is { "action": "复用", .. } && preferred is Some(_)
-  let old = if reuse { preferred } else { last }
+  let reuse = study is Some(_) ||
+    (plan is { "action": "复用", .. } && preferred is Some(_))
+  let old = if reuse { frozen } else { last }
   let probes = if plan is { "probes": Array(values), .. } {
     method_terms([ for v in values if v is String(s) => s ], [])
   } else {
@@ -131,11 +145,13 @@ async fn method_experiment(
     seeds,
     history,
     author,
+    allow_empty=study is Some(_),
   )
   let sites : Array[Nomination] = []
   let seen = Set::from_array(input.seen)
   let docs = []
   let mut program = Json::null()
+  let mut host = Json::null()
   let mut terms = []
   if proposal is Some((pg, keywords, action)) {
     let raw = Json(pg).stringify()
@@ -172,11 +188,38 @@ async fn method_experiment(
           failures.push(url)
         }
       }
-      docs.append(
-        method_files(
-          temp, q, lib, keywords, words, seen, traces, failures, search, download,
-        ),
-      )
+      let runtime = if study is Some(_) && frozen == Some(pg) {
+        study
+      } else if feedback is { "hostTrials": true, .. } &&
+        @fs.exists(root + "/origins/hosts/reviewed/" + subject) {
+        let host_root = root + "/origins/hosts"
+        Some(DriverStudy::{
+          base: host_root,
+          current: driver_current(host_root, subject),
+          plan,
+          revise: false,
+          prior: Json::null(),
+        })
+      } else {
+        None
+      }
+      if runtime is Some(experiment) {
+        host = driver_trial(
+          temp, dir, experiment, pg, q, input, lib, keywords, words, seen, docs,
+          traces, failures, history, author, search, download,
+        )
+        terms = Set::from_array(
+          [
+            for t in traces if t is { "query": String(s), .. } => s
+          ],
+        ).to_array()
+      } else {
+        docs.append(
+          method_files(
+            temp, q, lib, keywords, words, seen, traces, failures, search, download,
+          ),
+        )
+      }
       program = {
         "revision": id,
         "program": pg,
@@ -221,7 +264,8 @@ async fn method_experiment(
       "route": "改进研究方法",
       "zeroStreak": n,
       "method": program,
-      "previousMethod": if reuse {
+      "host": host,
+      "previousMethod": if reuse && preferred is Some(_) {
         best
       } else {
         draft

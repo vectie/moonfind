@@ -123,6 +123,21 @@ fn knowledge_gain(packet : Json, review : CollectionReview) -> Json raise {
     }
     o["sources"] = Json(scores)
   }
+  if packet
+    is {
+      "inspection": {
+        "host": Object(_) as trial,
+        "method": { "revision": String(rev), .. },
+        ..
+      },
+      ..
+    } &&
+    result is Object(data) {
+    guard trial is { "engine": String(engine), .. } && engine == rev else {
+      fail("Host experiment changed the method")
+    }
+    data["host"] = driver_verdict(trial, review, fields, pages)
+  }
   result
 }
 
@@ -149,7 +164,12 @@ async fn collection_outcome(
     if request is { "targetIds": ids, .. } && ids != Json(review.targets) {
       fail("Review changed the ordered targets")
     }
-    put_reader(dir, "outcome.json", outcome.stringify())
+    if outcome is { "host": _, .. } && @fs.exists(dir + "/outcome.json") {
+      guard @json.parse(@fs.read_file(dir + "/outcome.json").text()) == outcome else {
+        fail("Host review already completed")
+      }
+      return outcome
+    }
     let program = match packet {
       { "inspection": { "method": { "revision": v, .. }, .. }, .. } => v
       { "inspection": { "adapter": { "revision": v, .. }, .. }, .. } => v
@@ -243,6 +263,12 @@ async fn collection_outcome(
         }
       }
       let base = root + "/origins/methods"
+      if packet is { "inspection": { "host": Object(_) as trial, .. }, .. } &&
+        outcome is { "host": verdict, .. } &&
+        note is Object(data) {
+        driver_apply(root, key, review.session, trial, verdict)
+        data["host"] = { "experiment": trial, "verdict": verdict }
+      }
       if gained &&
         runner
         is { "revision": String(id), "verified": true, "program": body, .. } &&
@@ -282,6 +308,7 @@ async fn collection_outcome(
       notes + "/" + key + ".json",
       replace=true,
     )
+    put_reader(dir, "outcome.json", outcome.stringify())
   }
   outcome
 }

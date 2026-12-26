@@ -1,7 +1,7 @@
 ///|
 /// These functions run before a collector has any material. A proposal is
 /// tied to a row of an observation. Only the broker can perform an IO action.
-#derive(FromJson, ToJson)
+#derive(FromJson, ToJson, Eq)
 priv struct ResearchMethod {
   code : Array[String]
   tests : Array[(String, Array[String], Array[String], String)]
@@ -48,7 +48,11 @@ async fn method_run(
 }
 
 ///|
-async fn method_build(dir : String, p : ResearchMethod) -> Unit {
+async fn method_build(
+  dir : String,
+  p : ResearchMethod,
+  driver~ : String = shipped_driver().code.join("\n"),
+) -> Unit {
   let code = p.code.join("\n")
   guard code.contains("fn explore(") &&
     code.length() is (40..<=14000) &&
@@ -69,12 +73,18 @@ async fn method_build(dir : String, p : ResearchMethod) -> Unit {
   )
   put_reader(dir, "policy.json", "{}")
   put_reader(dir, "explore.mbt", code)
+  put_reader(dir, "host.mbt", driver)
   put_reader(
     dir,
     "main.mbt",
     (
       $|///|
       $|fn main {
+      $|  if @env.args().length() > 2 {
+      $|    let (stage,rows,words,state) : (String,Array[String],Array[String],Array[Int]) = @json.from_json(@json.parse(@env.args()[1])) catch { _ => abort("host input") }
+      $|    println(Json(drive(stage,rows,words,state)).stringify())
+      $|    return
+      $|  }
       $|  let (stage, rows, words) : (String, Array[String], Array[String]) = @json.from_json(@json.parse(@env.args()[1])) catch { _ => abort("input") }
       $|  let answers = explore(stage, rows, words)
       $|  let output = if stage == "index" || stage == "text" { answers.map(p => (p.0, "")) } else { answers }
