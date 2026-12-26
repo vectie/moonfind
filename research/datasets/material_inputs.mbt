@@ -43,7 +43,11 @@ fn material_rank(s : String, q : Request) -> Int32 {
 }
 
 ///|
-fn api_rows(raw : String, code : String) -> Array[Material] raise {
+fn api_rows(
+  raw : String,
+  code : String,
+  preview~ : Bool = false,
+) -> Array[Material] raise {
   let cn = @json.parse(raw) is { "announcements": Array(_), .. }
   let files = if cn {
     filing_list(raw, code, "")
@@ -61,6 +65,9 @@ fn api_rows(raw : String, code : String) -> Array[Material] raise {
       { "secCode": f.code, "announcementTitle": f.title, "adjunctUrl": f.path }
     } else {
       { "stock_code": f.code, "title": f.title, "notice_date": f.date }
+    }
+    if preview && record is Object(o) {
+      o["preview"] = Json(f.preview[:f.preview.length().min(260)].to_owned())
     }
     Material::{
       kind: "API",
@@ -90,7 +97,7 @@ async fn query_index(
     kind: "index",
     prefix: "https://www.cninfo.com.cn/new/",
   }
-  let key = q.issuer + " " + q.topic
+  let key = if q.issuer.is_empty() { q.topic } else { q.issuer + " " + q.topic }
   let live = shared_capture(
     feed,
     cache,
@@ -110,7 +117,11 @@ async fn query_index(
   ) catch {
     _ => ""
   }
-  let batch = if live.is_empty() { [] } else { api_rows(live, q.issuer) }
+  let batch = if live.is_empty() {
+    []
+  } else {
+    api_rows(live, q.issuer, preview=q.kind == "批量查证")
+  }
   trials.push({
     "url": url,
     "status": if live.is_empty() {

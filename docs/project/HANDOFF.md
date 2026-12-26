@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-26 · [批量查证](../DISCLOSURES.md#批量查证)
+
+The disclosure API can split a proposed search phrase across fields. Ask the planner to select a channel and a short name. Keep previews for choosing downloads only. On the original PDF let the examiner's expansions reach additional pages. A successful compile may still fail a generated example or a masked omission. Keep the last passing version and preserve the individual feedback in the task history. Compare model-generated programs on held-out samples before using them on the rest of a collection.
+
 ## 2026-12-26 · Public project notices and issuer search
 
 An index may split the company name across unrelated sentences. In facility retries, rank continuous names after removing index highlighting and still require the original PDF passage. Local notices sometimes use single-quoted relative attachment paths. Prefer a PDF whose link names the project and preserve its own source and page. A generic construction handover can describe steam or electricity works. Keep it out of environmental acceptance searches.

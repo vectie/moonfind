@@ -174,6 +174,9 @@ pub async fn discover(
     return archive_review(root, epoch, model, offline, claw_author)
   }
   let q : Request = @json.from_json(query)
+  if q.kind == "批量查证" {
+    return collection_review(root, epoch, q, query, offline, claw_author)
+  }
   check_request(q)
   let cache = root + "/origins"
   let feed : Feed = {

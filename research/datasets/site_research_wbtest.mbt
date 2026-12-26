@@ -140,6 +140,7 @@ test "review detects a semantic miss even when every query term is already prese
   }
   let windows = [("A", "电子纸产线"), ("B", "激光定位工位")]
   let review : Challenge = {
+    classes: None,
     gap: "检查生产工位",
     keep: [0, 1],
     skip: [],
