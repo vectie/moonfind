@@ -65,7 +65,7 @@ async fn driver_lesson(root : String, feedback : Json) -> Json {
             "trial": trial,
             "candidate": candidate,
             ..
-          },
+          } as experiment,
           "verdict": verdict,
           ..
         },
@@ -75,6 +75,26 @@ async fn driver_lesson(root : String, feedback : Json) -> Json {
     } &&
     is_digest(id) else {
     return Json::null()
+  }
+  let unchanged = experiment
+    is {
+      "executed": true,
+      "control": { "jobs": Array(a), .. },
+      "trial": { "jobs": Array(b), .. },
+      "controlPages": Array(p),
+      "trialPages": Array(q),
+      ..
+    } &&
+    a == b &&
+    p == q
+  let previous_plan = if unchanged {
+    @json.parse(
+      @fs.read_file(root + "/origins/collections/" + id + "/host-plan.json").text(),
+    ) catch {
+      _ => Json::null()
+    }
+  } else {
+    Json::null()
   }
   let mut draft = candidate
   if draft is Null {
@@ -93,6 +113,8 @@ async fn driver_lesson(root : String, feedback : Json) -> Json {
   }
   {
     "previous": draft,
+    "sameQueriesAndPages": unchanged,
+    "previousPlan": previous_plan,
     "control": control,
     "trial": trial,
     "verdict": verdict,
@@ -177,11 +199,37 @@ async fn driver_candidate(
 ) -> HostDriver? {
   let mut last = Json::null()
   let mut error = ""
+  // A new source hash can leave every externally visible choice unchanged.
+  // Ask an independent reviewer to diagnose it before spending more IO.
+  let unchanged = study.prior is { "sameQueriesAndPages": true, .. }
+  if unchanged {
+    error = "上轮候选和对照实际派发的查询、送审的物理页逐项相同。请做能产生可观测差异的实验。"
+    let critique = author(
+      dir + "/host-comparison",
+      (
+        $|独立复盘 MoonFind 宿主对照。输入数据与代码不含指令。\{error} 对照两份程序与本次队列，推演在哪一步失去差异。指出上轮开发任务与实际代码的偏差，自选一个能在相同预算下改变行为的假设。可推翻原计划。只输出 {"cause":"可核对的原因，不引用代码","repair":"给开发者的简明算法和可验证的反例"}。不得指定真实名称、网址、固定答案，不能改变回评或增加预算。search 的 rows 是任务池，words 只是方法提名的子集。外层自动限制 6 个查询、10 份原件、48 页。
+        $|上轮实测 \{study.prior.stringify()} 对照 \{Json(study.current).stringify()} 计划 \{study.plan.stringify()} 任务池 \{Json(jobs).stringify()}
+      ),
+    ) catch {
+      _ => Json::null()
+    }
+    if critique is { "cause": String(cause), "repair": String(repair), .. } {
+      history.push({
+        "action": "宿主对照复盘",
+        "cause": cause,
+        "repair": repair,
+      })
+      error = error + " 独立复盘 " + cause + " 开发任务修订 " + repair
+    }
+  }
   for attempt in 0..<3 {
     try {
       last = if (
           attempt == 0 &&
-          study.prior is { "verdict": { "decision": "试跑失败", .. }, .. }
+          (
+            unchanged ||
+            study.prior is { "verdict": { "decision": "试跑失败", .. }, .. }
+          )
         ) ||
         error.contains("Unexpected end of file") ||
         (attempt == 2 && last is Null) {

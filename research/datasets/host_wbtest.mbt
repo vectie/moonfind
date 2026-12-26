@@ -344,4 +344,47 @@ async test "an incomplete program reply changes the development process and stil
   assert_true(found == Some(expected))
   assert_true(history is [{ "accepted": false, .. }, { "accepted": true, .. }])
   assert_false(@fs.exists(dir + "/hosts/reviewed"))
+  let prior = driver_lesson(dir, {
+    "lastExperiment": {
+      "session": digest("trial"),
+      "host": {
+        "experiment": {
+          "executed": true,
+          "candidate": Json(expected),
+          "control": { "jobs": ["A"] },
+          "trial": { "jobs": ["A"] },
+          "controlPages": ["P"],
+          "trialPages": ["P"],
+        },
+        "verdict": { "decision": "撤销修改" },
+      },
+    },
+  })
+  assert_true(prior is { "sameQueriesAndPages": true, .. })
+  let revised = []
+  let next = driver_candidate(
+    dir + "/new",
+    dir,
+    { ..study, prior, },
+    engine,
+    ["A", "B"],
+    revised,
+    (path, prompt) => {
+      if path.has_suffix("/host-comparison") {
+        return { "cause": "两组相同", "repair": "换一种派发次序" }
+      }
+      if path.has_suffix("/host-source") {
+        assert_true(prompt.contains("换一种派发次序"))
+        return { "code": expected.code }
+      }
+      assert_true(path.has_suffix("/host-tests"))
+      { "tests": expected.tests }
+    },
+  )
+  assert_true(next == Some(expected))
+  assert_true(
+    revised
+    is [{ "action": "宿主对照复盘", .. }, { "accepted": true, .. }],
+  )
+  assert_false(@fs.exists(dir + "/hosts/reviewed"))
 }
