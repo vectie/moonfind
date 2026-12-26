@@ -69,6 +69,7 @@ fn page_record(q : Request, co : Company, raw : String, url : String) -> Json? {
   let text = if pdf { raw } else { unescape(award_text(raw)) }
   let subject = q.subject
   let marker = match q.kind {
+    "政府公开" => [subject]
     "环评" => ["环境影响", "环评", "环保验收", "建设项目环境"]
     "环保验收" =>
       ["环境保护验收", "环保验收", "环保设施验收"]
@@ -129,7 +130,8 @@ fn page_record(q : Request, co : Company, raw : String, url : String) -> Json? {
   } else {
     // Repeated titles and publication metadata can consume the entire short
     // window. Give a project reader room for the body following the heading.
-    let project = q.kind is ("环评" | "环保验收" | "排污许可")
+    let project = q.kind
+      is ("环评" | "环保验收" | "排污许可" | "政府公开")
     let reach = if project { 1150 } else { 260 }
     let windows : Array[(Int32, String)] = []
     for term in keys {

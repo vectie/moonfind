@@ -122,6 +122,7 @@ fn check_request(q : Request) -> Unit raise {
     | "页眉识别"
     | "原件追读"
     | "跨站查证"
+    | "政府公开"
     | "环评"
     | "环保验收"
     | "排污许可"
@@ -166,6 +167,9 @@ pub async fn discover(
   offline : Bool,
 ) -> Json {
   guard valid_date(epoch) else { fail("Invalid cache date") }
+  if query is { "kind": "批量回评", .. } {
+    return collection_outcome(root, query, offline)
+  }
   if query is { "kind": "自主研读", "subject": String(model), .. } {
     let goal = if query is { "goal": String(s), .. } { s } else { "" }
     return study(root, epoch, model, goal, offline, claw_author)
@@ -385,9 +389,12 @@ async fn explore_documents(
         _ => "产品"
       }
       query = "site:" + scope + " " + q.subject + " " + topic + " " + q.topic
+      if q.kind == "政府公开" {
+        query = "site:gov.cn " + q.subject + " " + q.topic
+      }
       for trial in 0..<2 {
         if trial == 1 {
-          if q.topic.is_blank() || q.kind == "产品目录" {
+          if q.topic.is_blank() || q.kind is ("产品目录" | "政府公开") {
             break
           }
           query = "site:" + scope + " " + q.subject + " " + topic
@@ -413,6 +420,24 @@ async fn explore_documents(
         } else {
           break
         }
+      }
+      if candidates.is_empty() && q.kind == "政府公开" {
+        let alternatives = []
+        let attempts = []
+        public_indexes(
+          cache.strip_suffix("/origins").unwrap().to_owned(),
+          epoch,
+          [query],
+          alternatives,
+          attempts,
+        )
+        for c in alternatives {
+          if allowed(q.kind, co, c.url) {
+            candidates.push(c.url)
+            index = c.via
+          }
+        }
+        proof = digest(Json(attempts).stringify())
       }
     }
     let seen = Set([])

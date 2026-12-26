@@ -131,7 +131,8 @@ fn allowed(kind : String, company : Company, url : String) -> Bool {
       h.has_suffix(".gov.cn") ||
       h == "finance.sina.com.cn" ||
       url.has_prefix("https://cj.sina.com.cn/articles/view/")
-    "环评" | "环保验收" | "排污许可" => h.has_suffix(".gov.cn")
+    "环评" | "环保验收" | "排污许可" | "政府公开" =>
+      h.has_suffix(".gov.cn")
     "招投标" =>
       h.has_suffix(".gov.cn") ||
       h.has_suffix(".edu.cn") ||

@@ -439,5 +439,27 @@ pub async fn collectors(root : String, term : String) -> Json {
     }
   }
   list_moonbit(root, term, rows)
+  let adapters = root + "/origins/adapters"
+  if @fs.exists(adapters) {
+    for name in @fs.readdir(adapters, sort=true) {
+      guard name.strip_suffix(".json") is Some(id) && is_digest(id.to_owned()) else {
+        continue
+      }
+      let raw = @fs.read_file(adapters + "/" + name).text()
+      guard digest(raw) == id.to_owned() else {
+        fail("Changed interface revision")
+      }
+      let program : DataAdapter = @json.from_json(@json.parse(raw))
+      if program.code.join(" ").to_lower().contains(term.to_lower()) ||
+        id.has_prefix(term) {
+        rows.push({
+          "kind": "数据接口",
+          "language": "MoonBit",
+          "revision": id.to_owned(),
+          "program": Json(program),
+        })
+      }
+    }
+  }
   Json(rows)
 }

@@ -48,7 +48,7 @@ fn api_rows(
   code : String,
   preview~ : Bool = false,
 ) -> Array[Material] raise {
-  let cn = @json.parse(raw) is { "announcements": Array(_), .. }
+  let cn = @json.parse(raw) is { "announcements": Array(_) | Null, .. }
   let files = if cn {
     filing_list(raw, code, "")
   } else {
