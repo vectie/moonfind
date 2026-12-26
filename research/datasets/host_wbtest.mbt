@@ -290,3 +290,58 @@ async test "the broker rejects invalid dispatch, stale controls and changed host
   }
   assert_true(error.contains("重复"))
 }
+
+///|
+async test "an incomplete program reply changes the development process and still has to pass a rebuild" {
+  let dir = @fs.tmpdir(prefix="host-split")
+  defer @fs.rmdir(dir, recursive=true)
+  let study : DriverStudy = {
+    base: dir + "/hosts",
+    current: shipped_driver(),
+    plan: { "goal": "实验" },
+    revise: true,
+    prior: Json::null(),
+  }
+  let engine : ResearchMethod = {
+    code: [
+      "fn explore(stage : String, _rows : Array[String], _words : Array[String]) -> Array[(Int,String)] { if stage==\"source\" {[(0,\"X\")]} else if stage==\"interface\" {[(0,\"/a\")]} else {[]} }",
+    ],
+    tests: [
+      ("source", ["x"], [], "X"),
+      ("interface", ["/a"], [], "/a"),
+      ("text", ["other"], [], ""),
+    ],
+  }
+  let jobs = []
+  let expected = spare_driver()
+  let history = []
+  let found = driver_candidate(
+    dir + "/build",
+    dir,
+    study,
+    engine,
+    ["A", "B"],
+    history,
+    (path, prompt) => {
+      jobs.push(path)
+      if path.has_suffix("/host-code") {
+        fail("Unexpected end of file")
+      }
+      if path.has_suffix("/host-source") {
+        return { "code": expected.code }
+      }
+      assert_true(
+        path.has_suffix("/host-tests") && prompt.contains("fn drive("),
+      )
+      { "tests": expected.tests }
+    },
+  )
+  assert_eq(jobs, [
+    dir + "/host-code",
+    dir + "/host-source",
+    dir + "/host-tests",
+  ])
+  assert_true(found == Some(expected))
+  assert_true(history is [{ "accepted": false, .. }, { "accepted": true, .. }])
+  assert_false(@fs.exists(dir + "/hosts/reviewed"))
+}
