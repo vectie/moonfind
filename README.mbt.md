@@ -1,3 +1,5 @@
+<img align="right" src="assets/moonfind.svg" width="88" height="88" alt="MoonFind" />
+
 # MoonFind
 
 [中文文档](README_CN.md)
