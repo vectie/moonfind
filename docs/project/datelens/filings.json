@@ -1,0 +1,18 @@
+[
+  {"publicBy":2006,"ticker":"ASML","issuer":"ASML","fiscal":2005,"signed":"January 27, 2006"},
+  {"publicBy":2006,"ticker":"LRCX","issuer":"Lam Research","fiscal":2005,"signed":"August 17, 2005"},
+  {"publicBy":2010,"ticker":"AMAT","issuer":"Applied Materials","fiscal":2009,"signed":"December 11, 2009"},
+  {"publicBy":2010,"ticker":"ASML","issuer":"ASML","fiscal":2009,"signed":"January 29, 2010"},
+  {"publicBy":2010,"ticker":"KLAC","issuer":"KLA-Tencor","fiscal":2009,"signed":"August 6, 2009"},
+  {"publicBy":2010,"ticker":"LRCX","issuer":"Lam Research","fiscal":2009,"signed":"August 26, 2009"},
+  {"publicBy":2012,"ticker":"AMAT","issuer":"Applied Materials","fiscal":2011,"signed":"December 6, 2011"},
+  {"publicBy":2012,"ticker":"ASML","issuer":"ASML","fiscal":2011,"signed":"February 13, 2012"},
+  {"publicBy":2012,"ticker":"KLAC","issuer":"KLA-Tencor","fiscal":2011,"signed":"August 5, 2011"},
+  {"publicBy":2012,"ticker":"LRCX","issuer":"Lam Research","fiscal":2011,"signed":"August 19, 2011"},
+  {"publicBy":2015,"ticker":"AMAT","issuer":"Applied Materials","fiscal":2014,"signed":"December 17, 2014"},
+  {"publicBy":2015,"ticker":"ASML","issuer":"ASML","fiscal":2014,"signed":"February 10, 2015"},
+  {"publicBy":2015,"ticker":"KLAC","issuer":"KLA-Tencor","fiscal":2014,"signed":"August 8, 2014"},
+  {"publicBy":2019,"ticker":"AMAT","issuer":"Applied Materials","fiscal":2018,"signed":"December 13, 2018"},
+  {"publicBy":2019,"ticker":"ASML","issuer":"ASML","fiscal":2018,"signed":"February 5, 2019"},
+  {"publicBy":2019,"ticker":"LRCX","issuer":"Lam Research","fiscal":2018,"signed":"August 14, 2018"}
+]

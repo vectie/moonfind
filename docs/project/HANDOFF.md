@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-30 · [Point-in-time literature and filings](datelens/README.md)
+
+The annual report mirror returned a real estate trust PDF at the KLAC 2018 URL. A ticker in the path and a plausible signature date alone do not bind a report to an issuer. Check the institution in the original. Keep modern ranking and citation counts out of historical title searches and reject partial result windows.
+
 ## 2026-12-29 · Dated analyst and issuer evidence
 
 A cover date may precede the broker index date. Admit the later day at its end and keep the forecast horizon fixed. A PDF added to a shorter development archive must have its matching notice there too. Preserve the original ids and dates when following registered search terms. Keep extraction results in notice order, letting the next available worker claim new work when one PDF stalls.
