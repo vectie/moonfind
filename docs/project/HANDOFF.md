@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-29 · Overnight publication clocks
+
+An Eastmoney display can be days after its nominal notice date. Retain display and conservative availability separately. A Sina feed page can contain updated versions and overlap other topics. Deduplicate by channel and item, and compare fixed-width dates when paging because MoonBit String comparison orders by length first. Keep a fresh snapshot per run and resume interrupted downloads in that same directory.
+
 ## 2026-12-27 · [Host comparison feedback](../DISCLOSURES.md#研究宿主的对照试验)
 
 Two distinct programs can produce the exact same queries and pages. Preserve the previous request for change alongside both behaviors so an independent reviewer can challenge the diagnosis. Equal page counts alone do not imply identical evidence.
