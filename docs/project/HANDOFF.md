@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-29 · Dated analyst and issuer evidence
+
+A cover date may precede the broker index date. Admit the later day at its end and keep the forecast horizon fixed. A PDF added to a shorter development archive must have its matching notice there too. Preserve the original ids and dates when following registered search terms. Keep extraction results in notice order, letting the next available worker claim new work when one PDF stalls.
+
 ## 2026-12-29 · Filing bodies and event clocks
 
 Bind the original PDF to its announcement ID, issuer code and conservative display/ingestion timestamp. Some PDF attachments omit the issuer code. Keep the title and report the missing body separately. A document-wide exclusion such as 公司 destroys recall on otherwise relevant contracts. Compare raw matches with same-sentence counts using impact-audit.

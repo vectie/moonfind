@@ -65,20 +65,78 @@ async fn body_event(root : String, event : Event) -> Event {
 }
 
 ///|
-async fn articles(root : String, index : String, output : String) -> Unit {
+async fn articles(
+  root : String,
+  index : String,
+  output : String,
+  extra~ : Bool = false,
+  follow~ : String = "",
+) -> Unit {
   @fs.mkdir(root, recursive=true, allow_exist=true, permission=0o700)
   guard @json.parse(@fs.read_file(index).text()) is { "events": entries, .. } else {
     fail("Missing events")
   }
   let docs : Array[Event] = @json.from_json(entries)
-  let selected = docs.filter(substantive)
+  let terms = Set([])
+  let known = Set([])
+  if !follow.is_empty() {
+    guard @json.parse(@fs.read_file(follow).text()) is Array(plans) else {
+      fail("No registered searches")
+    }
+    for p in plans {
+      guard p is { "request": q, .. } else { fail("Missing search") }
+      for word in words(q, "filing") + words(q, "product") + words(q, "body") {
+        if word.length() >= 4 {
+          terms.insert(word)
+        }
+      }
+    }
+    for e in docs {
+      if e.source == "body" {
+        known.insert(e.id)
+      }
+    }
+  }
+  let selected = docs.filter(e => {
+    if !follow.is_empty() {
+      e.source == "filing" &&
+      !known.contains(e.id) &&
+      terms.iter().any(s => e.title.contains(s)) &&
+      ![
+        "法律意见", "核查意见", "报告书", "评估报告", "律师事务所",
+        "专项说明",
+      ].any(s => e.title.contains(s))
+    } else if extra {
+      e.source == "filing" &&
+      !substantive(e) &&
+      [
+        "经营数据", "销售简报", "销售情况", "销售数据", "新签",
+        "交付", "项目进展", "收到补助", "计入当期", "补助", "承包",
+        "履约", "验收", "收款", "处置资产", "资产处置", "征收补偿",
+        "业绩承诺", "经营情况", "项目投资", "主要业务", "收到货款",
+        "取得订单", "终止交易", "终止筹划", "控制权变更", "收购股权",
+        "收购资产", "澄清", "重大事项", "项目落地", "取得药品",
+        "交易进展", "产品获", "量产",
+      ].any(t => e.title.contains(t)) &&
+      ![
+        "律师", "核查", "法律意见", "报告书", "审计报告", "财务顾问",
+        "专项", "评估报告", "持续督导", "独立董事", "回复函", "议事规则",
+      ].any(t => e.title.contains(t))
+    } else {
+      substantive(e)
+    }
+  })
   let pages = Array::make(selected.length(), Json::null())
   let missing : Array[String] = []
-  let lanes = 3
+  // Claim before yielding. A large PDF should not serialize the rest of
+  // its original lane. Keep aligned output even when downloads finish late.
+  let mut cursor = 0
   @async.with_task_group(g => {
-    for lane in 0..<lanes {
+    for _ in 0..<3 {
       g.spawn_bg(() => {
-        for i = lane; i < selected.length(); i = i + lanes {
+        while cursor < selected.length() {
+          let i = cursor
+          cursor += 1
           let e = selected[i]
           try {
             pages[i] = @json.to_json(body_event(root, e))
@@ -92,6 +150,7 @@ async fn articles(root : String, index : String, output : String) -> Unit {
       })
     }
   })
+  missing.sort()
   let data : Json = {
     "requested": selected.length(),
     "missing": missing,

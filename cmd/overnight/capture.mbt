@@ -22,6 +22,8 @@ async fn save(f : String, s : String) -> Unit {
 ///|
 fn entries(data : Json) -> Array[Json] raise {
   match data {
+    { "data": Array(a), "hits": Number(_), .. } => a
+    { "result": { "data": Array(a), "pages": Number(_), .. }, .. } => a
     { "data": { "list": Array(a), .. }, .. } => a
     { "result": { "data": { "feed": { "list": Array(a), .. }, .. }, .. }, .. } if !a.is_empty() =>
       a
@@ -130,6 +132,16 @@ async fn wire(root : String, since : String, tag : String) -> Unit {
 ///|
 async fn main {
   match @env.args()[1:] {
+    ["economic-index", base, added, forecasts, output] =>
+      economic_index(base, added, forecasts, output)
+    ["economic-search", index, requests, through] =>
+      println(economic_search(index, requests, through).stringify())
+    ["business", root, index, output] =>
+      articles(root, index, output, extra=true)
+    ["follow", root, index, plans, output] =>
+      articles(root, index, output, follow=plans)
+    ["expectations", root, from, through, output] =>
+      expectations(root, from, through, output)
     ["articles", root, index, output] => articles(root, index, output)
     ["impact-index", root, base, pages, output] =>
       impact_index(root, base, pages, output)
