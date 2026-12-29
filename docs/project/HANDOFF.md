@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-29 · Cited filing pages
+
+Use `datasets.filing_pages` for a particular citation. The digest identifies the normalized text from MoonFind's PDF reader. Keep interior page breaks even for empty pages. A fresh retrieval can fail or produce another text revision while a recorded citation remains reproducible from the original cache.
+
 ## 2026-12-29 · Overnight publication clocks
 
 An Eastmoney display can be days after its nominal notice date. Retain display and conservative availability separately. A Sina feed page can contain updated versions and overlap other topics. Deduplicate by channel and item, and compare fixed-width dates when paging because MoonBit String comparison orders by length first. Keep a fresh snapshot per run and resume interrupted downloads in that same directory.

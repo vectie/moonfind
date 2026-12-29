@@ -29,3 +29,25 @@ test "prefer exact partner, preserve physical page number and line wraps" {
   assert_true(rows[0] is { "page": 3, "text": "封装集创北方", .. })
   assert_true(passages("长江募集资金存储", ["长江存储"]).is_empty())
 }
+
+///|
+async test "full cited pages retain numbering and require the pinned text" {
+  let root = @fs.tmpdir(prefix="pinned")
+  defer @fs.rmdir(root, recursive=true)
+  let url = "https://static.cninfo.com.cn/finalpage/2026-01-01/1.PDF"
+  let raw = "one\u{000c}\u{000c}three\u{000c}"
+  ignore(disclosure_pdf().capture(root + "/disclosures", url, false, _ => raw))
+  assert_eq(filing_pages(root, url, digest(raw), true), ["one", "", "three"])
+  for
+    (target, expected) in [
+      (url, digest("changed")),
+      (url + "2", digest(raw)),
+      ("https://example.org/foreign", digest(raw)),
+    ] {
+    try filing_pages(root, target, expected, true) catch {
+      _ => continue
+    } noraise {
+      _ => fail("Expected a matching cached citation")
+    }
+  }
+}

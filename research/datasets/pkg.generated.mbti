@@ -17,6 +17,8 @@ pub async fn disclosures(String, String, @json.Json, Bool) -> @json.Json
 
 pub async fn discover(String, String, @json.Json, Bool) -> @json.Json
 
+pub async fn filing_pages(String, String, String, Bool) -> Array[String]
+
 pub async fn inventory(String) -> Array[@json.Json]
 
 pub async fn load(String, String) -> Dataset

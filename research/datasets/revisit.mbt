@@ -1,4 +1,54 @@
 ///|
+async fn cited_text(
+  root : String,
+  url : String,
+  expected : String,
+  offline : Bool,
+) -> String {
+  guard is_digest(expected) &&
+    (
+      url.has_prefix("https://static.cninfo.com.cn/finalpage/") ||
+      url.has_prefix("https://pdf.dfcfw.com/pdf/")
+    ) else {
+    fail("Expected a filing citation")
+  }
+  let feed : Feed = if url.has_prefix("https://pdf.dfcfw.com/") {
+    {
+      name: "eastmoney",
+      revision: "v1",
+      kind: "filing",
+      prefix: "https://pdf.dfcfw.com/pdf/",
+    }
+  } else {
+    disclosure_pdf()
+  }
+  let body = feed.capture(root + "/disclosures", url, offline, url => {
+    let text = filing_text(url)
+    guard digest(text) == expected else {
+      fail("Downloaded text differs from the cited revision")
+    }
+    text
+  })
+  guard digest(body) == expected else { fail("Citation digest mismatch") }
+  body
+}
+
+///|
+/// Reopen a cited text revision, preserving physical page order including
+/// empty interior pages. Pass offline=true for a strictly local read.
+/// ```moonbit nocheck
+/// let pages = @datasets.filing_pages(root, citation.url, citation.digest, true)
+/// ```
+pub async fn filing_pages(
+  root : String,
+  url : String,
+  expected : String,
+  offline : Bool,
+) -> Array[String] {
+  break_pages(cited_text(root, url, expected, offline))
+}
+
+///|
 /// Small catalogue of original filing pages. Use the verified body already
 /// on disk, never open a URL supplied in the request.
 fn model_pages(text : String) -> Array[Json] {
@@ -117,27 +167,11 @@ pub async fn revisit(root : String, query : Json) -> Json {
       continue
     }
     attempts += 1
-    let feed : Feed = if url.has_prefix("https://pdf.dfcfw.com/") {
-      {
-        name: "eastmoney",
-        revision: "v1",
-        kind: "filing",
-        prefix: "https://pdf.dfcfw.com/pdf/",
-      }
-    } else {
-      disclosure_pdf()
-    }
-    let body = feed.capture(root + "/disclosures", url, true, _ => {
-      fail("Local only")
-    }) catch {
+    let body = cited_text(root, url, hash, true) catch {
       _ => {
         failures.push(url)
         continue
       }
-    }
-    if digest(body) != hash {
-      failures.push(url)
-      continue
     }
     seen.insert(hash)
     let slices = if terms.is_empty() {
