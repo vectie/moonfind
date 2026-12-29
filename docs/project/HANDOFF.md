@@ -1,5 +1,9 @@
 # MoonFind engineering handoff
 
+## 2026-12-29 · Filing bodies and event clocks
+
+Bind the original PDF to its announcement ID, issuer code and conservative display/ingestion timestamp. Some PDF attachments omit the issuer code. Keep the title and report the missing body separately. A document-wide exclusion such as 公司 destroys recall on otherwise relevant contracts. Compare raw matches with same-sentence counts using impact-audit.
+
 ## 2026-12-29 · Cited filing pages
 
 Use `datasets.filing_pages` for a particular citation. The digest identifies the normalized text from MoonFind's PDF reader. Keep interior page breaks even for empty pages. A fresh retrieval can fail or produce another text revision while a recorded citation remains reproducible from the original cache.

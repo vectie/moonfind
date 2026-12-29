@@ -113,7 +113,7 @@ fn wire_url(tag : String, page : Int32) -> String {
 
 ///|
 async fn wire(root : String, since : String, tag : String) -> Unit {
-  guard tag is ("1" | "2" | "7") else { fail("Unknown topic") }
+  guard tag is ("1" | "2" | "7" | "9" | "4") else { fail("Unknown topic") }
   for i in 1..<=100 {
     let data = entries(pull(root, wire_url(tag, i)))
     guard data.last() is Some({ "create_time": String(t), .. }) else {
@@ -130,6 +130,13 @@ async fn wire(root : String, since : String, tag : String) -> Unit {
 ///|
 async fn main {
   match @env.args()[1:] {
+    ["articles", root, index, output] => articles(root, index, output)
+    ["impact-index", root, base, pages, output] =>
+      impact_index(root, base, pages, output)
+    ["impact-search", index, requests, through] =>
+      println(impact_search(index, requests, through).stringify())
+    ["impact-audit", index, requests, through] =>
+      println(impact_search(index, requests, through, audit=true).stringify())
     ["capture", root, source, first, last] => {
       @fs.mkdir(root, recursive=true, allow_exist=true, permission=0o700)
       ignore(date(first))
